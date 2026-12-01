@@ -7,7 +7,7 @@
 [![CI](https://github.com/XLVII-DEV/study-guides/actions/workflows/ci.yml/badge.svg)](https://github.com/XLVII-DEV/study-guides/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8c5214.svg)](./LICENSE)
 [![100% Offline](https://img.shields.io/badge/Output-100%25%20Offline%20HTML-146c53.svg)](#-features)
-[![Zero Dependencies](https://img.shields.io/badge/Python-3.9%2B%20Stdlib%20Only-1f2421.svg)](#-quick-usage-cli)
+[![Zero Dependencies](https://img.shields.io/badge/Python-3.11%2B%20Stdlib%20Only-1f2421.svg)](#-quick-usage-cli)
 
 **[Live Interactive Demo (GitHub Pages)](https://xlvii-dev.github.io/study-guides/)** · **[Installation](#-installation)** · **[Examples](./examples/)**  
 Language: **English** · **[Català](#català)** · **[Español](#español)**
@@ -95,7 +95,7 @@ python3 scripts/build_guide.py examples/biology_cell_respiration.slots.txt -o St
 # Extract slots back from a compiled guide for quick edits
 python3 scripts/build_guide.py --extract Study_Guide_ACID.html -o acid.slots.txt
 
-# Run the standalone test suite (Python 3.9+, zero third-party packages)
+# Run the standalone test suite (Python 3.11+, zero third-party packages)
 python3 -m unittest discover -s tests -v
 ```
 
