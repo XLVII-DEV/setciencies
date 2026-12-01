@@ -154,6 +154,45 @@ class StudyGuidesTests(unittest.TestCase):
             self.assertFalse(never_written.exists())
             self.assertIn("AI Fix:", res.stdout + res.stderr)
 
+    def test_quiz_audit_rejects_letter_bias_and_too_few_questions(self) -> None:
+        biased = [
+            {"id": f"q{i}", "level": i % 3 + 1, "q": f"Question number {i}?",
+             "options": [f"Alpha {i}", f"Bravo {i}", f"Charlie {i}", f"Delta {i}"],
+             "correct": 0, "why": "Rule. Distractor."}
+            for i in range(12)
+        ]
+        report = quiz_verifier.audit_quiz(biased, min_questions=12)
+        self.assertFalse(report["ok"])
+        self.assertTrue(report["errors"])
+
+        too_few = quiz_verifier.audit_quiz(biased[:3], min_questions=12)
+        self.assertFalse(too_few["ok"])
+        self.assertTrue(any("minimum" in e for e in too_few["errors"]))
+
+    def test_block2_shuffle_is_permutation_and_avoids_gap_order(self) -> None:
+        node_bin = shutil.which("node")
+        if not node_bin:
+            self.skipTest("node not installed")
+        template = (SKILL_DIR / "assets" / "template.html").read_text(encoding="utf-8")
+        match = re.search(r"const shuffleChildren = .*?\n  \};", template, re.S)
+        self.assertIsNotNone(match, "shuffleChildren not found in template.html")
+        script = match.group(0) + """
+const parent = { kids: [], appendChild(el) { this.kids.push(el); } };
+for (let run = 0; run < 500; run++) {
+  const items = ['a', 'b', 'c'].map(v => ({ v }));
+  parent.kids = [];
+  shuffleChildren(parent, items, items);
+  const out = parent.kids.map(k => k.v);
+  if (out.slice().sort().join() !== 'a,b,c') throw new Error('not a permutation: ' + out);
+  if (out.join() === 'a,b,c') throw new Error('kept original order');
+}
+const single = { kids: [], appendChild(el) { this.kids.push(el); } };
+shuffleChildren(single, [{ v: 'x' }], null);
+if (single.kids.length !== 0) throw new Error('single item should be left untouched');
+"""
+        res = subprocess.run([node_bin, "-e", script], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

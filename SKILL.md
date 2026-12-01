@@ -16,7 +16,7 @@ description: >-
 
 ---
 
-## Deterministic 4-Step Workflow
+## Deterministic 5-Step Workflow
 
 ### Step 0 · Minimal Context Gate & Level Calibration
 1. **Ensure 3 parameters** before reading long PDFs or searching externally:
@@ -28,13 +28,7 @@ description: >-
      - *Advanced / Certification / Oral Defense*: emphasize architectural trade-offs, subtle edge cases, performance/security failure modes, and live "what happens if we change X?" scenarios.
    - **Zero-friction rule**: never re-ask parameters already given in the prompt or workspace rules.
 2. **Local inventory first**: inspect existing user notes, slides, exercises, and code before external research. Only fetch external references (calibrated to `level`) to fill syllabus gaps.
-3. **Convert source documents to Markdown before reading**: if [MarkItDown](https://github.com/microsoft/markitdown) is installed (`markitdown --version`), convert every non-text source (PDF, DOCX, PPTX, XLSX, EPUB, HTML, images) to Markdown first and read the `.md`, never the binary. It preserves headings, lists and tables and costs far fewer tokens. Write the output to the agent's scratch/temp folder (`$SCRATCH` below), not next to the user's files:
-   ```bash
-   markitdown slides.pptx -o "$SCRATCH/sources/slides.md"
-   for f in sources/*; do markitdown "$f" -o "$SCRATCH/sources/$(basename "${f%.*}").md"; done
-   ```
-   Then `grep` the Markdown for the topic and read only the relevant sections. If MarkItDown is missing, fall back to the agent's native PDF/Office reading and suggest `pipx install 'markitdown[all]'` (Python ≥ 3.10). MarkItDown does not read `.odt`: use `pandoc file.odt -t gfm -o file.md`.
-   - **Token budget**: Markdown costs ~10× fewer tokens than reading PDF pages directly (one measured case: 188 slide pages ≈ 30k tokens as `.md` vs ≈ 300k as PDF). Never `cat` every converted file into context: first `wc -w` and `grep -n '^#\|^[0-9]\.'` to map headings, then read only the sections the guide needs. Slide decks repeat titles and footers on every page; strip them (`grep -v` the repeated footer) before reading.
+3. **Read sources as Markdown, never binaries**: convert PDF/DOCX/PPTX/etc. with MarkItDown into a scratch folder, map headings with `grep`, and read only the needed sections. Commands, fallbacks and token budget: [references/source-ingestion.md](./references/source-ingestion.md).
 
 ### Step 1 · Edit Mode vs New Guide Mode
 - **Updating an existing guide** built with this skill:
@@ -73,3 +67,8 @@ python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/Study_Guide_<T
 - `--min-questions 18` matches the recommended full guide; drop it (default `12`) for short guides like the bundled examples.
 
 - If verification exits non-zero, follow each `→ AI Fix:` hint, edit `.slots.txt`, and re-run until `[PASS]` (`exit 0`).
+
+### Step 4 · Deliver
+- **Location & name**: save to the folder the user or workspace rules specify; otherwise next to the source material as `Study_Guide_<Topic>.html` (no spaces). Keep the `.slots.txt` in a scratch/temp folder unless the user asks to keep it; the compiled HTML already embeds it for `--extract`.
+- **Spot-check before reporting**: open the file (`open` / `xdg-open`) when a browser is available and confirm dark mode, one Block 2 exercise and the quiz render. Say explicitly if you could not open it.
+- **Report in 2–3 lines**: output path, question count per level, preset, and any verifier warnings left unresolved. Do not paste the HTML or the slots into the chat.
