@@ -264,7 +264,19 @@ def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
     exercises = _extract_div_blocks_by_class(raw_html, "exercise")
     if not exercises:
         warnings.append("Practice Block: no .exercise blocks found inside #practica.")
+    all_ids = set(re.findall(r'\bid\s*=\s*["\']([^"\']+)["\']', raw_html))
     for ex_idx, ex_html in enumerate(exercises, start=1):
+        ex_open = re.match(r"<div\b[^>]*>", ex_html)
+        ref = _attr_val(ex_open.group(0), "data-ref") if ex_open else None
+        if ref is None:
+            warnings.append(
+                f"Practice Exercise #{ex_idx}: no data-ref. → AI Fix: add data-ref=\"t-...\" pointing to the related theory card."
+            )
+        elif ref not in all_ids:
+            errors.append(
+                f"Practice Exercise #{ex_idx}: data-ref='{ref}' does not match any element id. "
+                f"→ AI Fix: use the id of an existing <section class=\"card\" id=\"t-...\">."
+            )
         chip_vals = set()
         for span_tag in re.findall(r"<span\b[^>]*>", ex_html, flags=re.IGNORECASE):
             cls = (_attr_val(span_tag, "class") or "").split()

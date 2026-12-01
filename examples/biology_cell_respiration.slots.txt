@@ -57,7 +57,7 @@
 <!-- @slot practica -->
 <p>Match each stage to its cellular location and final electron acceptor.</p>
 
-<div class="exercise" data-hint="Cytosol -> Matrix -> Inner membrane; O2 accepts at the end" data-ok="Correct: every metabolic compartment and electron acceptor is dialed in.">
+<div class="exercise" data-ref="t-stages" data-hint="Cytosol -> Matrix -> Inner membrane; O2 accepts at the end" data-ok="Correct: every metabolic compartment and electron acceptor is dialed in.">
   <strong>1. Cellular compartments &amp; aerobic respiration checkpoints</strong>
   <div class="chip-bank">
     <span class="chip" data-val="Cytosol">Cytosol</span>

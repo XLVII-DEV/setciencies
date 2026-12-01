@@ -45,7 +45,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
      - `<details class="oral-check"><summary>Question...</summary><div class="oral-ans">Model answer...</div></details>`: active recall card (automatically included in `Anki (.tsv)` export).
      - `<figure class="diagram"><svg ...>...</svg><figcaption>...</figcaption></figure>` and `<pre><code>...</code></pre>`.
 4. **`<!-- @slot practica -->`** (HTML — **Block 2**):
-   - `<div class="exercise" data-hint="short hint" data-ok="Success message">` combining `.chip[data-val]` + `.slot[data-ans]`, `<input class="field" type="text" data-ans="a|b">`, and `<select class="field" data-ans="a"><option value="a">...</option></select>`, ending with `<button class="btn primary check" type="button">Check</button><div class="feedback"></div>`.
+   - `<div class="exercise" data-ref="t-related-card" data-hint="short hint" data-ok="Success message">` (`data-ref` = id of the Block 1 card that teaches it; adds a "Review theory" jump button) combining `.chip[data-val]` + `.slot[data-ans]`, `<input class="field" type="text" data-ans="a|b">`, and `<select class="field" data-ans="a"><option value="a">...</option></select>`, ending with `<button class="btn primary check" type="button">Check</button><div class="feedback"></div>`.
 5. **`<!-- @slot quiz -->`** (pure JSON, **no** `<script>` tags — **Block 3**):
    ```json
    [{"id": "n1_q1", "level": 1, "src": "Unit 1", "q": "Question...", "options": ["A", "B", "C", "D"], "correct": 2, "why": "Rule proving C is correct, and why the primary distractor fails."}]
@@ -60,7 +60,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
 
 ## 3. Automated Checks Enforced by `--strict-guide`
 1. **Offline & DOM/HTML Security**: `<html lang>` present, required 4 block containers `#teoria/#practica/#autoavaluacio/#xuleta`, zero external `http(s)://` or `//` URLs in attributes/CSS, zero `<iframe>/<embed>/on*=/javascript:/<script>` tags, zero `innerHTML/eval`, and dark-mode-safe SVGs.
-2. **Block 2 Solvability**: every `.slot[data-ans]` has a matching `.chip[data-val]` in its `.exercise`; every `<select data-ans>` has a matching `<option>`.
+2. **Block 2 Solvability**: every `.slot[data-ans]` has a matching `.chip[data-val]` in its `.exercise`; every `<select data-ans>` has a matching `<option>`; every `data-ref` points to an existing id (missing `data-ref` is a warning).
 3. **Block 3 Anti-Bias Audit (Global & Per-Level `1`, `2`, `3`)**:
    - Enforces `--min-questions` and `--min-per-level` (`max(1, min_questions // 3)` default).
    - Caps any single letter at `35%` (`>= 6` questions) or `50%` (`4–5` questions) and forbids `>= 3` consecutive identical answer positions.

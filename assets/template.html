@@ -131,6 +131,7 @@
     svg text { font-family: var(--font-body); }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
+    .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
     .exercise > strong:first-child { display: block; margin-bottom: 6px; }
     .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .chip { padding: 6px 12px; background: var(--surface-low); border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--font-mono); font-size: 13px; cursor: grab; user-select: none; }
@@ -493,6 +494,17 @@
       syncUsed();
     });
     actions.append(btn, resetBtn);
+    // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
+    const refCard = ex.dataset.ref ? document.getElementById(ex.dataset.ref) : null;
+    if (refCard) {
+      const refBtn = el('button', { type: 'button', className: 'btn', text: UI.goTheory });
+      refBtn.addEventListener('click', () => {
+        refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        refCard.classList.add('ref-flash');
+        setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
+      });
+      actions.append(refBtn);
+    }
   });
 
   // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export

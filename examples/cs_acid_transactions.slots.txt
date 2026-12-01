@@ -80,7 +80,7 @@ COMMIT;</code></pre>
 <!-- @slot practica -->
 <p>Drag or tap chips to fill the gaps, pick from the dropdown, or type the SQL keyword and press <code>Enter</code>.</p>
 
-<div class="exercise" data-hint="BEGIN opens, ROLLBACK aborts, COMMIT finalizes" data-ok="Spot on: you nailed transactional control commands and isolation.">
+<div class="exercise" data-ref="t-lifecycle" data-hint="BEGIN opens, ROLLBACK aborts, COMMIT finalizes" data-ok="Spot on: you nailed transactional control commands and isolation.">
   <strong>1. Complete the transaction flow and isolation concept</strong>
   <div class="chip-bank">
     <span class="chip" data-val="BEGIN">BEGIN</span>

@@ -169,6 +169,18 @@ class StudyGuidesTests(unittest.TestCase):
         self.assertFalse(too_few["ok"])
         self.assertTrue(any("minimum" in e for e in too_few["errors"]))
 
+    def test_exercise_data_ref_must_point_to_existing_card(self) -> None:
+        base = EXAMPLE_SLOTS.read_text(encoding="utf-8")
+        self.assertIn('data-ref="t-lifecycle"', base)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.slots.txt"
+            bad.write_text(base.replace('data-ref="t-lifecycle"', 'data-ref="t-missing"'), encoding="utf-8")
+            out = Path(tmp) / "bad.html"
+            res = subprocess.run([sys.executable, str(BUILD_PATH), str(bad), "-o", str(out)], capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertFalse(out.exists())
+            self.assertIn("t-missing", res.stdout + res.stderr)
+
     def test_block2_shuffle_is_permutation_and_avoids_gap_order(self) -> None:
         node_bin = shutil.which("node")
         if not node_bin:
