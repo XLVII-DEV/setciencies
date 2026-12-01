@@ -392,6 +392,28 @@
 
   // Block 2 · exercises (.chip[data-val] + .slot[data-ans] | input/select[data-ans]) + auto Reset + Enter key
   let picked = null;
+  // Anti-bias: chips and dropdown options render in random order, never matching the gap order
+  const shuffleChildren = (parent, items, avoid) => {
+    if (items.length < 2) return;
+    const order = items.slice();
+    for (let tries = 0; tries < 10; tries++) {
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      if (!avoid || order.some((el, i) => el !== avoid[i])) break;
+    }
+    order.forEach(el => parent.appendChild(el));
+  };
+  $$('.exercise').forEach(ex => {
+    const slotOrder = $$('.slot', ex).map(s => norm(s.dataset.ans.split('|')[0]));
+    $$('.chip-bank', ex).forEach(bank => {
+      const items = $$('.chip', bank);
+      const byAns = slotOrder.map(a => items.find(c => norm(c.dataset.val) === a)).filter(Boolean);
+      shuffleChildren(bank, items, byAns.length === items.length ? byAns : items);
+    });
+    $$('select', ex).forEach(sel => {
+      const opts = [...sel.options].filter(o => o.value !== '');
+      shuffleChildren(sel, opts, opts);
+    });
+  });
   $$('.exercise').forEach(ex => {
     const chips = $$('.chip', ex);
     const slots = $$('.slot', ex);
