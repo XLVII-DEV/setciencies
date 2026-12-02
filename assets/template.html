@@ -71,6 +71,7 @@
 
     .shell { display: flex; min-height: 100vh; }
     .sidebar { width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface-low); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: margin-left 200ms ease, opacity 180ms ease; z-index: 40; }
+    body.sidebar-collapsed .content-wrap { margin: 0 auto; }
     body.sidebar-collapsed .sidebar { margin-left: calc(var(--sidebar-w) * -1); opacity: 0; pointer-events: none; visibility: hidden; }
     .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 35; }
     .sidebar-head { padding: 4px 8px 12px; border-bottom: 1px solid var(--border); font-family: var(--font-serif); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -96,7 +97,7 @@
     html[data-theme="light"] .ico-sun { display: none; }
     html[data-theme="dark"] .ico-moon { display: none; }
 
-    .content-wrap { max-width: 940px; margin: 0 auto; padding: 28px 24px 64px; display: grid; gap: 24px; }
+    .content-wrap { max-width: 980px; margin: 0; padding: 28px 40px 64px; display: grid; gap: 24px; }
     .block { display: grid; gap: 24px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; }
     .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
@@ -170,6 +171,7 @@
       .quiz-opts, .compare-grid { grid-template-columns: 1fr; }
       .topbar-meta { display: none; }
       .card { padding: 20px; }
+      .content-wrap { padding: 20px 16px 48px; }
       table { display: block; overflow-x: auto; }
     }
     @media (prefers-reduced-motion: reduce) {
