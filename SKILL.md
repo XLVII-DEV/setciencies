@@ -1,13 +1,10 @@
 ---
 name: study-guides
 description: >-
-  Builds high-retention, 100% offline interactive HTML study guides ("study guide",
-  "cheat-sheet", "exam prep", "flashcards", "guia mestra") for any subject, language,
-  and academic level. Uses a token-saving 6-slot template compiler with round-trip
-  extraction, 3 visual presets with dark mode, master-professor explanations,
-  adaptive fill-in drills, persistent 3-level anti-bias quizzes with timed exam
-  mode, 1-click Anki (.tsv) export, and a printable A4 cheat-sheet. Do not use for
-  short plain-text Q&A, raw Markdown notes, or general web-app UI prototypes.
+  Builds offline interactive HTML study guides (theory, fill-in drills, 3-level quiz,
+  exam mode, Anki export, A4 cheat-sheet) from course material via a 6-slot template
+  compiler. Use for "study guide", "exam prep", "cheat-sheet", "flashcards", "guia
+  mestra". Not for plain Q&A, raw notes or app UI.
 ---
 
 # Study Guides
@@ -28,7 +25,7 @@ description: >-
      - *Advanced / Certification / Oral Defense*: emphasize architectural trade-offs, subtle edge cases, performance/security failure modes, and live "what happens if we change X?" scenarios.
    - **Zero-friction rule**: never re-ask parameters already given in the prompt or workspace rules.
 2. **Local inventory first**: inspect existing user notes, slides, exercises, and code before external research. Only fetch external references (calibrated to `level`) to fill syllabus gaps.
-3. **Read sources as Markdown, never binaries**: convert PDF/DOCX/PPTX/etc. with MarkItDown into a scratch folder, map headings with `grep`, and read only the needed sections. **Scanned PDFs convert to empty text**: OCR them per OS first. Commands per OS, OCR fallbacks and token budget: [references/source-ingestion.md](./references/source-ingestion.md).
+3. **Read sources as Markdown, never binaries**: convert PDF/DOCX/PPTX/etc. with MarkItDown into a scratch folder, map headings with `grep`, and read only the needed sections. **For PDFs run `python3 scripts/ocr_pdf.py in.pdf -o out.md --lang es`** (any OS; auto-detects scans and OCRs them, since MarkItDown alone returns empty text for scanned PDFs; also strips captions, page numbers and table noise, saving ~15–20% of source tokens without losing body text). Commands per OS, OCR fallbacks and token budget: [references/source-ingestion.md](./references/source-ingestion.md).
 
 ### Step 1 · Edit Mode vs New Guide Mode
 - **Updating an existing guide** built with this skill:
@@ -39,13 +36,13 @@ description: >-
   (On Windows use `py -3` instead of `python3` in every command.)
   Edit only the needed slots and run Step 3.
 - **Creating a new guide**:
-  Read [references/html-study-architecture.md](./references/html-study-architecture.md) and follow [examples/cs_acid_transactions.slots.txt](./examples/cs_acid_transactions.slots.txt) or [examples/biology_cell_respiration.slots.txt](./examples/biology_cell_respiration.slots.txt).
+  Read [references/html-study-architecture.md](./references/html-study-architecture.md): it holds the full syntax of every slot and component, which is enough to write a guide. Open **one** example ([STEM](./examples/cs_acid_transactions.slots.txt) or [sciences/humanities](./examples/biology_cell_respiration.slots.txt)) only if a component's usage is still unclear; never read both.
 
 ### Step 2 · Author the 6 Slots ("Master Professor" Pedagogy)
 Teach like an extraordinary classroom professor, not a dry encyclopedia. Never dump lists of isolated definitions.
 
 1. **`meta`** (JSON): `{"lang": "en", "themePreset": "warm-serif", "title": "...", "topbarMeta": "...", "storageKey": "study_..."}`
-   - Presets: `"warm-serif"` (default: Bronze/Ocre, warm paper, Times serif), `"ink-editorial"` (ivory + burgundy for law/humanities), `"slate-tech"` (crisp slate + petrol teal for engineering/STEM). All presets include dark mode and dark-safe A4 printing.
+   - Presets: `warm-serif` (default, general), `ink-editorial` (law/humanities/biology), `slate-tech` (engineering/STEM); details in the architecture reference.
 2. **`hero`** (HTML): `.eyebrow`, `<h1>`, crisp scope paragraph, and `.summary-strip` with `.pill-box` items.
 3. **`teoria`** (HTML — **Block 1**): `<section class="card" id="t-...">` with `<h2 id="h-...">` (`Block 1 · 01...`). Follow the **4-Move Card Structure**:
    - **Move 1 · Intuition first**: state what real problem this concept solves (1–2 sentences) before introducing formal definitions.
