@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -153,6 +154,17 @@ class StudyGuidesTests(unittest.TestCase):
             self.assertNotEqual(res.returncode, 0)
             self.assertFalse(never_written.exists())
             self.assertIn("AI Fix:", res.stdout + res.stderr)
+            self.assertIn("[NOT SAVED]", res.stdout)
+
+            # Legacy Windows pipe encoding (cp1252) must not crash on non-ASCII output
+            env = dict(os.environ, PYTHONIOENCODING="cp1252")
+            res_cp = subprocess.run(
+                [sys.executable, str(BUILD_PATH), str(failing), "-o", str(never_written), "--min-questions", "12"],
+                capture_output=True,
+                env=env,
+            )
+            self.assertNotIn(b"UnicodeEncodeError", res_cp.stderr)
+            self.assertIn(b"AI Fix:", res_cp.stdout)
 
     def test_quiz_audit_rejects_letter_bias_and_too_few_questions(self) -> None:
         biased = [

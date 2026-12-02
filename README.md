@@ -97,6 +97,7 @@ python3 scripts/build_guide.py --extract Study_Guide_ACID.html -o acid.slots.txt
 
 # Run the standalone test suite (Python 3.11+, zero third-party packages)
 python3 -m unittest discover -s tests -v
+# Windows: replace python3 with py -3 in the commands above
 ```
 
 ---

@@ -721,6 +721,11 @@ def verify_html_file(
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     parser = argparse.ArgumentParser(description="Anti-bias and structural verifier for HTML study guides")
     parser.add_argument("html_file", type=Path, help="Path to HTML file to audit")
     parser.add_argument("--min-questions", type=int, default=4, help="Minimum global question count (default: 4)")

@@ -293,7 +293,16 @@ def _read_text_or_exit(path: Path) -> str:
         raise SystemExit(f"Error reading {path}: {exc}")
 
 
-def build(content_path: Path, out_path: Path) -> None:
+def _force_utf8_stdio() -> None:
+    """Windows pipes default to cp1252; force UTF-8 so arrows/accents never crash output."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
+def build(content_path: Path, out_path: Path, quiet: bool = False) -> None:
     slots = parse_slots(_read_text_or_exit(content_path))
     meta = _parse_json_slot(slots["meta"], "meta")
     if not isinstance(meta, dict):
@@ -349,7 +358,8 @@ def build(content_path: Path, out_path: Path) -> None:
     out = _TEMPLATE_TOKEN_RE.sub(lambda m: token_values[m.group(1)], template_text)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(out, encoding="utf-8")
-    print(f"Built guide: {out_path} ({len(out.encode('utf-8'))} bytes, {len(quiz)} questions, preset={preset})")
+    if not quiet:
+        print(f"Built guide: {out_path} ({len(out.encode('utf-8'))} bytes, {len(quiz)} questions, preset={preset})")
 
 
 def extract_slots_from_html(html_path: Path, out_path: Path) -> None:
@@ -395,6 +405,7 @@ def extract_slots_from_html(html_path: Path, out_path: Path) -> None:
 
 
 def main() -> None:
+    _force_utf8_stdio()
     parser = argparse.ArgumentParser(description="Compile or extract offline interactive HTML study guides")
     parser.add_argument("content", nargs="?", type=Path, help="Slots content file (compile mode)")
     parser.add_argument("--extract", type=Path, metavar="HTML_FILE", help="Extract editable 6 slots from a compiled HTML guide")
@@ -421,7 +432,7 @@ def main() -> None:
     os.close(fd)
     tmp_path = Path(tmp_name)
     try:
-        build(args.content, tmp_path)
+        build(args.content, tmp_path, quiet=True)
         res = subprocess.run([
             sys.executable,
             str(VERIFIER),
@@ -434,6 +445,7 @@ def main() -> None:
         ])
         if res.returncode != 0:
             tmp_path.unlink(missing_ok=True)
+            print(f"[NOT SAVED] Verification failed; {args.out} was not written. Fix the slots and re-run.")
             sys.exit(res.returncode)
         tmp_path.replace(args.out)
         print(f"Verified and saved guide: {args.out}")
