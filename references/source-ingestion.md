@@ -13,16 +13,20 @@ Get-ChildItem sources\* | ForEach-Object { markitdown $_.FullName -o "$env:SCRAT
 If MarkItDown is missing, fall back to the agent's native PDF/Office reading and suggest `pipx install 'markitdown[all]'` (Python ≥ 3.10). MarkItDown does not read `.odt`: use `pandoc file.odt -t gfm -o file.md`.
 
 ## Scanned PDFs (MarkItDown returns empty text)
-MarkItDown does **not** OCR and fails silently. After converting, check word counts (`wc -w` / `(Get-Content f.md | Measure-Object -Word).Words`): **< ~50 words per page ⇒ scanned**. OCR it before reading, by OS:
+MarkItDown does **not** OCR and fails silently. **For PDFs, use the one-command wrapper on any OS** (stdlib only): it runs MarkItDown, detects scans (< ~50 words/page), OCRs with the first available engine, keeps MarkItDown's text if OCR recovers less, and exits `2` with OS-specific install hints if no engine exists:
+```bash
+python3 scripts/ocr_pdf.py "in.pdf" -o "$SCRATCH/sources/in.md" --lang es   # Windows: py -3 scripts\ocr_pdf.py ...
+```
+Flags: `--lang es|ca|en|fr|de|pt|it`, `--force-ocr` (skip MarkItDown), `--min-words N`, `--raw` (skip cleanup). The last line prints the backend used. Engines it tries, in order (also usable manually):
 - **macOS** (no installs): `swift scripts/ocr_macos.swift "in.pdf" es-ES > "$SCRATCH/sources/in.md"` (PDFKit + Vision; ~1 s/page).
 - **Linux**: `ocrmypdf -l spa --force-ocr in.pdf out.pdf && markitdown out.pdf`, or `pdftoppm -r 200 -png in.pdf p && for i in p*.png; do tesseract "$i" - -l spa; done`.
 - **Windows**: `winget install UB-Mannheim.TesseractOCR` (+ poppler for `pdftoppm`), then the Linux tesseract loop in PowerShell. Without installs: the agent's native PDF reading (needs page rendering; more tokens).
 Use the language code of the source (`spa`/`cat`/`eng` for tesseract; `es-ES`/`ca-ES`/`en-US` for Vision).
 
 ## Clean noisy tables before reading
-Textbooks laid out in columns convert into fake tables (`| --- |`, empty cells). Strip them, cross-platform:
+`ocr_pdf.py` already cleans its output (use `--raw` to disable). For other converted files (DOCX/PPTX via MarkItDown), textbooks laid out in columns convert into fake tables (`| --- |`, empty cells). Strip them, cross-platform:
 ```bash
-python3 -c "import re,sys;p=sys.argv[1];t=open(p,encoding='utf-8').read();t=re.sub(r'\|',' ',t);t=re.sub(r'-{3,}','',t);t=re.sub(r'[ \t]+',' ',t);t=re.sub(r'\n\s*\n+','\n',t);open(p,'w',encoding='utf-8').write(t)" file.md
+python3 -c "import sys;sys.path.insert(0,'scripts');from ocr_pdf import clean_text as c;p=sys.argv[1];t=open(p,encoding='utf-8').read();open(p,'w',encoding='utf-8').write(c(t))" file.md
 ```
 (On Windows use `py -3` instead of `python3`.)
 

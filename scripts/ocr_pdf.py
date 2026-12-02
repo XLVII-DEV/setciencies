@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""
+Cross-platform PDF -> Markdown/text with automatic OCR fallback for scanned PDFs.
+
+Order:
+  1. MarkItDown (if installed). If it yields >= --min-words per page, use it.
+  2. OCR backend, first available:
+       macOS  -> scripts/ocr_macos.swift (PDFKit + Vision, no installs)
+       any    -> ocrmypdf --sidecar (needs ocrmypdf + tesseract)
+       any    -> pdftoppm + tesseract
+  3. Otherwise exit 2 with install hints for the current OS.
+
+Usage:
+    python3 ocr_pdf.py input.pdf -o output.md [--lang es] [--force-ocr] [--min-words 50]
+    (Windows: py -3 ocr_pdf.py ...)
+"""
+from __future__ import annotations
+
+import argparse
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Callable, List, Optional, Tuple
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+SWIFT_OCR = SCRIPT_DIR / "ocr_macos.swift"
+
+# short code -> (tesseract code, Apple Vision code)
+LANGS = {
+    "es": ("spa", "es-ES"),
+    "ca": ("cat", "ca-ES"),
+    "en": ("eng", "en-US"),
+    "fr": ("fra", "fr-FR"),
+    "de": ("deu", "de-DE"),
+    "pt": ("por", "pt-PT"),
+    "it": ("ita", "it-IT"),
+}
+
+INSTALL_HINTS = {
+    "Darwin": "Install Xcode Command Line Tools (`xcode-select --install`) for `swift`, "
+              "or `brew install ocrmypdf tesseract-lang`.",
+    "Linux": "`sudo apt install ocrmypdf tesseract-ocr-spa tesseract-ocr-cat poppler-utils` "
+             "(or your distro's equivalent).",
+    "Windows": "`winget install UB-Mannheim.TesseractOCR` and poppler "
+               "(`winget install oschwartz10612.Poppler`), then reopen the terminal.",
+}
+
+
+def _force_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
+def lang_codes(lang: str) -> Tuple[str, str]:
+    """Map a short code (es) to (tesseract, vision) codes; pass unknown codes through."""
+    return LANGS.get(lang.lower(), (lang, lang))
+
+
+def count_pages(pdf: Path) -> int:
+    """Rough page count without third-party libs (counts /Type /Page objects)."""
+    data = pdf.read_bytes()
+    n = len(re.findall(rb"/Type\s*/Page(?![a-zA-Z])", data))
+    return max(n, 1)
+
+
+def word_count(text: str) -> int:
+    return len(re.findall(r"\w{2,}", text))
+
+
+def is_scanned(text: str, pages: int, min_words: int) -> bool:
+    return word_count(text) < min_words * pages
+
+
+_CAPTION_RE = re.compile(r"^\s*[•\-]?\s*(fig(ura|ure)?s?\.?|ilustraci[oó]n|imagen|image)\s*\d+[a-z]?\b",
+                         re.IGNORECASE)
+_PAGE_NUM_RE = re.compile(r"^\s*[-–—]?\s*\d{1,4}\s*[-–—]?\s*$")
+_NOISE_RE = re.compile(r"^[\s\W_]{0,6}$")  # lines with only punctuation / OCR crumbs
+
+
+def clean_text(text: str) -> str:
+    """Token-saving cleanup that never drops body content.
+
+    Removes: fake-table pipes and --- rules, standalone page numbers, figure-caption
+    lines (they repeat the body text), punctuation-only crumbs, short headers/footers
+    repeated >= 3 times (first occurrence kept), and blank-line runs.
+    """
+    text = re.sub(r"\|", " ", text)
+    text = re.sub(r"-{3,}", " ", text)
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
+    counts: dict = {}
+    for ln in lines:
+        if 0 < len(ln) <= 40:
+            counts[ln] = counts.get(ln, 0) + 1
+    seen: set = set()
+    out: List[str] = []
+    for ln in lines:
+        if not ln or ln.startswith("<!-- page"):
+            continue
+        if _PAGE_NUM_RE.match(ln) or _NOISE_RE.match(ln) or _CAPTION_RE.match(ln):
+            continue
+        if counts.get(ln, 0) >= 3:
+            if ln in seen:
+                continue
+            seen.add(ln)
+        out.append(ln)
+    return "\n".join(out) + "\n"
+
+
+def _run(cmd: List[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def try_markitdown(pdf: Path) -> Optional[str]:
+    if not shutil.which("markitdown"):
+        return None
+    res = _run(["markitdown", str(pdf)])
+    return res.stdout if res.returncode == 0 else None
+
+
+def ocr_swift(pdf: Path, lang: str) -> Optional[str]:
+    if platform.system() != "Darwin" or not shutil.which("swift") or not SWIFT_OCR.exists():
+        return None
+    res = _run(["swift", str(SWIFT_OCR), str(pdf), lang_codes(lang)[1]])
+    return res.stdout if res.returncode == 0 and res.stdout.strip() else None
+
+
+def ocr_ocrmypdf(pdf: Path, lang: str) -> Optional[str]:
+    if not shutil.which("ocrmypdf"):
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        sidecar = Path(tmp) / "out.txt"
+        res = _run(["ocrmypdf", "-l", lang_codes(lang)[0], "--force-ocr", "--sidecar", str(sidecar),
+                    str(pdf), str(Path(tmp) / "out.pdf")])
+        if res.returncode == 0 and sidecar.exists():
+            return sidecar.read_text(encoding="utf-8", errors="replace")
+    return None
+
+
+def ocr_tesseract(pdf: Path, lang: str) -> Optional[str]:
+    if not (shutil.which("pdftoppm") and shutil.which("tesseract")):
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / "p"
+        if _run(["pdftoppm", "-r", "200", "-png", str(pdf), str(prefix)]).returncode != 0:
+            return None
+        parts: List[str] = []
+        for i, img in enumerate(sorted(Path(tmp).glob("p*.png")), 1):
+            res = _run(["tesseract", str(img), "-", "-l", lang_codes(lang)[0]])
+            parts.append(f"\n<!-- page {i} -->\n{res.stdout}")
+        return "".join(parts) if parts else None
+
+
+OCR_BACKENDS: List[Tuple[str, Callable[[Path, str], Optional[str]]]] = [
+    ("macos-vision", ocr_swift),
+    ("ocrmypdf", ocr_ocrmypdf),
+    ("tesseract", ocr_tesseract),
+]
+
+
+def convert(pdf: Path, lang: str, force_ocr: bool, min_words: int) -> Tuple[str, str]:
+    """Return (backend_name, text). Raises SystemExit(2) if no backend works."""
+    pages = count_pages(pdf)
+    md_text: Optional[str] = None
+    if not force_ocr:
+        md_text = try_markitdown(pdf)
+        if md_text is not None and not is_scanned(md_text, pages, min_words):
+            return "markitdown", md_text
+        if md_text is not None:
+            print(f"[SCANNED?] markitdown gave {word_count(md_text)} words for ~{pages} pages; running OCR...",
+                  file=sys.stderr)
+    for name, fn in OCR_BACKENDS:
+        text = fn(pdf, lang)
+        if text and word_count(text) > 0:
+            # Short digital PDFs can look "scanned"; keep MarkItDown if OCR does not recover more text
+            if md_text is not None and word_count(md_text) >= word_count(text):
+                return "markitdown", md_text
+            return name, text
+    if md_text is not None and word_count(md_text) > 0:
+        return "markitdown", md_text
+    hint = INSTALL_HINTS.get(platform.system(), INSTALL_HINTS["Linux"])
+    print(f"[NO OCR BACKEND] No OCR engine available. {hint}\n"
+          "Fallback: let the agent read the PDF pages natively (more tokens).", file=sys.stderr)
+    raise SystemExit(2)
+
+
+def main() -> None:
+    _force_utf8_stdio()
+    ap = argparse.ArgumentParser(description="PDF -> text with automatic OCR fallback.")
+    ap.add_argument("pdf", type=Path)
+    ap.add_argument("-o", "--out", type=Path, required=True)
+    ap.add_argument("--lang", default="es", help="es, ca, en, fr, de, pt, it (default: es)")
+    ap.add_argument("--force-ocr", action="store_true", help="skip MarkItDown and OCR directly")
+    ap.add_argument("--min-words", type=int, default=50, help="words per page below which a PDF counts as scanned")
+    ap.add_argument("--raw", action="store_true", help="skip token-saving cleanup (captions, page numbers, table noise)")
+    args = ap.parse_args()
+    if not args.pdf.is_file():
+        ap.error(f"file not found: {args.pdf}")
+    backend, text = convert(args.pdf, args.lang, args.force_ocr, args.min_words)
+    if not args.raw:
+        text = clean_text(text)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(text, encoding="utf-8")
+    print(f"[OK] {args.out} ({word_count(text)} words, backend={backend})")
+
+
+if __name__ == "__main__":
+    main()

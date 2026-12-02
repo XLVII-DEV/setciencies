@@ -217,6 +217,49 @@ if (single.kids.length !== 0) throw new Error('single item should be left untouc
         res = subprocess.run([node_bin, "-e", script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stderr)
 
+    def test_ocr_pdf_backend_selection(self) -> None:
+        ocr = _load_module("ocr_pdf", SKILL_DIR / "scripts" / "ocr_pdf.py")
+        self.assertEqual(ocr.lang_codes("es"), ("spa", "es-ES"))
+        self.assertEqual(ocr.lang_codes("xx"), ("xx", "xx"))
+        self.assertTrue(ocr.is_scanned("", 3, 50))
+        self.assertFalse(ocr.is_scanned("palabra " * 200, 3, 50))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = Path(tmp) / "f.pdf"
+            pdf.write_bytes(b"%PDF-1.4 /Type /Page /Type /Pages /Type /Page")
+            self.assertEqual(ocr.count_pages(pdf), 2)
+
+            orig_md, orig_backends = ocr.try_markitdown, ocr.OCR_BACKENDS
+            try:
+                # Scanned: MarkItDown empty -> first working OCR backend wins
+                ocr.try_markitdown = lambda p: ""
+                ocr.OCR_BACKENDS = [("none", lambda p, l: None), ("fake", lambda p, l: "texto reconocido " * 5)]
+                self.assertEqual(ocr.convert(pdf, "es", False, 50)[0], "fake")
+                # Short digital PDF: OCR recovers less text -> keep MarkItDown
+                ocr.try_markitdown = lambda p: "texto digital corto con varias palabras"
+                ocr.OCR_BACKENDS = [("fake", lambda p, l: "texto")]
+                self.assertEqual(ocr.convert(pdf, "es", False, 50)[0], "markitdown")
+                # No backend and nothing extracted -> exit code 2
+                ocr.try_markitdown = lambda p: None
+                ocr.OCR_BACKENDS = [("none", lambda p, l: None)]
+                with self.assertRaises(SystemExit) as cm:
+                    ocr.convert(pdf, "es", False, 50)
+                self.assertEqual(cm.exception.code, 2)
+            finally:
+                ocr.try_markitdown, ocr.OCR_BACKENDS = orig_md, orig_backends
+
+        raw = "\n".join([
+            "TEMA 8 •", "| col | --- |", "• Vaciado venoso centrípeto (figura 2).", "Figura 2. Vaciado venoso.",
+            "117", "TEMA 8 •", "La figura 3 muestra el ciático.", "TEMA 8 •", "", "", "~ .",
+        ])
+        cleaned = ocr.clean_text(raw)
+        self.assertIn("• Vaciado venoso centrípeto (figura 2).", cleaned)  # body line with inline ref kept
+        self.assertIn("La figura 3 muestra el ciático.", cleaned)  # sentence mentioning a figure kept
+        self.assertNotIn("Figura 2. Vaciado venoso.", cleaned)  # caption dropped
+        self.assertNotIn("117", cleaned)  # page number dropped
+        self.assertNotIn("---", cleaned)
+        self.assertEqual(cleaned.count("TEMA 8 •"), 1)  # repeated header kept once
+
 
 if __name__ == "__main__":
     unittest.main()
