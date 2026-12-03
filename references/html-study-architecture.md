@@ -63,7 +63,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
 2. **Block 2 Solvability**: every `.slot[data-ans]` has a matching `.chip[data-val]` in its `.exercise`; every `<select data-ans>` has a matching `<option>`; every `data-ref` points to an existing id (missing `data-ref` is a warning).
 3. **Block 3 Anti-Bias Audit (Global & Per-Level `1`, `2`, `3`)**:
    - Enforces `--min-questions` and `--min-per-level` (`max(1, min_questions // 3)` default).
-   - Caps any single letter at `35%` (`>= 6` questions) or `50%` (`4–5` questions) and forbids `>= 3` consecutive identical answer positions.
+   - Letter caps/streaks are satisfied automatically by `build_guide.py` (auto-balance; `--no-balance` opts out). Caps any single letter at `35%` (`>= 6` questions) or `50%` (`4–5` questions) and forbids `>= 3` consecutive identical answer positions.
    - Caps longest-option correct hits at `30%` global / `35%` per level and flags length outliers (`>= 30` chars exceeding `1.20x max` or `1.35x mean`).
    - Rejects booleans in `correct`/`level`, duplicate/empty options, and giveaway options (*"All of the above"*); warns if `"why"` is `< 35` chars.
 4. **Atomic Output**: `build_guide.py` validates on a temporary file before overwriting the destination.

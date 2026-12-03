@@ -35,8 +35,26 @@ description: >-
   ```
   (On Windows use `py -3` instead of `python3` in every command.)
   Edit only the needed slots and run Step 3.
-- **Creating a new guide**:
-  Read [references/html-study-architecture.md](./references/html-study-architecture.md): it holds the full syntax of every slot and component, which is enough to write a guide. Open **one** example ([STEM](./examples/cs_acid_transactions.slots.txt) or [sciences/humanities](./examples/biology_cell_respiration.slots.txt)) only if a component's usage is still unclear; never read both.
+- **Creating a new guide**: the cheat-sheet below is enough; do **not** open references or examples by default. Open [references/html-study-architecture.md](./references/html-study-architecture.md) only for `ui` label overrides, reserved ids or exact audit thresholds, and **one** example ([STEM](./examples/cs_acid_transactions.slots.txt) / [sciences](./examples/biology_cell_respiration.slots.txt)) only if a component is still unclear.
+
+  ```html
+  <!-- @slot meta -->   {"lang":"ca","themePreset":"slate-tech","title":"…","topbarMeta":"…","storageKey":"study_x_v1","sidebarFoot":"…"}
+  <!-- @slot hero -->   <div class="eyebrow">…</div><h1>…</h1><p>…</p>
+                       <div class="summary-strip"><div class="pill-box"><span class="pill-label">…</span><strong>…</strong></div></div>
+  <!-- @slot teoria --> <section class="card" id="t-x"><h2 id="h-x">Block 1 · 01 …</h2>
+    <span class="src-tag">Source: …</span>  <ol class="step-trace"><li>…</li></ol>  <pre><code>…</code></pre>
+    <figure class="diagram"><svg …><text style="fill:var(--ink)">…</text></svg><figcaption>…</figcaption></figure>
+    <div class="compare-grid"><div class="compare-box bad"><strong>…</strong>…</div><div class="compare-box good"><strong>…</strong>…</div></div>
+    <div class="callout trap"><strong>…</strong> …</div>  <div class="key-takeaway"><strong>…</strong> …</div>
+    <details class="oral-check"><summary>Q?</summary><div class="oral-ans">A</div></details></section>
+  <!-- @slot practica --> <div class="exercise" data-ref="t-x" data-hint="…" data-ok="…">
+    <span class="chip" data-val="a">a</span> … <span class="slot" data-ans="a"></span>
+    <input class="field" type="text" data-ans="a|b">  <select class="field" data-ans="a"><option value="a">a</option>…</select>
+    <button class="btn primary check" type="button">…</button><div class="feedback"></div></div>
+  <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…"}]
+  <!-- @slot xuleta --> <table>…</table>  (pure HTML, 1–2 A4 pages)
+  ```
+  Rules: SVG colours only via `var(--ink|--accent|--border-strong)`; escape code as `&lt;`; no external URLs, `<script>`, `on*=`, `<iframe>`; never reuse template ids (`teoria`, `practica`, `xuleta`, `sidebar`, `quiz-data`…).
 
 ### Step 2 · Author the 6 Slots ("Master Professor" Pedagogy)
 Teach like an extraordinary classroom professor, not a dry encyclopedia. Never dump lists of isolated definitions.
@@ -52,6 +70,7 @@ Teach like an extraordinary classroom professor, not a dry encyclopedia. Never d
    - Use `<span class="src-tag">Source: ...</span>` for traceability, `<pre><code>` for code (auto-gets Copy button), and optional `<details class="oral-check">` for active recall / oral exam practice (also exported to Anki `.tsv`).
 4. **`practica`** (HTML — **Block 2**): `.exercise[data-ref="t-..."]` blocks (`data-ref` = id of the related Block 1 card; renders a "Review theory" button that jumps to it) mixing `.chip[data-val]` + `.slot[data-ans]`, `input.field[data-ans]`, and `select.field[data-ans]` (alternatives separated by `|`).
 5. **`quiz`** (pure JSON, no `<script>` or Markdown fences — **Block 3**): array of `{id, level, q, options, correct, why, src?}` across `1` (Foundations), `2` (Application), and `3` (Mastery); recommended `6` questions per level (`18` total); the build enforces a minimum of `12` (`4` per level) by default.
+   - **Letter positions are automatic**: write the right answer anywhere (e.g. always first); the build rotates it into a balanced A/B/C/D spread (`--no-balance` to keep yours). Never mention letters in `why`.
    - **No length bias**: the correct option must not be the longest; keep all 4 options of similar length (correct ≤ 1.2× the longest distractor). The verifier fails the build otherwise.
    - **2-Layer Diagnostic `why` Rule**: never just restate the correct option. Write 2 concise sentences: *(a)* the rule that proves the right answer, and *(b)* why the most tempting distractor misleads.
 6. **`xuleta`** (HTML — **Block 4**): ultra-dense pure-HTML tables and rules designed to fit cleanly on **1–2 A4 pages** when printing via `Cmd/Ctrl + P` (`@media print`).

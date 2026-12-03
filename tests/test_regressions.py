@@ -96,5 +96,33 @@ class LanguageAndTemplate(unittest.TestCase):
         self.assertIn("connect-src 'none'", tpl)
 
 
+class AutoBalance(unittest.TestCase):
+    def _quiz(self, n: int = 12) -> list:
+        return [{"id": f"q{i}", "level": i % 3 + 1, "q": f"Question {i}?",
+                 "options": [f"Right {i}", f"Wrong a{i}", f"Wrong b{i}", f"Wrong c{i}"],
+                 "correct": 0, "why": "Rule proving it. Why the distractor fails."} for i in range(n)]
+
+    def test_all_a_quiz_passes_after_balance(self) -> None:
+        quiz = self._quiz()
+        self.assertFalse(verifier.audit_quiz(quiz, min_questions=12)["ok"])
+        builder.balance_correct_positions(quiz)
+        rep = verifier.audit_quiz(quiz, min_questions=12)
+        self.assertTrue(rep["ok"], rep["errors"])
+        for q in quiz:  # same right answer, only its position moved
+            self.assertTrue(q["options"][q["correct"]].startswith("Right"))
+
+    def test_balance_is_idempotent(self) -> None:
+        quiz = self._quiz()
+        builder.balance_correct_positions(quiz)
+        self.assertEqual(builder.balance_correct_positions(quiz), 0)
+
+    def test_two_and_three_option_questions(self) -> None:
+        quiz = [{"id": f"q{i}", "level": 1, "q": "?", "options": ["x", "y", "z"][: 2 + i % 2],
+                 "correct": 0, "why": "w"} for i in range(6)]
+        builder.balance_correct_positions(quiz)
+        for q in quiz:
+            self.assertEqual(q["options"][q["correct"]], "x")
+
+
 if __name__ == "__main__":
     unittest.main()

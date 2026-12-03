@@ -285,6 +285,31 @@ def validate_quiz(quiz: Any) -> None:
         raise SystemExit("\n".join(errs))
 
 
+_BALANCE_CYCLE = (0, 2, 1, 3)
+
+
+def balance_correct_positions(quiz: List[Dict[str, Any]]) -> int:
+    """Rotate each correct option into a deterministic, evenly spread position (A,C,B,D,...).
+
+    The runtime already shuffles options, so letter positions carry no meaning for the
+    student; this only stops the anti-bias audit from forcing an extra LLM authoring
+    round. Consecutive questions never share a position, and re-running is idempotent
+    (build -> --extract -> build gives identical output). Returns how many moved.
+    """
+    moved = 0
+    for k, q in enumerate(quiz):
+        opts = q["options"]
+        n = len(opts)
+        target = _BALANCE_CYCLE[k % 4] if n >= 4 else k % n
+        target = min(target, n - 1)
+        cur = q["correct"]
+        if cur != target:
+            opts[cur], opts[target] = opts[target], opts[cur]
+            q["correct"] = target
+            moved += 1
+    return moved
+
+
 def json_for_script(data: object, *, multiline: bool = False) -> str:
     indent = 2 if multiline else None
     return json.dumps(data, ensure_ascii=False, indent=indent).replace("<", "\\u003c")
@@ -308,7 +333,7 @@ def _force_utf8_stdio() -> None:
             pass
 
 
-def build(content_path: Path, out_path: Path, quiet: bool = False) -> None:
+def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool = True) -> None:
     slots = parse_slots(_read_text_or_exit(content_path))
     meta = _parse_json_slot(slots["meta"], "meta")
     if not isinstance(meta, dict):
@@ -337,6 +362,8 @@ def build(content_path: Path, out_path: Path, quiet: bool = False) -> None:
 
     quiz = _parse_json_slot(slots["quiz"], "quiz")
     validate_quiz(quiz)
+    if balance:
+        balance_correct_positions(quiz)
 
     template_text = _read_text_or_exit(TEMPLATE)
     token_values: Dict[str, str] = {
@@ -419,6 +446,8 @@ def main() -> None:
     parser.add_argument("--min-questions", type=int, default=12, help="Minimum global question count (default: 12)")
     parser.add_argument("--min-per-level", type=int, default=None, help="Minimum per level 1/2/3 (default: max(1, min_questions // 3))")
     parser.add_argument("--no-verify", action="store_true", help="Skip verify_html_quiz.py")
+    parser.add_argument("--no-balance", action="store_true",
+                        help="Keep authored correct-option positions (default: auto-balance A/B/C/D)")
     args = parser.parse_args()
 
     if args.extract:
@@ -429,7 +458,7 @@ def main() -> None:
         parser.error("Provide either a content slots file or --extract <file.html>.")
 
     if args.no_verify:
-        build(args.content, args.out)
+        build(args.content, args.out, balance=not args.no_balance)
         return
 
     min_lvl: int = args.min_per_level if args.min_per_level is not None else max(1, args.min_questions // 3)
@@ -438,7 +467,7 @@ def main() -> None:
     os.close(fd)
     tmp_path = Path(tmp_name)
     try:
-        build(args.content, tmp_path, quiet=True)
+        build(args.content, tmp_path, quiet=True, balance=not args.no_balance)
         res = subprocess.run([
             sys.executable,
             str(VERIFIER),
