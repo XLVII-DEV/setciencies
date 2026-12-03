@@ -32,7 +32,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
    }
    ```
    - Built-in `UI_DEFAULTS` languages: `en`, `es`, `ca`, `fr`, `de`, `pt`, `it`.
-   - Any label can be overridden via `"ui": {...}` (`index`, `closeIndex`, `skipToContent`, `filterPlaceholder`, `noMatches`, `dark`, `light`, `print`, `printFull`, `copy`, `copied`, `resetEx`, `start`, `theory`, `practice`, `quiz`, `sheet`, `practiceEyebrow`, `practiceTitle`, `quizEyebrow`, `quizTitle`, `sheetEyebrow`, `sheetTitle`, `level1`, `level2`, `level3`, `onlyWrong`, `reset`, `examMode`, `submitExam`, `timeLeft`, `exportAnki`, `score`, `grade`, `globalScore`, `toReview`, `noWrong`, `empty`, `allCorrect`, `correctCount`, `hint`).
+   - Any label can be overridden via `"ui": {...}` (`index`, `closeIndex`, `skipToContent`, `filterPlaceholder`, `noMatches`, `dark`, `light`, `print`, `printFull`, `copy`, `copied`, `resetEx`, `goTheory`, `backToActivity`, `start`, `theory`, `practice`, `quiz`, `sheet`, `practiceEyebrow`, `practiceTitle`, `quizEyebrow`, `quizTitle`, `sheetEyebrow`, `sheetTitle`, `level1`, `level2`, `level3`, `onlyWrong`, `reset`, `examMode`, `submitExam`, `timeLeft`, `exportAnki`, `score`, `grade`, `globalScore`, `toReview`, `noWrong`, `empty`, `allCorrect`, `correctCount`, `hint`).
 2. **`<!-- @slot hero -->`** (HTML): `.eyebrow`, `<h1>`, concise intro `<p>`, `.summary-strip > .pill-box > .pill-label + strong`.
 3. **`<!-- @slot teoria -->`** (HTML — **Block 1**):
    - Wrap each subtopic in `<section class="card" id="t-slug">` with `<h2 id="h-slug">Title</h2>`.
@@ -66,4 +66,6 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
    - Letter caps/streaks are satisfied automatically by `build_guide.py` (auto-balance; `--no-balance` opts out). Caps any single letter at `35%` (`>= 6` questions) or `50%` (`4–5` questions) and forbids `>= 3` consecutive identical answer positions.
    - Caps longest-option correct hits at `30%` global / `35%` per level and flags length outliers (`>= 30` chars exceeding `1.20x max` or `1.35x mean`).
    - Rejects booleans in `correct`/`level`, duplicate/empty options, and giveaway options (*"All of the above"*); warns if `"why"` is `< 35` chars.
-4. **Atomic Output**: `build_guide.py` validates on a temporary file before overwriting the destination.
+4. **Slot audit (in `build_guide.py`, before compiling)**: errors for unbalanced tags per slot (optional end tags like `</li>`, `</td>`, `</p>` may be omitted), ids reserved by the template (read from `assets/template.html`) or duplicated across slots, `@slot` markers inside content, and `storageKey` outside `[A-Za-z0-9_.-]{1,64}`; warnings for cards without `.src-tag`, questions without `src`, and near-duplicate questions (≥ 90 % similar).
+5. **Source grounding (`--sources FILE_OR_DIR ...`)**: every quiz `"quote"` and every `<span class="src-tag" data-quote="...">` must appear literally in the given `.md`/`.txt` sources (`*.slots.*` files are skipped). Matching ignores case, accents, punctuation, whitespace and OCR hyphenation; `…`/`...` split a quote into fragments that must appear in order; quotes under 20 chars fail. Without `--sources`, quotes only produce a warning; with it, questions lacking `quote` are warned.
+6. **Atomic Output**: `build_guide.py` validates on a temporary file before overwriting the destination.

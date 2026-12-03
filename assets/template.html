@@ -143,6 +143,9 @@
     .slot.over { background: var(--accent-soft); }
     .field { height: 36px; min-width: min(200px, 100%); max-width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; font-family: var(--font-mono); font-size: 14px; color: var(--ink); padding: 0 10px; }
     .ex-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .ex-ref { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .ex-ref-btn { font-size: .9em; }
+    .card .ref-back { margin-top: 12px; }
     .ok { border-style: solid !important; border-color: var(--ok) !important; background: var(--ok-bg) !important; color: var(--ok) !important; }
     .err { border-style: solid !important; border-color: var(--err) !important; background: var(--err-bg) !important; color: var(--err) !important; }
     .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 20px; }
@@ -188,7 +191,7 @@
       }
       html[data-preset="ink-editorial"][data-theme] { --accent: #881337; }
       html[data-preset="slate-tech"][data-theme] { --accent: #0f5c73; }
-      .sidebar, .sidebar-backdrop, .topbar, .skip-link, #practica, #autoavaluacio, .copy-btn, .no-print { display: none !important; }
+      .sidebar, .sidebar-backdrop, .topbar, .skip-link, #practica, #autoavaluacio, .copy-btn, .ref-back, .no-print { display: none !important; }
       #teoria, #inici > p { display: none !important; }
       html, body { background: #ffffff !important; color: #111111 !important; font-size: 13px; line-height: 1.45; }
       .content-wrap { max-width: 100%; padding: 0; gap: 10px; }
@@ -503,14 +506,23 @@
     actions.append(btn, resetBtn);
     // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
     const refCard = ex.dataset.ref ? document.getElementById(ex.dataset.ref) : null;
+    // Own row below the activity, naming the theory card it links to; the card then offers a way back.
     if (refCard) {
-      const refBtn = el('button', { type: 'button', className: 'btn', text: UI.goTheory });
+      const h2 = refCard.querySelector('h2');
+      const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
+      const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
       refBtn.addEventListener('click', () => {
         refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         refCard.classList.add('ref-flash');
         setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
+        let back = refCard.querySelector('.ref-back');
+        if (!back) {
+          back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
+          refCard.append(back);
+        }
+        back.onclick = () => { ex.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
       });
-      actions.append(refBtn);
+      ex.append(el('div', { className: 'ex-ref' }, refBtn));
     }
   });
 

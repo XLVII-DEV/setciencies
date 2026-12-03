@@ -42,7 +42,7 @@ description: >-
   <!-- @slot hero -->   <div class="eyebrow">…</div><h1>…</h1><p>…</p>
                        <div class="summary-strip"><div class="pill-box"><span class="pill-label">…</span><strong>…</strong></div></div>
   <!-- @slot teoria --> <section class="card" id="t-x"><h2 id="h-x">Block 1 · 01 …</h2>
-    <span class="src-tag">Source: …</span>  <ol class="step-trace"><li>…</li></ol>  <pre><code>…</code></pre>
+    <span class="src-tag" data-quote="exact sentence">Source: …</span>  <ol class="step-trace"><li>…</li></ol>  <pre><code>…</code></pre>
     <figure class="diagram"><svg …><text style="fill:var(--ink)">…</text></svg><figcaption>…</figcaption></figure>
     <div class="compare-grid"><div class="compare-box bad"><strong>…</strong>…</div><div class="compare-box good"><strong>…</strong>…</div></div>
     <div class="callout trap"><strong>…</strong> …</div>  <div class="key-takeaway"><strong>…</strong> …</div>
@@ -51,7 +51,7 @@ description: >-
     <span class="chip" data-val="a">a</span> … <span class="slot" data-ans="a"></span>
     <input class="field" type="text" data-ans="a|b">  <select class="field" data-ans="a"><option value="a">a</option>…</select>
     <button class="btn primary check" type="button">…</button><div class="feedback"></div></div>
-  <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…"}]
+  <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…","quote":"exact sentence from the source"}]
   <!-- @slot xuleta --> <table>…</table>  (pure HTML, 1–2 A4 pages)
   ```
   Rules: SVG colours only via `var(--ink|--accent|--border-strong)`; escape code as `&lt;`; no external URLs, `<script>`, `on*=`, `<iframe>`; never reuse template ids (`teoria`, `practica`, `xuleta`, `sidebar`, `quiz-data`…).
@@ -68,7 +68,7 @@ Teach like an extraordinary classroom professor, not a dry encyclopedia. Never d
    - **Move 3 · Worked Example**: walk through concrete input → intermediate state → final output (pulled from real course exercises when available).
    - **Move 4 · Contrast & Takeaway**: pair `<div class="compare-grid">` (`Common mistake` vs `Right way`) or `.callout.trap` with a closing `<div class="key-takeaway"><strong>Key takeaway:</strong> ...</div>`.
    - Use `<span class="src-tag">Source: ...</span>` for traceability, `<pre><code>` for code (auto-gets Copy button), and optional `<details class="oral-check">` for active recall / oral exam practice (also exported to Anki `.tsv`).
-4. **`practica`** (HTML — **Block 2**): `.exercise[data-ref="t-..."]` blocks (`data-ref` = id of the related Block 1 card; renders a "Review theory" button that jumps to it) mixing `.chip[data-val]` + `.slot[data-ans]`, `input.field[data-ans]`, and `select.field[data-ans]` (alternatives separated by `|`).
+4. **`practica`** (HTML — **Block 2**): `.exercise[data-ref="t-..."]` blocks (`data-ref` = id of the related Block 1 card; renders a "Review theory · <card title>" button below the activity that jumps to it and offers a way back) mixing `.chip[data-val]` + `.slot[data-ans]`, `input.field[data-ans]`, and `select.field[data-ans]` (alternatives separated by `|`).
 5. **`quiz`** (pure JSON, no `<script>` or Markdown fences — **Block 3**): array of `{id, level, q, options, correct, why, src?}` across `1` (Foundations), `2` (Application), and `3` (Mastery); recommended `6` questions per level (`18` total); the build enforces a minimum of `12` (`4` per level) by default.
    - **Letter positions are automatic**: write the right answer anywhere (e.g. always first); the build rotates it into a balanced A/B/C/D spread (`--no-balance` to keep yours). Never mention letters in `why`.
    - **No length bias**: the correct option must not be the longest; keep all 4 options of similar length (correct ≤ 1.2× the longest distractor). The verifier fails the build otherwise.
@@ -79,12 +79,14 @@ Teach like an extraordinary classroom professor, not a dry encyclopedia. Never d
 Run `build_guide.py` (writes atomically via temp file, injects round-trip markers, and runs `verify_html_quiz.py --strict-guide` — do **not** run `verify_html_quiz.py` separately):
 
 ```bash
-python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/Study_Guide_<Topic>.html" --min-questions 18
-# Windows: py -3 scripts\build_guide.py "<content.slots.txt>" -o "<output>\Study_Guide_<Topic>.html" --min-questions 18
+python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/Study_Guide_<Topic>.html" --min-questions 18 --sources "<scratch>/sources"
+# Windows: py -3 scripts\build_guide.py "<content.slots.txt>" -o "<output>\Study_Guide_<Topic>.html" --min-questions 18 --sources "<scratch>\sources"
 ```
 
 - `--min-questions 18` matches the recommended full guide; drop it (default `12`) for short guides like the bundled examples.
 
+- **Grounding**: give every question a `"quote"` (and each card's `src-tag` a `data-quote`) copied **literally** from the converted sources (≥ 20 chars; mark omissions with `…`), and add `--sources <scratch>/sources` to the build. It fails if a quote is not in the sources (case, accents, punctuation and OCR line breaks are ignored). This proves the content comes from the material, not that the question interprets it correctly: still re-read each `why` against its quote.
+- The build also fails on unbalanced HTML in a slot, ids reserved by the template or repeated across slots, `@slot` text inside content and unsafe `storageKey`; it warns on near-duplicate questions.
 - If verification exits non-zero, follow each `→ AI Fix:` hint, edit `.slots.txt`, and re-run until `[PASS]` (`exit 0`).
 
 ### Step 4 · Deliver

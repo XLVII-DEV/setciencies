@@ -1,0 +1,14 @@
+[
+  {"query": "Fes-me una guia d'estudi interactiva del tema 3 de Sistemes de Gestió Empresarial a partir d'aquests PDFs", "should_trigger": true},
+  {"query": "Necesito preparar el examen de Acceso a Datos del viernes: teoría, ejercicios y un test por niveles a partir de mis apuntes", "should_trigger": true},
+  {"query": "Make me a printable A4 cheat-sheet plus a quiz for my biology unit on cell respiration", "should_trigger": true},
+  {"query": "Create Anki flashcards and an exam-mode quiz from these lecture slides on ACID transactions", "should_trigger": true},
+  {"query": "Genera una guia mestra de Programació de Serveis i Processos, nivell CFGS, en català", "should_trigger": true},
+  {"query": "Actualiza la guía Study_Guide_JPA.html que hicimos: añade 4 preguntas de nivel 3 sobre lazy loading", "should_trigger": true},
+  {"query": "¿Qué diferencia hay entre READ COMMITTED y REPEATABLE READ?", "should_trigger": false},
+  {"query": "Resume este PDF en cinco puntos para leerlo rápido", "should_trigger": false},
+  {"query": "Build a React dashboard that shows my study hours per week", "should_trigger": false},
+  {"query": "Redacta la memòria de la pràctica 2 en PDF per entregar al Moodle", "should_trigger": false},
+  {"query": "Arregla el bug del quiz de mi app Android: siempre marca la opción B", "should_trigger": false},
+  {"query": "Pasa estos apuntes de clase a Markdown limpio", "should_trigger": false}
+]

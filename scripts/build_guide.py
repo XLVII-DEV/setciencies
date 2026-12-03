@@ -12,6 +12,7 @@ Round-trip extract mode (reconstruct editable slots from a compiled HTML guide):
 from __future__ import annotations
 
 import argparse
+import difflib
 import html
 import json
 import os
@@ -19,6 +20,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -39,7 +42,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.",
         "dark": "Dark mode", "light": "Light mode",
         "print": "A4 cheat-sheet", "printFull": "Full guide",
-        "copy": "Copy", "copied": "Copied ✓", "resetEx": "Reset", "goTheory": "Review theory",
+        "copy": "Copy", "copied": "Copied ✓", "resetEx": "Reset", "goTheory": "Review theory", "backToActivity": "Back to activity",
         "start": "Start", "theory": "Teacher's explanation", "practice": "Fill-in practice",
         "quiz": "Self-assessment I · II · III", "sheet": "A4 cheat-sheet",
         "practiceEyebrow": "Block 2 · Practice", "practiceTitle": "Fill-in activities",
@@ -57,7 +60,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "filterPlaceholder": "Filtrar secciones (/)...", "noMatches": "Sin coincidencias.",
         "dark": "Modo oscuro", "light": "Modo claro",
         "print": "Chuleta A4", "printFull": "Guía completa",
-        "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoría",
+        "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoría", "backToActivity": "Volver a la actividad",
         "start": "Inicio", "theory": "Explicación del profesor", "practice": "Práctica autocompletable",
         "quiz": "Autoevaluación I · II · III", "sheet": "Chuleta A4",
         "practiceEyebrow": "Bloque 2 · Práctica", "practiceTitle": "Actividades autocompletables",
@@ -75,7 +78,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.",
         "dark": "Mode fosc", "light": "Mode clar",
         "print": "Xuleta A4", "printFull": "Guia completa",
-        "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria",
+        "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat",
         "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable",
         "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4",
         "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables",
@@ -93,7 +96,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "filterPlaceholder": "Filtrer les sections (/)...", "noMatches": "Aucun résultat.",
         "dark": "Mode sombre", "light": "Mode clair",
         "print": "Fiche A4", "printFull": "Guide complet",
-        "copy": "Copier", "copied": "Copié ✓", "resetEx": "Réinitialiser", "goTheory": "Voir la théorie",
+        "copy": "Copier", "copied": "Copié ✓", "resetEx": "Réinitialiser", "goTheory": "Voir la théorie", "backToActivity": "Retour à l’activité",
         "start": "Accueil", "theory": "Explication du professeur", "practice": "Exercices à compléter",
         "quiz": "Auto-évaluation I · II · III", "sheet": "Fiche A4",
         "practiceEyebrow": "Bloc 2 · Pratique", "practiceTitle": "Activités interactives",
@@ -111,7 +114,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "filterPlaceholder": "Abschnitte filtern (/)...", "noMatches": "Keine Treffer.",
         "dark": "Dunkelmodus", "light": "Hellmodus",
         "print": "A4-Spickzettel", "printFull": "Gesamter Leitfaden",
-        "copy": "Kopieren", "copied": "Kopiert ✓", "resetEx": "Zurücksetzen", "goTheory": "Zur Theorie",
+        "copy": "Kopieren", "copied": "Kopiert ✓", "resetEx": "Zurücksetzen", "goTheory": "Zur Theorie", "backToActivity": "Zurück zur Übung",
         "start": "Start", "theory": "Erklärung", "practice": "Lückentext-Übungen",
         "quiz": "Selbsttest I · II · III", "sheet": "A4-Spickzettel",
         "practiceEyebrow": "Block 2 · Übung", "practiceTitle": "Interaktive Übungen",
@@ -129,7 +132,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "filterPlaceholder": "Filtrar seções (/)...", "noMatches": "Sem correspondências.",
         "dark": "Modo escuro", "light": "Modo claro",
         "print": "Resumo A4", "printFull": "Guia completo",
-        "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoria",
+        "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoria", "backToActivity": "Voltar à atividade",
         "start": "Início", "theory": "Explicação do professor", "practice": "Prática interativa",
         "quiz": "Autoavaliação I · II · III", "sheet": "Resumo A4",
         "practiceEyebrow": "Bloco 2 · Prática", "practiceTitle": "Atividades para completar",
@@ -147,7 +150,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "filterPlaceholder": "Filtra sezioni (/)...", "noMatches": "Nessun risultato.",
         "dark": "Modalità scura", "light": "Modalità chiara",
         "print": "Scheda A4", "printFull": "Guida completa",
-        "copy": "Copia", "copied": "Copiato ✓", "resetEx": "Ripristina", "goTheory": "Vedi teoria",
+        "copy": "Copia", "copied": "Copiato ✓", "resetEx": "Ripristina", "goTheory": "Vedi teoria", "backToActivity": "Torna all’attività",
         "start": "Inizio", "theory": "Spiegazione del docente", "practice": "Esercizi a completamento",
         "quiz": "Autovalutazione I · II · III", "sheet": "Scheda A4",
         "practiceEyebrow": "Blocco 2 · Pratica", "practiceTitle": "Attività interattive",
@@ -285,6 +288,164 @@ def validate_quiz(quiz: Any) -> None:
         raise SystemExit("\n".join(errs))
 
 
+_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+# HTML lets these close implicitly (</li>, </p>, </td>...), so leaving them open is not an error.
+_OPTIONAL_END_TAGS = {"li", "p", "td", "th", "tr", "thead", "tbody", "tfoot", "option", "optgroup", "dt", "dd", "colgroup"}
+_STORAGE_KEY_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+_ID_RE = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
+
+
+def template_ids() -> set:
+    """Ids the template already uses (read from the template, so the list never drifts)."""
+    return {i for i in _ID_RE.findall(_read_text_or_exit(TEMPLATE)) if "{{" not in i}
+
+
+class _TagBalance(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: List[Tuple[str, int]] = []
+        self.problems: List[str] = []
+
+    def handle_starttag(self, tag: str, attrs: Any) -> None:
+        if tag not in _VOID_TAGS:
+            self.stack.append((tag, self.getpos()[0]))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in _VOID_TAGS:
+            return
+        names = [t for t, _ in self.stack]
+        if tag not in names:
+            self.problems.append(f"line {self.getpos()[0]}: </{tag}> closes nothing")
+            return
+        while self.stack:
+            t, line = self.stack.pop()
+            if t == tag:
+                return
+            if t not in _OPTIONAL_END_TAGS:
+                self.problems.append(f"line {line}: <{t}> is never closed (found </{tag}> first)")
+
+    def finish(self) -> List[str]:
+        self.close()
+        self.problems += [f"line {line}: <{t}> is never closed" for t, line in self.stack if t not in _OPTIONAL_END_TAGS]
+        return self.problems
+
+
+def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str, Any]]) -> Tuple[List[str], List[str]]:
+    """Checks the compiled HTML cannot catch reliably: per-slot tag balance, id collisions,
+    round-trip marker injection, storageKey safety, source traceability and near-duplicate questions."""
+    errors: List[str] = []
+    warnings: List[str] = []
+
+    key = meta.get("storageKey")
+    if key is not None and not _STORAGE_KEY_RE.match(str(key)):
+        errors.append(f"meta.storageKey '{key}' is unsafe. → AI Fix: use 1–64 chars of [A-Za-z0-9_.-].")
+
+    reserved = template_ids()
+    seen: Dict[str, str] = {}
+    for name in HTML_SLOTS:
+        body = slots[name]
+        if re.search(r"@slot[-\s]", body, flags=re.IGNORECASE):
+            errors.append(f"@slot {name}: contains an '@slot' marker, which breaks --extract. → AI Fix: remove or reword it.")
+        parser = _TagBalance()
+        parser.feed(body)
+        for prob in parser.finish()[:5]:
+            errors.append(f"@slot {name}: unbalanced HTML ({prob}). → AI Fix: close every tag inside the slot.")
+        for el_id in _ID_RE.findall(body):
+            if el_id in reserved:
+                errors.append(f"@slot {name}: id '{el_id}' is reserved by the template. → AI Fix: rename it (e.g. 't-{el_id}').")
+            elif el_id in seen:
+                errors.append(f"@slot {name}: duplicate id '{el_id}' (also in @slot {seen[el_id]}). → AI Fix: make ids unique.")
+            else:
+                seen[el_id] = name
+
+    for m in re.finditer(r"<section\b[^>]*\bclass=[\"'][^\"']*\bcard\b[^>]*>(.*?)</section>", slots["teoria"], flags=re.DOTALL | re.IGNORECASE):
+        if "src-tag" not in m.group(1):
+            sid = _ID_RE.search(m.group(0))
+            warnings.append(f"Traceability: theory card '{sid.group(1) if sid else '?'}' has no <span class=\"src-tag\">.")
+    no_src = [str(q.get("id")) for q in quiz if not str(q.get("src") or "").strip()]
+    if no_src:
+        warnings.append(f"Traceability: {len(no_src)} question(s) without 'src': {', '.join(no_src[:6])}{'…' if len(no_src) > 6 else ''}.")
+
+    norm = [re.sub(r"\W+", " ", str(q.get("q", "")).lower()).strip() for q in quiz]
+    for i in range(len(quiz)):
+        for j in range(i + 1, len(quiz)):
+            if norm[i] and difflib.SequenceMatcher(None, norm[i], norm[j]).ratio() >= 0.9:
+                warnings.append(f"Quiz: questions '{quiz[i].get('id')}' and '{quiz[j].get('id')}' are near-duplicates.")
+    return errors, warnings
+
+
+MIN_QUOTE_CHARS = 20
+SOURCE_SUFFIXES = (".md", ".txt", ".markdown")
+_QUOTE_ATTR_RE = re.compile(r"""<span\b[^>]*\bclass=["'][^"']*\bsrc-tag\b[^"']*["'][^>]*>""", re.IGNORECASE)
+
+
+def normalize_for_match(text: str) -> str:
+    """Lowercase, accent-insensitive, punctuation/markdown/whitespace-insensitive form, robust to
+    OCR line breaks and hyphenation, so a literal quote matches its source despite formatting."""
+    t = unicodedata.normalize("NFKD", text.replace("­", ""))
+    t = "".join(c for c in t if not unicodedata.combining(c)).lower()
+    t = re.sub(r"(\w)-\s*\n\s*(\w)", r"\1\2", t)  # "transac-\nción" -> "transacción"
+    t = re.sub(r"[^\w]+|_", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def load_sources(paths: List[Path]) -> str:
+    texts: List[str] = []
+    for p in paths:
+        if ".slots." in p.name:
+            raise SystemExit(f"--sources: {p} is a slots file, not a source. → AI Fix: pass the converted course material.")
+        # Skip slot files: a guide sitting next to its sources would otherwise "ground" its own quotes.
+        files = sorted(f for f in p.rglob("*") if f.suffix.lower() in SOURCE_SUFFIXES
+                       and ".slots." not in f.name) if p.is_dir() else [p]
+        if not files:
+            raise SystemExit(f"--sources: no .md/.txt files found in {p}.")
+        texts += [_read_text_or_exit(f) for f in files]
+    return " \n ".join(normalize_for_match(t) for t in texts)
+
+
+def _quote_found(quote: str, corpus: str) -> bool:
+    """Every fragment of the quote ('…' or '...' mark omissions) must appear in the sources, in order."""
+    pos = 0
+    for frag in (normalize_for_match(f) for f in re.split(r"…|\.\.\.|\[\.\.\.\]", quote)):
+        if not frag:
+            continue
+        pos = corpus.find(frag, pos)
+        if pos < 0:
+            return False
+        pos += len(frag)
+    return True
+
+
+def audit_quotes(slots: Dict[str, str], quiz: List[Dict[str, Any]], corpus: str | None) -> Tuple[List[str], List[str]]:
+    """Grounding check: quiz 'quote' fields and card <span class="src-tag" data-quote="..."> must be
+    literal excerpts of the source files passed with --sources."""
+    errors: List[str] = []
+    warnings: List[str] = []
+    items: List[Tuple[str, str]] = []
+    for q in quiz:
+        if q.get("quote") is not None:
+            items.append((f"question '{q.get('id')}'", str(q["quote"])))
+    for tag in _QUOTE_ATTR_RE.findall(slots["teoria"]):
+        m = re.search(r"""\bdata-quote\s*=\s*(["'])(.*?)\1""", tag, flags=re.DOTALL)
+        if m:
+            items.append(("theory src-tag", html.unescape(m.group(2))))
+
+    if corpus is None:
+        if items:
+            warnings.append(f"Grounding: {len(items)} quote(s) not checked. → AI Fix: pass --sources <converted .md files or folder>.")
+        return errors, warnings
+
+    for where, quote in items:
+        if len(normalize_for_match(quote)) < MIN_QUOTE_CHARS:
+            errors.append(f"Grounding: {where} quote is too short to prove anything (< {MIN_QUOTE_CHARS} chars). → AI Fix: quote a full sentence.")
+        elif not _quote_found(quote, corpus):
+            errors.append(f"Grounding: {where} quote not found in sources: \"{quote[:80]}\". → AI Fix: copy the exact sentence from the source or fix the content.")
+    unquoted = [str(q.get("id")) for q in quiz if q.get("quote") is None]
+    if unquoted:
+        warnings.append(f"Grounding: {len(unquoted)} question(s) without 'quote': {', '.join(unquoted[:6])}{'…' if len(unquoted) > 6 else ''}.")
+    return errors, warnings
+
+
 _BALANCE_CYCLE = (0, 2, 1, 3)
 
 
@@ -333,7 +494,8 @@ def _force_utf8_stdio() -> None:
             pass
 
 
-def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool = True) -> None:
+def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool = True,
+          sources: List[Path] | None = None) -> None:
     slots = parse_slots(_read_text_or_exit(content_path))
     meta = _parse_json_slot(slots["meta"], "meta")
     if not isinstance(meta, dict):
@@ -362,6 +524,14 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
 
     quiz = _parse_json_slot(slots["quiz"], "quiz")
     validate_quiz(quiz)
+    slot_errors, slot_warnings = audit_slots(slots, full_meta, quiz)
+    q_err, q_warn = audit_quotes(slots, quiz, load_sources(sources) if sources else None)
+    slot_errors += q_err
+    slot_warnings += q_warn
+    if slot_errors:
+        raise SystemExit("\n".join(f"[FAIL] {e}" for e in slot_errors))
+    for w in slot_warnings:
+        print(f"[WARN] {w}", file=sys.stderr)
     if balance:
         balance_correct_positions(quiz)
 
@@ -445,6 +615,8 @@ def main() -> None:
     parser.add_argument("-o", "--out", type=Path, required=True, help="Output file path (.html or .slots.txt)")
     parser.add_argument("--min-questions", type=int, default=12, help="Minimum global question count (default: 12)")
     parser.add_argument("--min-per-level", type=int, default=None, help="Minimum per level 1/2/3 (default: max(1, min_questions // 3))")
+    parser.add_argument("--sources", type=Path, nargs="+", metavar="PATH",
+                        help="Converted source .md/.txt files or folders; every 'quote' must appear in them literally")
     parser.add_argument("--no-verify", action="store_true", help="Skip verify_html_quiz.py")
     parser.add_argument("--no-balance", action="store_true",
                         help="Keep authored correct-option positions (default: auto-balance A/B/C/D)")
@@ -458,7 +630,7 @@ def main() -> None:
         parser.error("Provide either a content slots file or --extract <file.html>.")
 
     if args.no_verify:
-        build(args.content, args.out, balance=not args.no_balance)
+        build(args.content, args.out, balance=not args.no_balance, sources=args.sources)
         return
 
     min_lvl: int = args.min_per_level if args.min_per_level is not None else max(1, args.min_questions // 3)
@@ -467,7 +639,7 @@ def main() -> None:
     os.close(fd)
     tmp_path = Path(tmp_name)
     try:
-        build(args.content, tmp_path, quiet=True, balance=not args.no_balance)
+        build(args.content, tmp_path, quiet=True, balance=not args.no_balance, sources=args.sources)
         res = subprocess.run([
             sys.executable,
             str(VERIFIER),
