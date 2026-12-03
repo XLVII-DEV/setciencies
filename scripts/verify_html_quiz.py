@@ -209,9 +209,9 @@ def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
     if "@media print" not in raw_html:
         errors.append("Structure: missing @media print rules for the A4 cheat-sheet.")
 
-    non_code_html = re.sub(r"<pre\b[^>]*>.*?</pre>", "", raw_html, flags=re.DOTALL | re.IGNORECASE)
-    non_code_html = re.sub(r"<code\b[^>]*>.*?</code>", "", non_code_html, flags=re.DOTALL | re.IGNORECASE)
-    non_code_html = re.sub(r"<script\b([^>]*)>.*?</script>", r"<script\1></script>", non_code_html, flags=re.DOTALL | re.IGNORECASE)
+    # <pre>/<code> are NOT inert in HTML5: tags inside them render and run, so they are audited too.
+    # Legit code samples are entity-escaped (&lt;script&gt;) and never match these checks.
+    non_code_html = re.sub(r"<script\b([^>]*)>.*?</script>", r"<script\1></script>", raw_html, flags=re.DOTALL | re.IGNORECASE)
 
     ext_attr_refs = re.findall(
         r'<(?:script|img|iframe|link|video|audio|source|object|embed)\b[^>]*\b(?:src|href|data|poster)=["\']\s*((?:https?:)?//[^"\']+)["\']',

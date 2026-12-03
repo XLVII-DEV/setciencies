@@ -71,7 +71,8 @@ def count_pages(pdf: Path) -> int:
 
 
 def word_count(text: str) -> int:
-    return len(re.findall(r"\w{2,}", text))
+    """Count real words, ignoring <!-- page N --> markers so an empty OCR never looks successful."""
+    return len(re.findall(r"\w{2,}", re.sub(r"<!--.*?-->", " ", text, flags=re.DOTALL)))
 
 
 def is_scanned(text: str, pages: int, min_words: int) -> bool:
@@ -82,18 +83,27 @@ _CAPTION_RE = re.compile(r"^\s*[•\-]?\s*(fig(ura|ure)?s?\.?|ilustraci[oó]n|im
                          re.IGNORECASE)
 _PAGE_NUM_RE = re.compile(r"^\s*[-–—]?\s*\d{1,4}\s*[-–—]?\s*$")
 _NOISE_RE = re.compile(r"^[\s\W_]{0,6}$")  # lines with only punctuation / OCR crumbs
+_CODE_CHARS_RE = re.compile(r"[{}()\[\];=<>]")  # code lines (`}`, `);`, `x = 1;`) are body content
+_TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")  # |---|:--:| or ---
+_TABLE_ROW_RE = re.compile(r"^\|.*\|$")
 
 
 def clean_text(text: str) -> str:
     """Token-saving cleanup that never drops body content.
 
-    Removes: fake-table pipes and --- rules, standalone page numbers, figure-caption
+    Removes: Markdown table separators/rules (rows are flattened, code pipes kept), standalone page numbers, figure-caption
     lines (they repeat the body text), punctuation-only crumbs, short headers/footers
-    repeated >= 3 times (first occurrence kept), and blank-line runs.
+    repeated >= 3 times (code-like lines with {}();=<> are always kept) (first occurrence kept), and blank-line runs.
     """
-    text = re.sub(r"\|", " ", text)
-    text = re.sub(r"-{3,}", " ", text)
-    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
+    lines: List[str] = []
+    for ln in text.splitlines():
+        s = ln.strip()
+        if _TABLE_SEP_RE.match(s):
+            continue  # Markdown table separator / horizontal rule
+        if _TABLE_ROW_RE.match(s):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            s = " ".join(c for c in cells if not re.fullmatch(r":?-{3,}:?", c))  # flatten only real table rows
+        lines.append(re.sub(r"[ \t]+", " ", s).strip())
     counts: dict = {}
     for ln in lines:
         if 0 < len(ln) <= 40:
@@ -103,9 +113,10 @@ def clean_text(text: str) -> str:
     for ln in lines:
         if not ln or ln.startswith("<!-- page"):
             continue
-        if _PAGE_NUM_RE.match(ln) or _NOISE_RE.match(ln) or _CAPTION_RE.match(ln):
+        is_code = bool(_CODE_CHARS_RE.search(ln))
+        if _PAGE_NUM_RE.match(ln) or _CAPTION_RE.match(ln) or (_NOISE_RE.match(ln) and not is_code):
             continue
-        if counts.get(ln, 0) >= 3:
+        if counts.get(ln, 0) >= 3 and not is_code:
             if ln in seen:
                 continue
             seen.add(ln)
@@ -113,8 +124,16 @@ def clean_text(text: str) -> str:
     return "\n".join(out) + "\n"
 
 
+OCR_TIMEOUT = 1800  # seconds per external command; a hung backend falls through to the next one
+
+
 def _run(cmd: List[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=OCR_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        print(f"[TIMEOUT] {cmd[0]} exceeded {OCR_TIMEOUT}s; trying next backend.", file=sys.stderr)
+        return subprocess.CompletedProcess(cmd, 124, "", "timeout")
 
 
 def try_markitdown(pdf: Path) -> Optional[str]:
@@ -153,6 +172,9 @@ def ocr_tesseract(pdf: Path, lang: str) -> Optional[str]:
         parts: List[str] = []
         for i, img in enumerate(sorted(Path(tmp).glob("p*.png")), 1):
             res = _run(["tesseract", str(img), "-", "-l", lang_codes(lang)[0]])
+            if res.returncode != 0:
+                print(f"[WARN] tesseract failed on page {i}: {res.stderr.strip()[:200]}", file=sys.stderr)
+                continue
             parts.append(f"\n<!-- page {i} -->\n{res.stdout}")
         return "".join(parts) if parts else None
 
@@ -177,7 +199,7 @@ def convert(pdf: Path, lang: str, force_ocr: bool, min_words: int) -> Tuple[str,
                   file=sys.stderr)
     for name, fn in OCR_BACKENDS:
         text = fn(pdf, lang)
-        if text and word_count(text) > 0:
+        if text and word_count(text) > 0:  # markers alone do not count as words
             # Short digital PDFs can look "scanned"; keep MarkItDown if OCR does not recover more text
             if md_text is not None and word_count(md_text) >= word_count(text):
                 return "markitdown", md_text

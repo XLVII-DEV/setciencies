@@ -163,6 +163,12 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
 }
 
 
+def ui_defaults_for(lang: str) -> Dict[str, str]:
+    """BCP-47 aware: 'es-ES', 'ca_ES' or 'PT-br' fall back to their base language before English."""
+    base = re.split(r"[-_]", lang.strip().lower(), maxsplit=1)[0]
+    return UI_DEFAULTS.get(lang, UI_DEFAULTS.get(base, UI_DEFAULTS["en"]))
+
+
 def _strip_llm_wrappers(raw: str) -> str:
     txt = raw.strip()
     txt = re.sub(r"^```(?:json|html)?\s*", "", txt, flags=re.IGNORECASE)
@@ -317,7 +323,7 @@ def build(content_path: Path, out_path: Path, quiet: bool = False) -> None:
             f"→ AI Fix: use one of {', '.join(VALID_PRESETS)}."
         )
 
-    defaults = UI_DEFAULTS.get(lang, UI_DEFAULTS["en"])
+    defaults = ui_defaults_for(lang)
     raw_ui = meta.get("ui")
     if raw_ui is not None:
         if not isinstance(raw_ui, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw_ui.items()):
@@ -376,7 +382,7 @@ def extract_slots_from_html(html_path: Path, out_path: Path) -> None:
         raise SystemExit(f"Malformed JSON inside {html_path}: {exc}")
 
     lang = meta.get("lang", "en")
-    defaults = UI_DEFAULTS.get(lang, UI_DEFAULTS["en"])
+    defaults = ui_defaults_for(str(lang))
     if isinstance(meta.get("ui"), dict):
         overrides = {k: v for k, v in meta["ui"].items() if defaults.get(k) != v}
         if overrides:

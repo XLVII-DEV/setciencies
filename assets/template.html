@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>{{TITLE}}</title>
   <style>
     :root {
@@ -185,6 +186,8 @@
         --border: #cccccc; --border-strong: #888888; --ink: #111111; --ink-muted: #444444;
         --accent: #8c5214; --on-accent: #ffffff; --ok: #146c53; --err: #b42318;
       }
+      html[data-preset="ink-editorial"][data-theme] { --accent: #881337; }
+      html[data-preset="slate-tech"][data-theme] { --accent: #0f5c73; }
       .sidebar, .sidebar-backdrop, .topbar, .skip-link, #practica, #autoavaluacio, .copy-btn, .no-print { display: none !important; }
       #teoria, #inici > p { display: none !important; }
       html, body { background: #ffffff !important; color: #111111 !important; font-size: 13px; line-height: 1.45; }
@@ -330,6 +333,8 @@
   $('#btnCloseIndex').addEventListener('click', () => setCollapsed(true));
   backdrop.addEventListener('click', () => setCollapsed(true));
   $$('.nav-link').forEach(a => a.addEventListener('click', () => { if (mobile.matches) setCollapsed(true); }));
+  // Crossing the breakpoint (rotate/resize) must never leave the mobile backdrop blocking the page
+  mobile.addEventListener('change', () => setCollapsed(mobile.matches));
 
   const navFilter = $('#navFilter');
   const navEmpty = $('#navEmpty');
@@ -527,6 +532,7 @@
   let examMode = false;
   let examTimerId = null;
   let examSecs = 0;
+  let examDeadline = 0;
   let examPicks = {};
 
   const getOrder = q => {
@@ -658,12 +664,14 @@
     examMode = true;
     examPicks = {};
     examSecs = Math.max(1, subset.length) * 60;
+    examDeadline = Date.now() + examSecs * 1000;
     btnExamMode.setAttribute('aria-pressed', 'true');
     btnSubmitExam.hidden = false;
     examTimerEl.hidden = false;
     updateExamClock();
     examTimerId = setInterval(() => {
-      examSecs -= 1;
+      // Wall-clock based: background tabs throttle setInterval, so never just decrement
+      examSecs = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
       updateExamClock();
       if (examSecs <= 0) submitExam();
     }, 1000);
