@@ -454,11 +454,17 @@ def balance_correct_positions(quiz: List[Dict[str, Any]]) -> int:
 
     The runtime already shuffles options, so letter positions carry no meaning for the
     student; this only stops the anti-bias audit from forcing an extra LLM authoring
-    round. Consecutive questions never share a position, and re-running is idempotent
+    round. Counted per level, so every level is balanced whatever the order of
+    the quiz slot; consecutive questions of a level never share a position, and re-running is idempotent
     (build -> --extract -> build gives identical output). Returns how many moved.
     """
     moved = 0
-    for k, q in enumerate(quiz):
+    per_level: Dict[Any, int] = {}
+    for q in quiz:
+        lvl = q.get("level")
+        seen = per_level.get(lvl, 0)
+        per_level[lvl] = seen + 1
+        k = seen + (lvl - 1 if isinstance(lvl, int) else 0)  # per-level offset avoids cross-level streaks
         opts = q["options"]
         n = len(opts)
         target = _BALANCE_CYCLE[k % 4] if n >= 4 else k % n
@@ -519,7 +525,8 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
     ui = {**defaults, **custom_ui}
     full_meta = {**meta, "ui": ui}
     if not full_meta.get("storageKey"):
-        slug = re.sub(r"\W+", "_", str(meta.get("title", "guide")).lower()).strip("_")[:36] or "guide"
+        ascii_title = unicodedata.normalize("NFKD", str(meta.get("title", "guide"))).encode("ascii", "ignore").decode()
+        slug = re.sub(r"[^a-z0-9]+", "_", ascii_title.lower()).strip("_")[:36] or "guide"
         full_meta["storageKey"] = f"study_{slug}_v1"
 
     quiz = _parse_json_slot(slots["quiz"], "quiz")

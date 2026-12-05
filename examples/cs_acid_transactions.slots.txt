@@ -16,7 +16,7 @@
 <section class="card" id="t-lifecycle">
   <div class="eyebrow">Block 1 · 01 <span class="src-tag">Source: Lecture 3 p.4</span></div>
   <h2 id="h-lifecycle">Why Transactions Exist &amp; How They Execute</h2>
-  <p>Imagine transferring \$100 from Account A to Account B: without a transaction wrapper, a power cut between the debit and the credit destroys money in production.</p>
+  <p>Imagine transferring $100 from Account A to Account B: without a transaction wrapper, a power cut between the debit and the credit destroys money in production.</p>
   <figure class="diagram">
     <svg viewBox="0 0 560 92" width="100%" role="img" aria-label="Transaction flow from BEGIN to COMMIT or ROLLBACK">
       <rect x="4" y="20" width="130" height="50" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
@@ -30,7 +30,7 @@
     </svg>
     <figcaption>Every change stays uncommitted in memory/WAL until COMMIT succeeds.</figcaption>
   </figure>
-  <h3>Worked Example · \$100 Transfer Step-by-Step</h3>
+  <h3>Worked Example · $100 Transfer Step-by-Step</h3>
   <ol class="step-trace">
     <li><strong><code>BEGIN TRANSACTION</code></strong>: the engine assigns a transaction ID and acquires write locks on affected rows so no rival session reads half-finished balances.</li>
     <li><strong><code>UPDATE accounts SET balance = balance - 100 WHERE id = 1</code></strong>: the before-image is recorded in the Write-Ahead Log (WAL) before modifying data pages.</li>

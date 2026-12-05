@@ -141,6 +141,7 @@ class _StructureSecurityParser(HTMLParser):
         self.errors: List[str] = []
         self.engine_scripts = 0
         self.allowed_json_ids = {"guide-meta", "quiz-data"}
+        self.seen_json_ids: set = set()
         self.in_svg_stack = 0
 
     def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
@@ -150,7 +151,7 @@ class _StructureSecurityParser(HTMLParser):
         if t == "svg":
             self.in_svg_stack += 1
 
-        if t in ("iframe", "embed"):
+        if t in ("iframe", "embed", "object"):
             self.errors.append(
                 f"HTML security: forbidden <{t}> tag. → AI Fix: remove <{t}> and use native HTML/SVG."
             )
@@ -162,8 +163,12 @@ class _StructureSecurityParser(HTMLParser):
                 self.errors.append(
                     f"Security/Offline: forbidden <script src='{attr_map['src']}'>. → AI Fix: no external scripts allowed."
                 )
-            elif "application/json" in stype and sid in self.allowed_json_ids:
-                pass
+            elif stype.split(";", 1)[0].strip() == "application/json" and sid in self.allowed_json_ids:
+                if sid in self.seen_json_ids:
+                    self.errors.append(
+                        f"HTML security: duplicate <script id='{sid}'>. → AI Fix: keep a single JSON block per id."
+                    )
+                self.seen_json_ids.add(sid)
             else:
                 self.engine_scripts += 1
                 if self.engine_scripts > 1:
@@ -180,9 +185,13 @@ class _StructureSecurityParser(HTMLParser):
                     f"DOM security: forbidden inline event handler '{k}=' on <{t}>. "
                     "→ AI Fix: remove inline handlers from content slots."
                 )
+            if kl == "style" and re.search(r"url\(\s*[\"']?(?:https?:)?//|@import", val, re.IGNORECASE):
+                self.errors.append(
+                    f"Offline CSS: external url()/@import in style= on <{t}>. → AI Fix: keep assets inline."
+                )
             if kl in ("href", "src", "data", "poster", "formaction", "xlink:href"):
                 normalized_scheme = re.sub(r"[\s\x00-\x1f]+", "", val).lower()
-                if normalized_scheme.startswith("javascript:") or normalized_scheme.startswith("vbscript:"):
+                if normalized_scheme.startswith(("javascript:", "vbscript:", "data:text/html")):
                     self.errors.append(
                         f"URL security: forbidden URI scheme '{val}' on <{t} {k}=...>. "
                         "→ AI Fix: use '#id' anchors or safe relative links."
@@ -211,7 +220,7 @@ def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
 
     # <pre>/<code> are NOT inert in HTML5: tags inside them render and run, so they are audited too.
     # Legit code samples are entity-escaped (&lt;script&gt;) and never match these checks.
-    non_code_html = re.sub(r"<script\b([^>]*)>.*?</script>", r"<script\1></script>", raw_html, flags=re.DOTALL | re.IGNORECASE)
+    non_code_html = re.sub(r"<script\b([^>]*)>.*?</script\s*>", r"<script\1></script>", raw_html, flags=re.DOTALL | re.IGNORECASE)
 
     ext_attr_refs = re.findall(
         r'<(?:script|img|iframe|link|video|audio|source|object|embed)\b[^>]*\b(?:src|href|data|poster)=["\']\s*((?:https?:)?//[^"\']+)["\']',
@@ -236,9 +245,10 @@ def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
     sec_parser.close()
     errors.extend(sec_parser.errors)
 
-    for sc_m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", raw_html, flags=re.DOTALL | re.IGNORECASE):
+    for sc_m in re.finditer(r"<script\b([^>]*)>(.*?)</script\s*>", raw_html, flags=re.DOTALL | re.IGNORECASE):
         attrs, body = sc_m.group(1), sc_m.group(2)
-        if "application/json" in attrs.lower():
+        tm = re.search(r"""\btype=["']?([^"'\s>]+)""", attrs, re.IGNORECASE)
+        if tm and tm.group(1).split(";", 1)[0].strip().lower() == "application/json":
             continue
         if re.search(
             r"\.(?:innerHTML|outerHTML)\s*[+]?=|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(|\beval\s*\(|\bnew\s+Function\s*\(",

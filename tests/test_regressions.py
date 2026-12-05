@@ -302,6 +302,46 @@ class TheoryButtonBelowActivity(unittest.TestCase):
             rep = verifier.verify_html_file(out, min_questions=12, strict_guide=True, min_per_level=4)
             self.assertTrue(rep["ok"], rep["errors"])
 
+    def test_balance_per_level_with_interleaved_levels(self) -> None:
+        for pattern in ([1, 2, 3, 3], [1, 2, 3], [1, 1, 2, 2, 3, 3]):
+            quiz = AutoBalance._quiz(self, 16)
+            for i, q in enumerate(quiz):
+                q["level"] = pattern[i % len(pattern)]
+            builder.balance_correct_positions(quiz)
+            rep = verifier.audit_quiz(quiz, min_questions=12)
+            self.assertTrue(rep["ok"], (pattern, rep["errors"]))
+
+
+class StorageKeyAndScriptSecurity(unittest.TestCase):
+    def test_accented_title_gives_ascii_storage_key(self) -> None:
+        src = (SKILL_DIR / "examples" / "cs_acid_transactions.slots.txt").read_text(encoding="utf-8")
+        src = re.sub(r'"storageKey"\s*:\s*"[^"]*",?', "", src)
+        src = re.sub(r'"title"\s*:\s*"[^"]*"', '"title": "Guía de programación: transacción ñ"', src, count=1)
+        with tempfile.TemporaryDirectory() as d:
+            slots, out = Path(d) / "g.slots.txt", Path(d) / "g.html"
+            slots.write_text(src, encoding="utf-8")
+            builder.build(slots, out, quiet=True)
+            self.assertIn("study_guia_de_programacion_transaccion", out.read_text(encoding="utf-8"))
+
+    def _errors(self, payload: str) -> list:
+        html = (SKILL_DIR / "docs" / "index.html").read_text(encoding="utf-8")
+        html = html.replace("</body>", payload + "</body>", 1)
+        errors, _ = verifier.audit_guide_structure(html)
+        return errors
+
+    def test_compound_mime_script_is_rejected(self) -> None:
+        self.assertTrue(self._errors('<script type="text/javascript;application/json" id="quiz-data">alert(1)</script>'))
+
+    def test_duplicate_json_id_is_rejected(self) -> None:
+        self.assertTrue(any("duplicate" in e for e in self._errors('<script type="application/json" id="quiz-data">[]</script>')))
+
+    def test_object_style_url_and_spaced_close_tag_are_rejected(self) -> None:
+        for payload in ('<object data="data:text/html,x"></object>',
+                        '<div style="background:url(https://evil.example/t.png)"></div>',
+                        '<a href="data:text/html,x">x</a>'):
+            self.assertTrue(self._errors(payload), payload)
+        self.assertTrue(self._errors('<script>eval("1")</script >'))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Study Guide · Database Transactions &amp; ACID Guarantees</title>
   <style>
     :root {
@@ -71,6 +72,7 @@
 
     .shell { display: flex; min-height: 100vh; }
     .sidebar { width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface-low); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: margin-left 200ms ease, opacity 180ms ease; z-index: 40; }
+    body.sidebar-collapsed .content-wrap { margin: 0 auto; }
     body.sidebar-collapsed .sidebar { margin-left: calc(var(--sidebar-w) * -1); opacity: 0; pointer-events: none; visibility: hidden; }
     .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 35; }
     .sidebar-head { padding: 4px 8px 12px; border-bottom: 1px solid var(--border); font-family: var(--font-serif); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -96,7 +98,7 @@
     html[data-theme="light"] .ico-sun { display: none; }
     html[data-theme="dark"] .ico-moon { display: none; }
 
-    .content-wrap { max-width: 940px; margin: 0 auto; padding: 28px 24px 64px; display: grid; gap: 24px; }
+    .content-wrap { max-width: 980px; margin: 0; padding: 28px 40px 64px; display: grid; gap: 24px; }
     .block { display: grid; gap: 24px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; }
     .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
@@ -131,6 +133,7 @@
     svg text { font-family: var(--font-body); }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
+    .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
     .exercise > strong:first-child { display: block; margin-bottom: 6px; }
     .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .chip { padding: 6px 12px; background: var(--surface-low); border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--font-mono); font-size: 13px; cursor: grab; user-select: none; }
@@ -140,6 +143,9 @@
     .slot.over { background: var(--accent-soft); }
     .field { height: 36px; min-width: min(200px, 100%); max-width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; font-family: var(--font-mono); font-size: 14px; color: var(--ink); padding: 0 10px; }
     .ex-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .ex-ref { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .ex-ref-btn { font-size: .9em; }
+    .card .ref-back { margin-top: 12px; }
     .ok { border-style: solid !important; border-color: var(--ok) !important; background: var(--ok-bg) !important; color: var(--ok) !important; }
     .err { border-style: solid !important; border-color: var(--err) !important; background: var(--err-bg) !important; color: var(--err) !important; }
     .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 20px; }
@@ -169,6 +175,7 @@
       .quiz-opts, .compare-grid { grid-template-columns: 1fr; }
       .topbar-meta { display: none; }
       .card { padding: 20px; }
+      .content-wrap { padding: 20px 16px 48px; }
       table { display: block; overflow-x: auto; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -182,7 +189,9 @@
         --border: #cccccc; --border-strong: #888888; --ink: #111111; --ink-muted: #444444;
         --accent: #8c5214; --on-accent: #ffffff; --ok: #146c53; --err: #b42318;
       }
-      .sidebar, .sidebar-backdrop, .topbar, .skip-link, #practica, #autoavaluacio, .copy-btn, .no-print { display: none !important; }
+      html[data-preset="ink-editorial"][data-theme] { --accent: #881337; }
+      html[data-preset="slate-tech"][data-theme] { --accent: #0f5c73; }
+      .sidebar, .sidebar-backdrop, .topbar, .skip-link, #practica, #autoavaluacio, .copy-btn, .ref-back, .no-print { display: none !important; }
       #teoria, #inici > p { display: none !important; }
       html, body { background: #ffffff !important; color: #111111 !important; font-size: 13px; line-height: 1.45; }
       .content-wrap { max-width: 100%; padding: 0; gap: 10px; }
@@ -253,7 +262,7 @@
 <section class="card" id="t-lifecycle">
   <div class="eyebrow">Block 1 · 01 <span class="src-tag">Source: Lecture 3 p.4</span></div>
   <h2 id="h-lifecycle">Why Transactions Exist &amp; How They Execute</h2>
-  <p>Imagine transferring \$100 from Account A to Account B: without a transaction wrapper, a power cut between the debit and the credit destroys money in production.</p>
+  <p>Imagine transferring $100 from Account A to Account B: without a transaction wrapper, a power cut between the debit and the credit destroys money in production.</p>
   <figure class="diagram">
     <svg viewBox="0 0 560 92" width="100%" role="img" aria-label="Transaction flow from BEGIN to COMMIT or ROLLBACK">
       <rect x="4" y="20" width="130" height="50" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
@@ -267,7 +276,7 @@
     </svg>
     <figcaption>Every change stays uncommitted in memory/WAL until COMMIT succeeds.</figcaption>
   </figure>
-  <h3>Worked Example · \$100 Transfer Step-by-Step</h3>
+  <h3>Worked Example · $100 Transfer Step-by-Step</h3>
   <ol class="step-trace">
     <li><strong><code>BEGIN TRANSACTION</code></strong>: the engine assigns a transaction ID and acquires write locks on affected rows so no rival session reads half-finished balances.</li>
     <li><strong><code>UPDATE accounts SET balance = balance - 100 WHERE id = 1</code></strong>: the before-image is recorded in the Write-Ahead Log (WAL) before modifying data pages.</li>
@@ -322,7 +331,7 @@ COMMIT;</code></pre>
 <!-- @slot-begin:practica -->
 <p>Drag or tap chips to fill the gaps, pick from the dropdown, or type the SQL keyword and press <code>Enter</code>.</p>
 
-<div class="exercise" data-hint="BEGIN opens, ROLLBACK aborts, COMMIT finalizes" data-ok="Spot on: you nailed transactional control commands and isolation.">
+<div class="exercise" data-ref="t-lifecycle" data-hint="BEGIN opens, ROLLBACK aborts, COMMIT finalizes" data-ok="Spot on: you nailed transactional control commands and isolation.">
   <strong>1. Complete the transaction flow and isolation concept</strong>
   <div class="chip-bank">
     <span class="chip" data-val="BEGIN">BEGIN</span>
@@ -386,7 +395,7 @@ COMMIT;</code></pre>
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "en", "themePreset": "warm-serif", "title": "Study Guide · Database Transactions & ACID Guarantees", "topbarMeta": "Computer Science · Databases · Unit 3", "storageKey": "study_cs_acid_v1", "sidebarFoot": "Canonical Example · Master Professor Method", "ui": {"index": "Contents", "closeIndex": "Close contents", "skipToContent": "Skip to content", "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.", "dark": "Dark mode", "light": "Light mode", "print": "A4 cheat-sheet", "printFull": "Full guide", "copy": "Copy", "copied": "Copied ✓", "resetEx": "Reset", "start": "Start", "theory": "Teacher's explanation", "practice": "Fill-in practice", "quiz": "Self-assessment I · II · III", "sheet": "A4 cheat-sheet", "practiceEyebrow": "Block 2 · Practice", "practiceTitle": "Fill-in activities", "quizEyebrow": "Block 3 · Progressive self-assessment", "quizTitle": "3-level quiz", "sheetEyebrow": "Block 4 · A4 print", "sheetTitle": "Teacher's cheat-sheet", "level1": "Level I · Foundations", "level2": "Level II · Application", "level3": "Level III · Mastery", "onlyWrong": "Review mistakes only", "reset": "Reset level", "examMode": "Exam mode", "submitExam": "Submit exam", "timeLeft": "Time left", "exportAnki": "Anki (.tsv)", "score": "Level", "grade": "Score", "globalScore": "Total", "toReview": "To review", "noWrong": "No pending mistakes in this level.", "empty": "No questions in this level.", "allCorrect": "All correct.", "correctCount": "correct", "hint": "Hint"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "en", "themePreset": "warm-serif", "title": "Study Guide · Database Transactions & ACID Guarantees", "topbarMeta": "Computer Science · Databases · Unit 3", "storageKey": "study_cs_acid_v1", "sidebarFoot": "Canonical Example · Master Professor Method", "ui": {"index": "Contents", "closeIndex": "Close contents", "skipToContent": "Skip to content", "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.", "dark": "Dark mode", "light": "Light mode", "print": "A4 cheat-sheet", "printFull": "Full guide", "copy": "Copy", "copied": "Copied ✓", "resetEx": "Reset", "goTheory": "Review theory", "backToActivity": "Back to activity", "start": "Start", "theory": "Teacher's explanation", "practice": "Fill-in practice", "quiz": "Self-assessment I · II · III", "sheet": "A4 cheat-sheet", "practiceEyebrow": "Block 2 · Practice", "practiceTitle": "Fill-in activities", "quizEyebrow": "Block 3 · Progressive self-assessment", "quizTitle": "3-level quiz", "sheetEyebrow": "Block 4 · A4 print", "sheetTitle": "Teacher's cheat-sheet", "level1": "Level I · Foundations", "level2": "Level II · Application", "level3": "Level III · Mastery", "onlyWrong": "Review mistakes only", "reset": "Reset level", "examMode": "Exam mode", "submitExam": "Submit exam", "timeLeft": "Time left", "exportAnki": "Anki (.tsv)", "score": "Level", "grade": "Score", "globalScore": "Total", "toReview": "To review", "noWrong": "No pending mistakes in this level.", "empty": "No questions in this level.", "allCorrect": "All correct.", "correctCount": "correct", "hint": "Hint"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "n1_q1",
@@ -451,11 +460,11 @@ COMMIT;</code></pre>
     "q": "Session A reads an updated salary written by Session B before Session B finishes or commits. Which anomaly occurred?",
     "options": [
       "Range-query Phantom Read",
-      "Dirty Read",
       "Circular Lock Deadlock",
+      "Dirty Read",
       "Lost Update overwrite"
     ],
-    "correct": 1,
+    "correct": 2,
     "why": "Reading uncommitted data that might still be rolled back is a Dirty Read. Phantom reads happen when newly committed rows change a range result set."
   },
   {
@@ -465,11 +474,11 @@ COMMIT;</code></pre>
     "q": "A client connection drops unexpectedly mid-transaction without issuing COMMIT or ROLLBACK. What does the DBMS do?",
     "options": [
       "Commits pending writes after timeout",
-      "Leaves partial writes permanently visible",
       "Automatically issues a ROLLBACK",
+      "Leaves partial writes permanently visible",
       "Rebuilds indexes on all locked tables"
     ],
-    "correct": 2,
+    "correct": 1,
     "why": "To uphold Atomicity and Consistency, any orphaned uncommitted transaction is automatically rolled back on disconnect or crash."
   },
   {
@@ -478,12 +487,12 @@ COMMIT;</code></pre>
     "src": "Lecture 3 p.9",
     "q": "Which ANSI SQL isolation level is the lowest one that permits Dirty Reads?",
     "options": [
-      "READ UNCOMMITTED",
+      "SERIALIZABLE",
       "READ COMMITTED",
       "REPEATABLE READ",
-      "SERIALIZABLE"
+      "READ UNCOMMITTED"
     ],
-    "correct": 0,
+    "correct": 3,
     "why": "READ UNCOMMITTED skips write-lock checks when reading data. READ COMMITTED is the minimum level that guarantees only committed versions are read."
   },
   {
@@ -492,12 +501,12 @@ COMMIT;</code></pre>
     "src": "Lab 2",
     "q": "What differentiates a Phantom Read from a Non-Repeatable Read during two identical SELECT queries?",
     "options": [
-      "Existing row values change in place without changing count",
+      "New rows appear or vanish in the range",
       "Only aggregate SUM() queries can ever observe a difference",
       "The DBMS automatically promotes locks to table level",
-      "New rows appear or vanish in the range"
+      "Existing row values change in place without changing count"
     ],
-    "correct": 3,
+    "correct": 0,
     "why": "A Phantom Read occurs when another session inserts or deletes rows matching your WHERE range. Non-Repeatable Reads modify an already-read row in place."
   },
   {
@@ -507,11 +516,11 @@ COMMIT;</code></pre>
     "q": "Transaction T1 holds Row 1 and waits for Row 2, while T2 holds Row 2 and waits for Row 1. How does the engine resolve this?",
     "options": [
       "Waits indefinitely until an admin kills the process",
-      "Commits both transactions ignoring lock conflicts",
       "Aborts one victim via ROLLBACK",
+      "Commits both transactions ignoring lock conflicts",
       "Downgrades both sessions to READ UNCOMMITTED"
     ],
-    "correct": 2,
+    "correct": 1,
     "why": "The deadlock detector breaks the cycle by rolling back the lower-cost victim transaction so the other finishes. Simply downgrading isolation would break ACID guarantees."
   },
   {
@@ -520,12 +529,12 @@ COMMIT;</code></pre>
     "src": "Lecture 3 p.10",
     "q": "How do engines guarantee Durability on COMMIT without flushing random 8 KB data pages immediately?",
     "options": [
-      "Sequential Write-Ahead Logging (WAL)",
+      "Running periodic full table dumps every hour",
       "Caching dirty pages strictly in volatile RAM",
       "Maintaining clustered B+ tree secondary indexes",
-      "Running periodic full table dumps every hour"
+      "Sequential Write-Ahead Logging (WAL)"
     ],
-    "correct": 0,
+    "correct": 3,
     "why": "Writing sequential WAL entries on COMMIT is orders of magnitude faster than random data-page I/O and lets crash recovery redo committed changes."
   },
   {
@@ -534,12 +543,12 @@ COMMIT;</code></pre>
     "src": "Lab 2",
     "q": "Under strict ANSI REPEATABLE READ, Session A reads rows WHERE age > 30 twice while Session B inserts and commits a 35-year-old user. What can happen?",
     "options": [
-      "Session A sees an uncommitted dirty balance",
+      "A phantom row appears on the second read",
       "The engine deletes Session A's read snapshot",
       "Session A sees an existing row's age mutated",
-      "A phantom row appears on the second read"
+      "Session A sees an uncommitted dirty balance"
     ],
-    "correct": 3,
+    "correct": 0,
     "why": "Standard REPEATABLE READ locks existing rows it read, preventing dirty and non-repeatable reads, but does not always lock ranges against newly inserted phantoms."
   },
   {
@@ -549,11 +558,11 @@ COMMIT;</code></pre>
     "q": "Inside one transaction you run INSERT A, SAVEPOINT p1, INSERT B, ROLLBACK TO SAVEPOINT p1, then COMMIT. What survives in the database?",
     "options": [
       "Both Row A and Row B are discarded completely",
-      "Only Row A survives",
       "Both Row A and Row B survive permanently",
+      "Only Row A survives",
       "COMMIT fails because SAVEPOINT ends the block"
     ],
-    "correct": 1,
+    "correct": 2,
     "why": "Rolling back to p1 undoes only operations after p1 (Row B) while keeping prior work (Row A) active until COMMIT persists it."
   }
 ]</script>
@@ -601,6 +610,8 @@ COMMIT;</code></pre>
   $('#btnCloseIndex').addEventListener('click', () => setCollapsed(true));
   backdrop.addEventListener('click', () => setCollapsed(true));
   $$('.nav-link').forEach(a => a.addEventListener('click', () => { if (mobile.matches) setCollapsed(true); }));
+  // Crossing the breakpoint (rotate/resize) must never leave the mobile backdrop blocking the page
+  mobile.addEventListener('change', () => setCollapsed(mobile.matches));
 
   const navFilter = $('#navFilter');
   const navEmpty = $('#navEmpty');
@@ -666,6 +677,28 @@ COMMIT;</code></pre>
 
   // Block 2 · exercises (.chip[data-val] + .slot[data-ans] | input/select[data-ans]) + auto Reset + Enter key
   let picked = null;
+  // Anti-bias: chips and dropdown options render in random order, never matching the gap order
+  const shuffleChildren = (parent, items, avoid) => {
+    if (items.length < 2) return;
+    const order = items.slice();
+    for (let tries = 0; tries < 10; tries++) {
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      if (!avoid || order.some((el, i) => el !== avoid[i])) break;
+    }
+    order.forEach(el => parent.appendChild(el));
+  };
+  $$('.exercise').forEach(ex => {
+    const slotOrder = $$('.slot', ex).map(s => norm(s.dataset.ans.split('|')[0]));
+    $$('.chip-bank', ex).forEach(bank => {
+      const items = $$('.chip', bank);
+      const byAns = slotOrder.map(a => items.find(c => norm(c.dataset.val) === a)).filter(Boolean);
+      shuffleChildren(bank, items, byAns.length === items.length ? byAns : items);
+    });
+    $$('select', ex).forEach(sel => {
+      const opts = [...sel.options].filter(o => o.value !== '');
+      shuffleChildren(sel, opts, opts);
+    });
+  });
   $$('.exercise').forEach(ex => {
     const chips = $$('.chip', ex);
     const slots = $$('.slot', ex);
@@ -745,6 +778,26 @@ COMMIT;</code></pre>
       syncUsed();
     });
     actions.append(btn, resetBtn);
+    // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
+    const refCard = ex.dataset.ref ? document.getElementById(ex.dataset.ref) : null;
+    // Own row below the activity, naming the theory card it links to; the card then offers a way back.
+    if (refCard) {
+      const h2 = refCard.querySelector('h2');
+      const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
+      const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
+      refBtn.addEventListener('click', () => {
+        refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        refCard.classList.add('ref-flash');
+        setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
+        let back = refCard.querySelector('.ref-back');
+        if (!back) {
+          back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
+          refCard.append(back);
+        }
+        back.onclick = () => { ex.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
+      });
+      ex.append(el('div', { className: 'ex-ref' }, refBtn));
+    }
   });
 
   // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export
@@ -765,6 +818,7 @@ COMMIT;</code></pre>
   let examMode = false;
   let examTimerId = null;
   let examSecs = 0;
+  let examDeadline = 0;
   let examPicks = {};
 
   const getOrder = q => {
@@ -896,12 +950,14 @@ COMMIT;</code></pre>
     examMode = true;
     examPicks = {};
     examSecs = Math.max(1, subset.length) * 60;
+    examDeadline = Date.now() + examSecs * 1000;
     btnExamMode.setAttribute('aria-pressed', 'true');
     btnSubmitExam.hidden = false;
     examTimerEl.hidden = false;
     updateExamClock();
     examTimerId = setInterval(() => {
-      examSecs -= 1;
+      // Wall-clock based: background tabs throttle setInterval, so never just decrement
+      examSecs = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
       updateExamClock();
       if (examSecs <= 0) submitExam();
     }, 1000);
