@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JI6s7X/cXD4p2fuqyUxs6BRQgTBGptojpmsXQmkTAt0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tKVTUC/rrDYjR3D+y5gXg11ILNusXcVcXKfB7xa8dYo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Transaccions i garanties ACID</title>
   <style>
     :root {
@@ -81,6 +81,8 @@
     .nav-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
     .nav-empty { font-size: 13px; margin: 10px 8px 0; }
     .nav-link { display: block; padding: 8px 12px; border-radius: var(--radius); text-decoration: none; color: var(--ink-muted); font-size: 14px; font-weight: 500; border-left: 3px solid transparent; transition: background-color 150ms ease, color 150ms ease; }
+    .nav-badge { float: right; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 18px; background: var(--surface-low); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .nav-badge.full { background: var(--ok-bg); color: var(--ok); }
     .nav-link.sub { padding: 5px 12px 5px 24px; font-size: 13px; font-weight: 400; }
     .nav-link:hover, .nav-link.active { background: var(--surface); color: var(--ink); border-left-color: var(--accent); }
     .sidebar-foot { padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-muted); }
@@ -597,6 +599,16 @@ COMMIT;</code></pre>
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
 
+  // Progress badge on a sidebar link ("3/5"), green when complete
+  function navBadge(anchor, done, total) {
+    const link = $(`.nav-link[href="#${anchor}"]`);
+    if (!link || !total) return;
+    let b = $('.nav-badge', link);
+    if (!b) { b = el('span', { className: 'nav-badge' }); link.append(b); }
+    b.textContent = `${done}/${total}`;
+    b.classList.toggle('full', done === total);
+  }
+
   // Row with a button that jumps to a Block 1 theory card (by id) and leaves a "back" button there,
   // returning to `origin` (a practice exercise or a quiz question). null when the card does not exist.
   function theoryLink(refId, origin) {
@@ -754,7 +766,12 @@ COMMIT;</code></pre>
       sel.value = '';
     });
   });
-  $$('.exercise').forEach(ex => {
+  // Block 2 answers persist per exercise (by position): { slots: [...], inputs: [...], done }
+  const practiceState = load().practice && typeof load().practice === 'object' ? load().practice : {};
+  const exercises = $$('.exercise');
+  const savePractice = () => save({ practice: practiceState });
+  const practiceProgress = () => navBadge('practica', exercises.filter((_, i) => practiceState[i]?.done).length, exercises.length);
+  exercises.forEach((ex, exIdx) => {
     const chips = $$('.chip', ex);
     const slots = $$('.slot', ex);
     const inputs = $$('input[data-ans], select[data-ans]', ex);
@@ -778,7 +795,7 @@ COMMIT;</code></pre>
     slots.forEach((s, idx) => {
       s.tabIndex = 0; s.setAttribute('role', 'button');
       if (!s.hasAttribute('aria-label')) s.setAttribute('aria-label', `Slot ${idx + 1}`);
-      const fill = v => { s.classList.remove('ok', 'err'); s.textContent = v; syncUsed(); };
+      const fill = v => { s.classList.remove('ok', 'err'); s.textContent = v; syncUsed(); remember(false); };
       const place = () => {
         if (picked && ex.contains(picked)) {
           fill(picked.dataset.val);
@@ -800,6 +817,11 @@ COMMIT;</code></pre>
       s.addEventListener('click', place);
       s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(); } });
     });
+    function remember(done) {
+      practiceState[exIdx] = { slots: slots.map(x => x.textContent), inputs: inputs.map(x => x.value), done };
+      savePractice();
+      practiceProgress();
+    }
     const btn = $('.check', ex);
     const fb = $('.feedback', ex);
     if (fb) fb.setAttribute('role', 'status');
@@ -819,11 +841,24 @@ COMMIT;</code></pre>
       fb.textContent = all
         ? (ex.dataset.ok || UI.allCorrect)
         : `${ok} / ${fields.length} ${UI.correctCount}` + (ex.dataset.hint ? ` · ${UI.hint}: ${ex.dataset.hint}` : '');
+      remember(all);
     };
     btn.addEventListener('click', validate);
     inputs.forEach(inp => {
       if (inp.tagName === 'INPUT') inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); validate(); } });
+      inp.addEventListener('change', () => { inp.classList.remove('ok', 'err'); remember(false); });
     });
+    // Restore saved answers (ignored if the exercise changed shape since they were saved)
+    const prevState = practiceState[exIdx];
+    if (prevState && Array.isArray(prevState.slots) && prevState.slots.length === slots.length
+        && Array.isArray(prevState.inputs) && prevState.inputs.length === inputs.length) {
+      slots.forEach((x, i) => { x.textContent = String(prevState.slots[i] || ''); });
+      inputs.forEach((x, i) => { x.value = String(prevState.inputs[i] || ''); });
+      syncUsed();
+      if (prevState.done) validate();
+    } else if (prevState) {
+      delete practiceState[exIdx];
+    }
     const actions = el('div', { className: 'ex-actions' });
     btn.parentNode.insertBefore(actions, btn);
     const resetBtn = el('button', { type: 'button', className: 'btn', text: UI.resetEx });
@@ -836,12 +871,17 @@ COMMIT;</code></pre>
       });
       fb.className = 'feedback'; fb.textContent = '';
       syncUsed();
+      delete practiceState[exIdx];
+      savePractice();
+      practiceProgress();
     });
     actions.append(btn, resetBtn);
     // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
     const refRow = theoryLink(ex.dataset.ref, ex);
     if (refRow) ex.append(refRow);
   });
+
+  practiceProgress();
 
   // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export
   const QUIZ = JSON.parse($('#quiz-data').textContent);
@@ -906,6 +946,7 @@ COMMIT;</code></pre>
     const ok = ids.filter(id => answered[id]?.ok === true).length;
     const done = ids.filter(id => id in answered).length;
     const totalOk = QUIZ.filter(q => answered[q.id]?.ok === true).length;
+    navBadge('autoavaluacio', totalOk, QUIZ.length);
     const pending = ids.filter(id => wrong.has(id)).length;
     const grade = ids.length ? ((ok / ids.length) * 10).toFixed(1) : '0.0';
     scoreEl.textContent = examMode

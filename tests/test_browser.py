@@ -13,6 +13,7 @@ import importlib.util
 import json
 import os
 import re
+import uuid
 import shutil
 import subprocess
 import sys
@@ -93,6 +94,8 @@ def _dump_dom(engine: str, page: Path, workdir: Path) -> str:
 def _build_fixture(workdir: Path) -> Path:
     src = (SKILL_DIR / "examples" / "cs_acid_transactions.slots.txt").read_text(encoding="utf-8")
     src = src.replace("<!-- @slot quiz -->", FIXTURE_EXERCISES + "\n<!-- @slot quiz -->", 1)
+    # Fresh storageKey per run: file:// pages share localStorage, and Block 2 answers now persist
+    src = src.replace('"storageKey": "study_cs_acid_v1"', f'"storageKey": "browser_test_{uuid.uuid4().hex[:12]}"', 1)
     slots = workdir / "fixture.slots.txt"
     slots.write_text(src, encoding="utf-8")
     page = workdir / "fixture.html"
@@ -147,6 +150,9 @@ class BrowserRuntime(unittest.TestCase):
 
     def test_reset_clears_picked_chip_and_fields(self) -> None:  # R6.3
         self._check("resetClearsPickedChip", "resetClearsFields")
+
+    def test_practice_answers_persist_with_progress_badge(self) -> None:  # A7
+        self._check("practiceAnswerPersisted", "practiceBadgeShown", "resetForgetsSavedAnswers")
 
     def test_copy_without_clipboard_api(self) -> None:  # R4
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")

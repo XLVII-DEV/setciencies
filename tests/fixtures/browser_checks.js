@@ -32,6 +32,13 @@
     drag(chipB, slotB);
     out.sameExerciseDropAccepted = slotB.textContent === 'gamma';
 
+    // A7 · Block 2 answers persist in localStorage; the sidebar shows practice progress
+    const KEY = JSON.parse($('#guide-meta').textContent).storageKey;
+    const idxB = $$('.exercise').indexOf(exB);
+    const stored = () => (JSON.parse(localStorage.getItem(KEY) || '{}').practice || {})[idxB];
+    out.practiceAnswerPersisted = Array.isArray(stored()?.slots) && stored().slots[0] === 'gamma';
+    out.practiceBadgeShown = /^0\/\d+$/.test($('.nav-link[href="#practica"] .nav-badge')?.textContent || '');
+
     // R6.3 · Reset clears slots, selects and the picked chip
     const chipD = $('.chip[data-val="delta"]', exB);
     chipD.click();
@@ -40,6 +47,7 @@
     out.resetClearsPickedChip = !chipD.classList.contains('selected') && chipD.getAttribute('aria-pressed') === 'false';
     slotB.click();  // with no picked chip this must not fill the slot
     out.resetClearsFields = slotB.textContent === '' && $('select', exB).value === '';
+    out.resetForgetsSavedAnswers = stored() === undefined;
 
     // R4 · Copy works without the async Clipboard API (file://), else selects the code
     try {
