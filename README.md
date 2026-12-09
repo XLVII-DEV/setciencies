@@ -3,20 +3,20 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./docs/assets/banner-light.svg" />
-  <img alt="Study Guides — 6-slot compiler for 100% offline interactive study guides" src="./docs/assets/banner-light.svg" width="100%" />
+  <img alt="Setciències — Offline interactive study guides designed for real understanding" src="./docs/assets/banner-light.svg" width="100%" />
 </picture>
 
 <br/><br/>
 
-Turn lecture slides, PDFs, notes, or codebases into single-file, 100% offline interactive HTML study guides — while cutting LLM output tokens by **~80%**.
+Transform PDFs, slides, notes, or codebases into single-file offline study guides designed for real understanding — intuition-first theory, active practice, bias-free 3-level quizzes, timed exams, 1-click Anki decks, and printable A4 cheat-sheets.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/XLVII-DEV/study-guides/ci.yml?branch=main&style=flat-square&label=CI&color=146c53)](https://github.com/XLVII-DEV/study-guides/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/XLVII-DEV/setciencies/ci.yml?branch=main&style=flat-square&label=CI&color=146c53)](https://github.com/XLVII-DEV/setciencies/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-881337.svg?style=flat-square)](./LICENSE)
 [![100% Offline HTML](https://img.shields.io/badge/Output-100%25%20Offline%20HTML-146c53.svg?style=flat-square)](#core-capabilities)
 [![Python 3.11+ Stdlib](https://img.shields.io/badge/Python-3.11%2B%20Stdlib%20Only-1f2421.svg?style=flat-square)](#cli-usage)
 [![7 UI Languages](https://img.shields.io/badge/UI%20Languages-EN%20%C2%B7%20ES%20%C2%B7%20CA%20%C2%B7%20FR%20%C2%B7%20DE%20%C2%B7%20PT%20%C2%B7%20IT-8c5214.svg?style=flat-square)](#core-capabilities)
 
-**[Live Interactive Showcase](https://xlvii-dev.github.io/study-guides/)** · **[ACID Demo](https://xlvii-dev.github.io/study-guides/demos/acid.html)** · **[Biology Demo](https://xlvii-dev.github.io/study-guides/demos/biology.html)** · **[Installation](#quick-install)** · **[Català](#català)** · **[Español](#español)**
+**[Live Interactive Showcase](https://xlvii-dev.github.io/setciencies/)** · **[ACID Demo](https://xlvii-dev.github.io/setciencies/demos/acid.html)** · **[Biology Demo](https://xlvii-dev.github.io/setciencies/demos/biology.html)** · **[Installation](#quick-install)** · **[Català](#català)** · **[Español](#español)**
 
 </div>
 
@@ -31,7 +31,7 @@ Turn lecture slides, PDFs, notes, or codebases into single-file, 100% offline in
 </picture>
 
 <br/>
-<sub>Real compiled output of <code>examples/cs_acid_transactions.slots.txt</code> · Try switching themes, presets, and demos in the <a href="https://xlvii-dev.github.io/study-guides/">Live Interactive Showcase</a>.</sub>
+<sub>Real compiled output of <code>examples/cs_acid_transactions.slots.txt</code> · Try switching themes, presets, and demos in the <a href="https://xlvii-dev.github.io/setciencies/">Live Interactive Showcase</a>.</sub>
 
 </div>
 
@@ -42,14 +42,14 @@ Turn lecture slides, PDFs, notes, or codebases into single-file, 100% offline in
 > [!TIP]
 > Compatible with **Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI**:
 > ```bash
-> npx skills add XLVII-DEV/study-guides
+> npx skills add XLVII-DEV/setciencies
 > ```
 
 <details>
 <summary>Manual installation (if <code>npx</code> is unavailable)</summary>
 
 ```bash
-git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-guides
+git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies
 ```
 
 </details>
@@ -58,7 +58,7 @@ git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-g
 
 ## How It Works
 
-Instead of asking an AI agent to rewrite 2,400 lines of HTML, CSS, and JavaScript every time, **`study-guides`** separates **pedagogical content** from the **audited interactive engine**:
+Instead of asking an AI agent to rewrite 2,400 lines of HTML, CSS, and JavaScript every time, **`setciencies`** separates **pedagogical content** from the **audited interactive engine**:
 
 ```mermaid
 flowchart LR
@@ -105,7 +105,7 @@ Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and in
 
 | `warm-serif` (Paper & Bronze) | `ink-editorial` (Ivory & Burgundy) | `slate-tech` (Crisp Slate & Dark Mode) |
 | :---: | :---: | :---: |
-| [<img src="./docs/assets/preset-warm-serif.png" alt="Warm Serif preset preview" width="100%" />](https://xlvii-dev.github.io/study-guides/demos/acid.html) | [<img src="./docs/assets/preset-ink-editorial.png" alt="Ink Editorial preset preview" width="100%" />](https://xlvii-dev.github.io/study-guides/demos/biology.html) | [<img src="./docs/assets/preset-slate-tech.png" alt="Slate Tech dark mode preview" width="100%" />](https://xlvii-dev.github.io/study-guides/) |
+| [<img src="./docs/assets/preset-warm-serif.png" alt="Warm Serif preset preview" width="100%" />](https://xlvii-dev.github.io/setciencies/demos/acid.html) | [<img src="./docs/assets/preset-ink-editorial.png" alt="Ink Editorial preset preview" width="100%" />](https://xlvii-dev.github.io/setciencies/demos/biology.html) | [<img src="./docs/assets/preset-slate-tech.png" alt="Slate Tech dark mode preview" width="100%" />](https://xlvii-dev.github.io/setciencies/) |
 | Classic academic reading paper for CS, theory, and law. | High-contrast editorial layout for sciences and humanities. | Sans-serif technical palette built for code-heavy guides. |
 
 ---
@@ -123,9 +123,9 @@ Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and in
 
 ---
 
-## Why `study-guides`?
+## Why Setciències?
 
-| Criterion | Hand-coded manually | Generic AI prompt | With `study-guides` Skill |
+| Criterion | Hand-coded manually | Generic AI prompt | With Setciències |
 | :--- | :--- | :--- | :--- |
 | **Time & effort** | Hours writing CSS/JS | Constant manual prompt fixes | **1 command, `~60 ms` build** |
 | **LLM output tokens** | — | `~37,150` tokens (`2,387` lines) | **`~7,382` tokens (`-80.1%`, `5x` cheaper)** |
@@ -152,8 +152,8 @@ Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and in
 ## Example Prompts & CLI Usage
 
 ### Example Prompts
-- *"Use study-guides to turn my Operating Systems PDFs and lab exercises into an interactive study guide (`en`, undergraduate level)."*
-- *"Use study-guides with the `ink-editorial` preset to build an exam prep guide and Anki deck from my Cellular Respiration notes."*
+- *"Use setciencies to turn my Operating Systems PDFs and lab exercises into an interactive study guide (`en`, undergraduate level)."*
+- *"Use setciencies with the `ink-editorial` preset to build an exam prep guide and Anki deck from my Cellular Respiration notes."*
 - *"Extract the slots from `Study_Guide_SQL.html` and add 6 harder Level III edge-case questions."*
 
 ### CLI Usage
@@ -177,21 +177,21 @@ python3 -m unittest discover -s tests -v
 <summary><strong>Català — Resum, demos i instal·lació</strong></summary>
 
 ### En què consisteix?
-**`study-guides`** és una *Agent Skill* que converteix apunts, PDFs o codi en una **guia d'estudi HTML interactiva en un sol fitxer 100% offline**. En lloc de fer que la IA reescrigui milers de línies d'HTML/CSS/JS, l'agent només redacta **6 blocs lleugers (`.slots.txt`)** i `scripts/build_guide.py` els compila i audita automàticament.
+**Setciències** és una *Agent Skill* dissenyada per estudiar de manera efectiva: converteix apunts, PDFs o codi en una **guia d'estudi HTML interactiva en un sol fitxer 100% offline** pensada per entendre la intuïció, practicar activament, examinar-se amb temps i exportar a Anki. En lloc de fer que la IA reescrigui milers de línies d'HTML/CSS/JS, l'agent només redacta **6 blocs lleugers (`.slots.txt`)** i `scripts/build_guide.py` els compila i audita automàticament.
 
-- **[Showcase interactiu](https://xlvii-dev.github.io/study-guides/)** · **[Demo ACID](https://xlvii-dev.github.io/study-guides/demos/acid.html)** · **[Demo Biologia](https://xlvii-dev.github.io/study-guides/demos/biology.html)**
+- **[Showcase interactiu](https://xlvii-dev.github.io/setciencies/)** · **[Demo ACID](https://xlvii-dev.github.io/setciencies/demos/acid.html)** · **[Demo Biologia](https://xlvii-dev.github.io/setciencies/demos/biology.html)**
 
 ### Avantatges respecte a fer-ho a mà o amb un prompt normal
-- **5x menys tokens (`-80.1%`)**: passa de `~37.150` tokens a `~7.382` tokens per guia.
-- **Test sense biaixos garantit**: `verify_html_quiz.py --strict-guide` bloqueja que una lletra o la resposta més llarga guanyi per defecte, tant globalment com per nivell (`I`, `II`, `III`).
 - **Estudi actiu complet**: inclou explicacions en 4 moviments (*intuïció → mecanisme → exemple resolt → error típic vs com es fa bé*), exercicis d'arrossegar/omplir, **Mode Examen cronometrat**, **exportació Anki (`.tsv`) en 1 clic** i **impressió A4 neta (`Cmd/Ctrl + P`)**.
+- **Test sense biaixos garantit**: `verify_html_quiz.py --strict-guide` bloqueja que una lletra o la resposta més llarga guanyi per defecte, tant globalment com per nivell (`I`, `II`, `III`).
+- **5x menys tokens (`-80.1%`)**: passa de `~37.150` tokens a `~7.382` tokens per guia.
 - **Edició sense pèrdua (`--extract`)**: pots extreure els 6 slots d'un HTML ja compilat, editar-los i recompilar en mil·lisegons.
 
 ### Instal·lació ràpida
 ```bash
-npx skills add XLVII-DEV/study-guides
+npx skills add XLVII-DEV/setciencies
 # o manualment:
-git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-guides
+git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies
 ```
 
 </details>
@@ -200,21 +200,21 @@ git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-g
 <summary><strong>Español — Resumen, demos e instalación</strong></summary>
 
 ### ¿En qué consiste?
-**`study-guides`** es una *Agent Skill* que transforma apuntes, PDFs o código en una **guía de estudio HTML interactiva en un único archivo 100% offline**. En lugar de hacer que la IA reescriba miles de líneas de HTML/CSS/JS, el agente solo redacta **6 bloques ligeros (`.slots.txt`)** y `scripts/build_guide.py` los compila y audita automáticamente.
+**Setciències** es una *Agent Skill* pensada para estudiar de forma efectiva: transforma apuntes, PDFs o código en una **guía de estudio HTML interactiva en un único archivo 100% offline** diseñada para comprender la intuición, practicar activamente, examinarse con cronómetro y exportar a Anki. En lugar de hacer que la IA reescriba miles de líneas de HTML/CSS/JS, el agente solo redacta **6 bloques ligeros (`.slots.txt`)** y `scripts/build_guide.py` los compila y audita automáticamente.
 
-- **[Showcase interactivo](https://xlvii-dev.github.io/study-guides/)** · **[Demo ACID](https://xlvii-dev.github.io/study-guides/demos/acid.html)** · **[Demo Biología](https://xlvii-dev.github.io/study-guides/demos/biology.html)**
+- **[Showcase interactivo](https://xlvii-dev.github.io/setciencies/)** · **[Demo ACID](https://xlvii-dev.github.io/setciencies/demos/acid.html)** · **[Demo Biología](https://xlvii-dev.github.io/setciencies/demos/biology.html)**
 
 ### Ventajas frente a hacerlo manualmente o con un prompt normal
-- **5x menos tokens (`-80.1%`)**: pasa de `~37.150` tokens a `~7.382` tokens por guía.
-- **Test sin sesgos garantizado**: `verify_html_quiz.py --strict-guide` impide que una misma letra o la opción más larga sea siempre la correcta, tanto globalmente como por nivel (`I`, `II`, `III`).
 - **Estudio activo completo**: explicaciones en 4 pasos (*intuición → mecanismo → ejemplo resuelto → error común vs forma correcta*), ejercicios de rellenar, **Modo Examen cronometrado**, **exportación a Anki (`.tsv`) en 1 clic** e **impresión A4 limpia (`Cmd/Ctrl + P`)**.
+- **Test sin sesgos garantizado**: `verify_html_quiz.py --strict-guide` impide que una misma letra o la opción más larga sea siempre la correcta, tanto globalmente como por nivel (`I`, `II`, `III`).
+- **5x menos tokens (`-80.1%`)**: pasa de `~37.150` tokens a `~7.382` tokens por guía.
 - **Edición sin pérdida (`--extract`)**: extrae los 6 slots de cualquier HTML ya compilado para modificarlo y recompilarlo al instante.
 
 ### Instalación rápida
 ```bash
-npx skills add XLVII-DEV/study-guides
+npx skills add XLVII-DEV/setciencies
 # o manualmente:
-git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-guides
+git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies
 ```
 
 </details>

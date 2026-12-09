@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Guides — Single-File Offline Interactive Study Guide Compiler</title>
-  <meta name="description" content="Turn PDFs, lecture slides, notes, or codebases into single-file, 100% offline interactive HTML study guides while cutting LLM output tokens by ~80%.">
+  <title>Setciències — Offline Interactive Study Guides</title>
+  <meta name="description" content="Transform PDFs, slides, notes, or codebases into single-file offline study guides designed for real understanding — intuition-first theory, active practice, timed exams, Anki export, and A4 print.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Study Guides — 6-Slot Offline Study Guide Compiler">
-  <meta property="og:description" content="6 lightweight slots compile into a single offline HTML study guide with 4-move pedagogy, anti-bias 3-level quiz, timed exam mode, Anki export, and A4 print.">
-  <meta property="og:image" content="https://xlvii-dev.github.io/study-guides/assets/social-preview.png">
-  <meta property="og:url" content="https://xlvii-dev.github.io/study-guides/">
+  <meta property="og:title" content="Setciències — Offline Interactive Study Guides">
+  <meta property="og:description" content="From dense course material to exam mastery, completely offline. Intuition-first theory, active drills, bias-free 3-level quizzes, timed exams, Anki export, and A4 print.">
+  <meta property="og:image" content="https://xlvii-dev.github.io/setciencies/assets/social-preview.png">
+  <meta property="og:url" content="https://xlvii-dev.github.io/setciencies/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Study Guides — 6-Slot Offline Study Guide Compiler">
-  <meta name="twitter:description" content="Single-file offline HTML study guides with -80.1% LLM output tokens, timed exam mode, Anki export, and A4 print.">
-  <meta name="twitter:image" content="https://xlvii-dev.github.io/study-guides/assets/social-preview.png">
+  <meta name="twitter:title" content="Setciències — Offline Interactive Study Guides">
+  <meta name="twitter:description" content="Single-file offline study guides built for effective learning: intuition-first theory, timed exams, Anki export, and A4 print.">
+  <meta name="twitter:image" content="https://xlvii-dev.github.io/setciencies/assets/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='1.5' y='1.5' width='33' height='33' rx='6' fill='%23fcfaf7' stroke='%23881337' stroke-width='2'/%3E%3Cpath d='M9 11h7v14H9a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1z' fill='%23ffe4e6' stroke='%23881337' stroke-width='1.6'/%3E%3Cpath d='M27 11h-7v14h7a1 1 0 0 0 1-1V12a1 1 0 0 0-1-1z' fill='%23fcfaf7' stroke='%2318181b' stroke-width='1.6'/%3E%3Cline x1='18' y1='9' x2='18' y2='27' stroke='%23881337' stroke-width='1.8'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -651,7 +651,7 @@
           <path d="M27 11h-7v14h7a1 1 0 0 0 1-1V12a1 1 0 0 0-1-1z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>
           <line x1="18" y1="9" x2="18" y2="27" stroke="var(--accent)" stroke-width="1.8"/>
         </svg>
-        <span class="brand-mono">study-guides</span>
+        <span class="brand-mono">setciencies</span>
       </a>
 
       <nav class="header-nav" aria-label="Primary">
@@ -666,7 +666,7 @@
           <svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <span id="themeLabel">Dark</span>
         </button>
-        <a class="btn small" href="https://github.com/XLVII-DEV/study-guides" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn small" href="https://github.com/XLVII-DEV/setciencies" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </header>
@@ -676,44 +676,44 @@
       <div class="wrap hero-grid">
         <div>
           <div class="hero-rule" aria-hidden="true"></div>
-          <h1>Turn course material into single-file offline study guides.</h1>
+          <h1>From dense course material to exam mastery, completely offline.</h1>
           <p class="hero-lead">
-            Instead of asking an AI agent to rewrite 2,400 lines of HTML, CSS, and JavaScript every time, the <code>study-guides</code> skill writes 6 lightweight content slots and compiles them into a verified, self-contained HTML study guide.
+            Designed around how effective studying actually works: grasp the intuition before the formalism, trace mechanisms visually, practice actively, test yourself under timed exam pressure, and export key concepts to Anki or a 1–2 page A4 sheet.
           </p>
           <div class="hero-actions">
             <div class="install-pill">
-              <code id="heroInstallCmd">npx skills add XLVII-DEV/study-guides</code>
+              <code id="heroInstallCmd">npx skills add XLVII-DEV/setciencies</code>
               <button class="btn small" type="button" data-copy-target="heroInstallCmd">Copy</button>
             </div>
             <a class="btn primary" href="#specimen">Jump to live specimen</a>
           </div>
         </div>
 
-        <aside class="ledger" aria-label="Compiler specifications">
+        <aside class="ledger" aria-label="Inside every study guide">
           <div class="ledger-head">
-            <span>scripts/build_guide.py</span>
-            <span class="ledger-badge">AUDIT PASS</span>
+            <span>Inside every study guide</span>
+            <span class="ledger-badge">4-BLOCK METHOD</span>
           </div>
           <ul class="ledger-list">
             <li class="ledger-row">
-              <span class="ledger-key">Output</span>
-              <span class="ledger-val">1 offline HTML file, 0 CDNs</span>
+              <span class="ledger-key">Understand</span>
+              <span class="ledger-val">4-move pedagogy, diagrams &amp; common mistakes</span>
             </li>
             <li class="ledger-row">
-              <span class="ledger-key">LLM tokens</span>
-              <span class="ledger-val"><code>~7,382</code> vs <code>~37,150</code> (-80.1%)</span>
+              <span class="ledger-key">Practice</span>
+              <span class="ledger-val">Drag-and-drop &amp; typed fill-in drills</span>
             </li>
             <li class="ledger-row">
-              <span class="ledger-key">Compile time</span>
-              <span class="ledger-val"><code>~60 ms</code> · Python 3.11+ stdlib</span>
+              <span class="ledger-key">Test</span>
+              <span class="ledger-val">Anti-bias 3-level quiz &amp; timed exam mode</span>
             </li>
             <li class="ledger-row">
-              <span class="ledger-key">Security</span>
-              <span class="ledger-val">SHA-256 pinned CSP · Strict verifier</span>
+              <span class="ledger-key">Retain</span>
+              <span class="ledger-val">1-click Anki <code>.tsv</code> export &amp; A4 print sheet</span>
             </li>
             <li class="ledger-row">
-              <span class="ledger-key">UI languages</span>
-              <span class="ledger-val">EN, ES, CA, FR, DE, PT, IT</span>
+              <span class="ledger-key">Format</span>
+              <span class="ledger-val">1 offline HTML file · 3 presets · 7 languages</span>
             </li>
           </ul>
         </aside>
@@ -806,7 +806,7 @@
                 <span class="tok-num">~37,150</span>
               </div>
               <div class="tok-row">
-                <span><code>study-guides</code></span>
+                <span><code>setciencies</code></span>
                 <div class="tok-track"><div class="tok-fill skill"></div></div>
                 <span class="tok-num">~7,382</span>
               </div>
@@ -895,7 +895,7 @@
                 <span class="box-title">Install skill (npx)</span>
                 <button class="btn small" type="button" data-copy-target="cmdNpx">Copy</button>
               </div>
-              <pre><code id="cmdNpx">npx skills add XLVII-DEV/study-guides</code></pre>
+              <pre><code id="cmdNpx">npx skills add XLVII-DEV/setciencies</code></pre>
             </div>
 
             <div class="snippet-box">
@@ -903,7 +903,7 @@
                 <span class="box-title">Manual clone</span>
                 <button class="btn small" type="button" data-copy-target="cmdClone">Copy</button>
               </div>
-              <pre><code id="cmdClone">git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-guides</code></pre>
+              <pre><code id="cmdClone">git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies</code></pre>
             </div>
 
             <div class="snippet-box">
@@ -925,7 +925,7 @@ python3 -m unittest discover -s tests -v</code></pre>
                   <span class="box-title">Prompt · Lecture PDFs to guide</span>
                   <button class="btn small" type="button" data-copy-target="prompt1">Copy</button>
                 </div>
-                <p class="prompt-text" id="prompt1">Use study-guides to turn my Operating Systems PDFs and lab exercises into an interactive study guide (en, undergraduate level).</p>
+                <p class="prompt-text" id="prompt1">Use setciencies to turn my Operating Systems PDFs and lab exercises into an interactive study guide (en, undergraduate level).</p>
               </div>
 
               <div class="prompt-box">
@@ -933,7 +933,7 @@ python3 -m unittest discover -s tests -v</code></pre>
                   <span class="box-title">Prompt · Ink Editorial + Anki prep</span>
                   <button class="btn small" type="button" data-copy-target="prompt2">Copy</button>
                 </div>
-                <p class="prompt-text" id="prompt2">Use study-guides with the ink-editorial preset to build an exam prep guide and Anki deck from my Cellular Respiration notes.</p>
+                <p class="prompt-text" id="prompt2">Use setciencies with the ink-editorial preset to build an exam prep guide and Anki deck from my Cellular Respiration notes.</p>
               </div>
 
               <div class="prompt-box">
@@ -956,15 +956,15 @@ python3 -m unittest discover -s tests -v</code></pre>
       <div class="footer-links">
         <a href="demos/acid.html" target="_blank" rel="noopener">ACID Demo</a>
         <a href="demos/biology.html" target="_blank" rel="noopener">Biology Demo</a>
-        <a href="https://github.com/XLVII-DEV/study-guides/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
-        <a href="https://github.com/XLVII-DEV/study-guides" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/XLVII-DEV/setciencies/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <a href="https://github.com/XLVII-DEV/setciencies" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
 
   <script>
     (() => {
-      const STORAGE_KEY = "study_guides_showcase_v1";
+      const STORAGE_KEY = "setciencies_showcase_v1";
       const root = document.documentElement;
       const frame = document.getElementById("demoFrame");
       const openLink = document.getElementById("openFullGuide");

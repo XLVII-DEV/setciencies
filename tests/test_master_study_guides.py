@@ -1,4 +1,4 @@
-"""Standalone unit tests for study-guides (build_guide.py, verify_html_quiz.py, and template.html)."""
+"""Standalone unit tests for setciencies (build_guide.py, verify_html_quiz.py, and template.html)."""
 
 from __future__ import annotations
 

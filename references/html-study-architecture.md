@@ -1,4 +1,4 @@
-# HTML Study Architecture Reference (`study-guides`)
+# HTML Study Architecture Reference (`setciencies`)
 
 All styling, dark mode, 3 theme presets, searchable sidebar (`/`), 1-click code copy, timed exam mode, Anki `.tsv` exporter, and Block 2/3 engines live in [`assets/template.html`](../assets/template.html). **Never rewrite CSS or JS by hand** — author only the 6 slots and compile with `scripts/build_guide.py`.
 

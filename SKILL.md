@@ -1,13 +1,13 @@
 ---
-name: study-guides
+name: setciencies
 description: >-
   Builds offline interactive HTML study guides (theory, fill-in drills, 3-level quiz,
   exam mode, Anki export, A4 cheat-sheet) from course material via a 6-slot template
-  compiler. Use for "study guide", "exam prep", "cheat-sheet", "flashcards", "guia
-  mestra". Not for plain Q&A, raw notes or app UI.
+  compiler. Use for "setciencies", "study guide", "exam prep", "cheat-sheet",
+  "flashcards", "guia mestra". Not for plain Q&A, raw notes or app UI.
 ---
 
-# Study Guides
+# Setciències · Study Guides
 
 > **GOLDEN RULE FOR THE AGENT**: **NEVER** hand-write a full HTML document, CSS, sidebar, or JavaScript engine from scratch. The entire visual and interactive layer lives in [`assets/template.html`](./assets/template.html). Author only a lightweight **6-slot** content file and compile it with [`scripts/build_guide.py`](./scripts/build_guide.py), which handles theme presets, timed exam mode, Anki export, and strict structural/anti-bias validation in one command.
 
