@@ -1,42 +1,103 @@
 <div align="center">
 
-# Study Guides (Agent Skill)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/banner-light.svg" />
+  <img alt="Study Guides — 6-slot compiler for 100% offline interactive study guides" src="./docs/assets/banner-light.svg" width="100%" />
+</picture>
 
-**Turn lecture slides, PDFs, notes, or codebases into single-file, 100% offline interactive HTML study guides — while cutting LLM output tokens by ~80%.**
+<br/><br/>
 
-[![CI](https://github.com/XLVII-DEV/study-guides/actions/workflows/ci.yml/badge.svg)](https://github.com/XLVII-DEV/study-guides/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-8c5214.svg)](./LICENSE)
-[![100% Offline](https://img.shields.io/badge/Output-100%25%20Offline%20HTML-146c53.svg)](#-features)
-[![Zero Dependencies](https://img.shields.io/badge/Python-3.11%2B%20Stdlib%20Only-1f2421.svg)](#-quick-usage-cli)
+Turn lecture slides, PDFs, notes, or codebases into single-file, 100% offline interactive HTML study guides — while cutting LLM output tokens by **~80%**.
 
-**[Live Interactive Demo (GitHub Pages)](https://xlvii-dev.github.io/study-guides/)** · **[Installation](#-installation)** · **[Examples](./examples/)**  
-Language: **English** · **[Català](#català)** · **[Español](#español)**
+[![CI](https://img.shields.io/github/actions/workflow/status/XLVII-DEV/study-guides/ci.yml?branch=main&style=flat-square&label=CI&color=146c53)](https://github.com/XLVII-DEV/study-guides/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-881337.svg?style=flat-square)](./LICENSE)
+[![100% Offline HTML](https://img.shields.io/badge/Output-100%25%20Offline%20HTML-146c53.svg?style=flat-square)](#core-capabilities)
+[![Python 3.11+ Stdlib](https://img.shields.io/badge/Python-3.11%2B%20Stdlib%20Only-1f2421.svg?style=flat-square)](#cli-usage)
+[![7 UI Languages](https://img.shields.io/badge/UI%20Languages-EN%20%C2%B7%20ES%20%C2%B7%20CA%20%C2%B7%20FR%20%C2%B7%20DE%20%C2%B7%20PT%20%C2%B7%20IT-8c5214.svg?style=flat-square)](#core-capabilities)
 
-<br/>
-
-![Study Guides Interactive Preview](./docs/preview.svg)
+**[Live Interactive Showcase](https://xlvii-dev.github.io/study-guides/)** · **[ACID Demo](https://xlvii-dev.github.io/study-guides/demos/acid.html)** · **[Biology Demo](https://xlvii-dev.github.io/study-guides/demos/biology.html)** · **[Installation](#quick-install)** · **[Català](#català)** · **[Español](#español)**
 
 </div>
 
 ---
 
-## What Is It?
+<div align="center">
 
-Instead of asking an AI agent to rewrite 2,400 lines of HTML, CSS, and JavaScript every time, **`study-guides`** separates **pedagogical content** from the **audited interactive engine**:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-light.png" />
+  <img alt="Compiled Study Guide preview showing sidebar navigation, 4-move pedagogy card, and inline diagram" src="./docs/assets/preview-light.png" width="920" />
+</picture>
 
-```text
-  [ Lecture PDFs / Notes / Code ]
-                 │
-                 ▼   The LLM writes only 6 lightweight slots (.slots.txt)
-  [ scripts/build_guide.py ]  ──▶  Verifies offline purity, DOM safety & quiz anti-bias
-                 │
-                 ▼
-  [ Study_Guide.html ]        ──▶  1 offline file: Theory + Practice + Exam + Anki + A4
-```
+<br/>
+<sub>Real compiled output of <code>examples/cs_acid_transactions.slots.txt</code> · Try switching themes, presets, and demos in the <a href="https://xlvii-dev.github.io/study-guides/">Live Interactive Showcase</a>.</sub>
+
+</div>
 
 ---
 
-## Why `study-guides` vs Manual Coding or a Generic AI Prompt?
+## Quick Install
+
+> [!TIP]
+> Compatible with **Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI**:
+> ```bash
+> npx skills add XLVII-DEV/study-guides
+> ```
+
+<details>
+<summary>Manual installation (if <code>npx</code> is unavailable)</summary>
+
+```bash
+git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-guides
+```
+
+</details>
+
+---
+
+## How It Works
+
+Instead of asking an AI agent to rewrite 2,400 lines of HTML, CSS, and JavaScript every time, **`study-guides`** separates **pedagogical content** from the **audited interactive engine**:
+
+```mermaid
+flowchart LR
+    A["PDFs / Slides / Notes / Code"] --> B["LLM writes 6 slots (.slots.txt)"]
+    B --> C["scripts/build_guide.py"]
+    C --> D["Strict Audit: CSP + DOM + Anti-Bias Quiz"]
+    D --> E["Single Offline HTML (~60 ms)"]
+```
+
+- **6 lightweight slots**: `@meta`, `@hero`, `@teoria`, `@practica`, `@quiz`, and `@xuleta`.
+- **Single-file output**: zero CDNs, zero external fonts, works straight from `file://`.
+
+---
+
+## Three Curated Visual Presets
+
+Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and instant preset styling tuned for long-form reading:
+
+| `warm-serif` (Paper & Bronze) | `ink-editorial` (Ivory & Burgundy) | `slate-tech` (Crisp Slate & Dark Mode) |
+| :---: | :---: | :---: |
+| [<img src="./docs/assets/preset-warm-serif.png" alt="Warm Serif preset preview" width="100%" />](https://xlvii-dev.github.io/study-guides/demos/acid.html) | [<img src="./docs/assets/preset-ink-editorial.png" alt="Ink Editorial preset preview" width="100%" />](https://xlvii-dev.github.io/study-guides/demos/biology.html) | [<img src="./docs/assets/preset-slate-tech.png" alt="Slate Tech dark mode preview" width="100%" />](https://xlvii-dev.github.io/study-guides/) |
+| Classic academic reading paper for CS, theory, and law. | High-contrast editorial layout for sciences and humanities. | Sans-serif technical palette built for code-heavy guides. |
+
+---
+
+## Active Recall: 3-Level Quiz, Timed Exam & Anki Export
+
+<div align="center">
+  <img src="./docs/assets/quiz-exam.png" alt="3-level quiz with Exam mode, Anki export, mistake retry, and source tags" width="880" />
+</div>
+
+- **Three progressive tiers**: *Foundations (I)*, *Application (II)*, and *Mastery (III)* with runtime Fisher-Yates shuffling and persistent `localStorage` scoring (`/10`).
+- **Strict anti-bias audit (`PASS`/`FAIL`)**: `verify_html_quiz.py --strict-guide` rejects quizzes where one letter dominates or the longest option is disproportionately right — globally and per level.
+- **Timed Exam Mode & Mistake Retry**: hides immediate feedback until submission under a 1-min/question countdown, then lets students drill only missed items.
+- **1-Click Anki Export (`.tsv`)**: exports every quiz item and `<details class="oral-check">` card into a UTF-8 `.tsv` deck tagged by level and source.
+
+---
+
+## Why `study-guides`?
 
 | Criterion | Hand-coded manually | Generic AI prompt | With `study-guides` Skill |
 | :--- | :--- | :--- | :--- |
@@ -49,43 +110,27 @@ Instead of asking an AI agent to rewrite 2,400 lines of HTML, CSS, and JavaScrip
 
 ---
 
-## Features
+## Core Capabilities
 
-- **Master Professor Pedagogy (4-Move Cards)**: guides agents to explain *intuition first*, *internal mechanism* (with dark-mode-safe `<svg>` + `<ol class="step-trace">`), a *worked example*, and *side-by-side mistake comparisons* (`.compare-grid`) + `.key-takeaway`.
-- **3 Visual Presets + Warm Dark Mode**: choose `warm-serif` (Bronze/Ocre reading paper), `ink-editorial` (Ivory + Burgundy), or `slate-tech` (Crisp Slate + Petrol Teal) — all with dark mode, `/` sidebar search, and 1-click `Copy` buttons on code blocks.
-- **3-Level Anti-Bias Quiz + Timed Exam Mode**: splits questions into *Foundations*, *Application*, and *Mastery* with runtime Fisher-Yates shuffling, persistent `localStorage` scores (`/10`), active mistake-retry mode, and a **Timed Exam Mode** that hides feedback until submission.
-- **1-Click Anki Export (`.tsv`)**: exports every quiz item and `<details class="oral-check">` card directly to an Anki-ready UTF-8 `.tsv` file with level and source tags.
-- **Dark-Safe A4 Print (`@media print`)**: pressing `Cmd/Ctrl + P` automatically formats a crisp 1–2 page cheat-sheet even while browsing in dark mode.
-- **Lossless Round-Trip Editing (`--extract`)**: pull editable 6-slot files back out of any compiled guide in milliseconds.
-- **7 Native UI Languages**: `en`, `es`, `ca`, `fr`, `de`, `pt`, `it` out of the box (plus full `"ui"` overrides).
-
----
-
-## Installation
-
-Compatible with **Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI**:
-
-```bash
-npx skills add XLVII-DEV/study-guides
-```
-
-Or clone manually if `npx` is unavailable:
-
-```bash
-git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-guides
-```
+| Capability | What It Does |
+| :--- | :--- |
+| **Master Professor Pedagogy** | Guides agents through 4-move cards: intuition first, internal mechanism (`<svg>` + `.step-trace`), worked example, and `.compare-grid` mistake pairs. |
+| **Interactive Practice Drills** | Supports drag-and-drop chip banks and typed fill-in exercises linked directly back to the relevant theory card. |
+| **Dark-Safe A4 Print (`@media print`)** | Pressing `Cmd/Ctrl + P` switches automatically to crisp light paper and prints a compact 1–2 page cheat-sheet. |
+| **Lossless Round-Trip (`--extract`)** | Extracts the 6 clean `.slots.txt` blocks back out of any compiled HTML guide for fast edits and instant recompilation. |
+| **Hardened Offline Security** | Single-pass HTML security audit + pinned SHA-256 `Content-Security-Policy` (`connect-src 'none'`, zero `unsafe-inline` scripts). |
+| **7 Native UI Languages** | Built-in `en`, `es`, `ca`, `fr`, `de`, `pt`, and `it` interface strings, plus full custom `"ui"` overrides in `@slot meta`. |
 
 ---
 
-## Example Prompts
+## Example Prompts & CLI Usage
 
+### Example Prompts
 - *"Use study-guides to turn my Operating Systems PDFs and lab exercises into an interactive study guide (`en`, undergraduate level)."*
 - *"Use study-guides with the `ink-editorial` preset to build an exam prep guide and Anki deck from my Cellular Respiration notes."*
 - *"Extract the slots from `Study_Guide_SQL.html` and add 6 harder Level III edge-case questions."*
 
----
-
-## Quick Usage (CLI)
+### CLI Usage
 
 ```bash
 # Compile either included example (warm-serif CS or ink-editorial Biology)
@@ -103,10 +148,12 @@ python3 -m unittest discover -s tests -v
 ---
 
 <details id="català">
-<summary><strong>Català — Resum, avantatges i instal·lació</strong></summary>
+<summary><strong>Català — Resum, demos i instal·lació</strong></summary>
 
 ### En què consisteix?
 **`study-guides`** és una *Agent Skill* que converteix apunts, PDFs o codi en una **guia d'estudi HTML interactiva en un sol fitxer 100% offline**. En lloc de fer que la IA reescrigui milers de línies d'HTML/CSS/JS, l'agent només redacta **6 blocs lleugers (`.slots.txt`)** i `scripts/build_guide.py` els compila i audita automàticament.
+
+- **[Showcase interactiu](https://xlvii-dev.github.io/study-guides/)** · **[Demo ACID](https://xlvii-dev.github.io/study-guides/demos/acid.html)** · **[Demo Biologia](https://xlvii-dev.github.io/study-guides/demos/biology.html)**
 
 ### Avantatges respecte a fer-ho a mà o amb un prompt normal
 - **5x menys tokens (`-80.1%`)**: passa de `~37.150` tokens a `~7.382` tokens per guia.
@@ -124,10 +171,12 @@ git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-g
 </details>
 
 <details id="español">
-<summary><strong>Español — Resumen, ventajas e instalación</strong></summary>
+<summary><strong>Español — Resumen, demos e instalación</strong></summary>
 
 ### ¿En qué consiste?
 **`study-guides`** es una *Agent Skill* que transforma apuntes, PDFs o código en una **guía de estudio HTML interactiva en un único archivo 100% offline**. En lugar de hacer que la IA reescriba miles de líneas de HTML/CSS/JS, el agente solo redacta **6 bloques ligeros (`.slots.txt`)** y `scripts/build_guide.py` los compila y audita automáticamente.
+
+- **[Showcase interactivo](https://xlvii-dev.github.io/study-guides/)** · **[Demo ACID](https://xlvii-dev.github.io/study-guides/demos/acid.html)** · **[Demo Biología](https://xlvii-dev.github.io/study-guides/demos/biology.html)**
 
 ### Ventajas frente a hacerlo manualmente o con un prompt normal
 - **5x menos tokens (`-80.1%`)**: pasa de `~37.150` tokens a `~7.382` tokens por guía.

@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-preset="warm-serif">
+<html lang="en" data-theme="light" data-preset="ink-editorial">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FCvN0slg473CNJ1tfjOIXNaVC0Yq4GsYFT1KePmU6YU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Study Guide · Database Transactions &amp; ACID Guarantees</title>
+  <title>Study Guides — Single-File Offline Interactive Study Guide Compiler</title>
+  <meta name="description" content="Turn PDFs, lecture slides, notes, or codebases into single-file, 100% offline interactive HTML study guides while cutting LLM output tokens by ~80%.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Study Guides — 6-Slot Offline Study Guide Compiler">
+  <meta property="og:description" content="6 lightweight slots compile into a single offline HTML study guide with 4-move pedagogy, anti-bias 3-level quiz, timed exam mode, Anki export, and A4 print.">
+  <meta property="og:image" content="https://xlvii-dev.github.io/study-guides/assets/social-preview.png">
+  <meta property="og:url" content="https://xlvii-dev.github.io/study-guides/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Study Guides — 6-Slot Offline Study Guide Compiler">
+  <meta name="twitter:description" content="Single-file offline HTML study guides with -80.1% LLM output tokens, timed exam mode, Anki export, and A4 print.">
+  <meta name="twitter:image" content="https://xlvii-dev.github.io/study-guides/assets/social-preview.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='1.5' y='1.5' width='33' height='33' rx='6' fill='%23fcfaf7' stroke='%23881337' stroke-width='2'/%3E%3Cpath d='M9 11h7v14H9a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1z' fill='%23ffe4e6' stroke='%23881337' stroke-width='1.6'/%3E%3Cpath d='M27 11h-7v14h7a1 1 0 0 0 1-1V12a1 1 0 0 0-1-1z' fill='%23fcfaf7' stroke='%2318181b' stroke-width='1.6'/%3E%3Cline x1='18' y1='9' x2='18' y2='27' stroke='%23881337' stroke-width='1.8'/%3E%3C/svg%3E">
   <style>
     :root {
       color-scheme: light;
@@ -15,7 +25,7 @@
       --font-serif: "Times New Roman", Georgia, "Iowan Old Style", Times, serif;
       --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
       --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-      --sidebar-w: 272px; --radius: 8px;
+      --radius: 6px;
     }
     html[data-theme="dark"] {
       color-scheme: dark;
@@ -45,975 +55,1012 @@
       --border: #30363d; --border-strong: #6e7681; --ink: #e6edf3; --ink-muted: #8b949e;
       --accent: #58a6ff; --accent-soft: #13233a; --on-accent: #0d1117;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
-    [hidden] { display: none !important; }
     html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; transition: background-color 180ms ease, color 180ms ease; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 60; padding: 8px 14px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); font-weight: 600; text-decoration: none; }
-    .skip-link:focus { left: 12px; }
-    h1, h2, h3, h4 { font-family: var(--font-serif); color: var(--ink); margin: 0 0 12px; line-height: 1.2; }
-    h1 { font-size: clamp(30px, 4vw, 42px); }
-    h2 { font-size: 26px; }
-    h3 { font-size: 20px; margin-top: 22px; }
-    p, li { max-width: 72ch; }
-    p { margin: 0 0 12px; }
-    ul, ol { padding-left: 22px; margin: 0 0 12px; }
-    a { color: var(--accent); }
-    code { font-family: var(--font-mono); font-size: 13px; background: var(--surface-code); padding: 2px 6px; border-radius: 5px; }
-    pre { font-family: var(--font-mono); font-size: 13px; background: var(--surface-code); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; line-height: 1.5; margin: 0 0 14px; }
-    pre code { background: none; padding: 0; }
-    .pre-wrap { position: relative; margin: 0 0 14px; }
-    .pre-wrap pre { margin: 0; padding-right: 78px; }
-    .copy-btn { position: absolute; top: 8px; right: 8px; height: 26px; padding: 0 9px; background: var(--surface); color: var(--ink-muted); border: 1px solid var(--border-strong); border-radius: 5px; font-family: var(--font-body); font-size: 11px; font-weight: 600; cursor: pointer; }
-    .copy-btn:hover { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
-    .muted { color: var(--ink-muted); }
-    .src-tag { display: inline-block; font-family: var(--font-body); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: var(--ink-muted); background: var(--surface-low); border: 1px solid var(--border); border-radius: 4px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 60;
+      padding: 8px 14px; background: var(--accent); color: var(--on-accent);
+      border-radius: var(--radius); font-weight: 600; text-decoration: none;
+    }
+    .skip-link:focus { left: 16px; }
 
-    .shell { display: flex; min-height: 100vh; }
-    .sidebar { width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface-low); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: margin-left 200ms ease, opacity 180ms ease; z-index: 40; }
-    body.sidebar-collapsed .content-wrap { margin: 0 auto; }
-    body.sidebar-collapsed .sidebar { margin-left: calc(var(--sidebar-w) * -1); opacity: 0; pointer-events: none; visibility: hidden; }
-    .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 35; }
-    .sidebar-head { padding: 4px 8px 12px; border-bottom: 1px solid var(--border); font-family: var(--font-serif); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .btn.close-sidebar { display: none; height: 30px; padding: 0 8px; }
-    .nav-filter { width: 100%; height: 34px; margin-top: 10px; padding: 0 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 6px; font-family: var(--font-body); font-size: 13px; }
-    .nav-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
-    .nav-empty { font-size: 13px; margin: 10px 8px 0; }
-    .nav-link { display: block; padding: 8px 12px; border-radius: var(--radius); text-decoration: none; color: var(--ink-muted); font-size: 14px; font-weight: 500; border-left: 3px solid transparent; transition: background-color 150ms ease, color 150ms ease; }
-    .nav-link.sub { padding: 5px 12px 5px 24px; font-size: 13px; font-weight: 400; }
-    .nav-link:hover, .nav-link.active { background: var(--surface); color: var(--ink); border-left-color: var(--accent); }
-    .sidebar-foot { padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-muted); }
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+    }
+    p { margin: 0; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    code, pre { font-family: var(--font-mono); }
+    code {
+      font-size: 13.5px;
+      background: var(--surface-code);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
 
-    .main-col { flex: 1; min-width: 0; }
-    .topbar { position: sticky; top: 0; z-index: 20; height: 58px; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .topbar-left, .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .topbar-meta { font-size: 13px; color: var(--ink-muted); font-weight: 500; }
-    .btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; height: 36px; padding: 0 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
-    .btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-mono { font-family: var(--font-mono); }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-anchor {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+    .nav-anchor:hover { color: var(--ink); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
     .btn.primary:hover { filter: brightness(1.08); }
-    .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
-    .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .btn.small { height: 30px; padding: 0 10px; font-size: 12.5px; }
+    .btn.copied {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .ico {
+      width: 15px; height: 15px; flex-shrink: 0;
+      stroke: currentColor; fill: none; stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
     html[data-theme="light"] .ico-sun { display: none; }
     html[data-theme="dark"] .ico-moon { display: none; }
 
-    .content-wrap { max-width: 980px; margin: 0; padding: 28px 40px 64px; display: grid; gap: 24px; }
-    .block { display: grid; gap: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; }
-    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
-    .summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 16px; }
-    .pill-box { background: var(--surface-low); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; }
-    .pill-label { display: block; font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    table { width: 100%; border-collapse: collapse; margin: 14px 0; border: 1px solid var(--border); }
-    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
-    th { background: var(--surface-low); font-family: var(--font-serif); font-size: 15px; }
-    .callout { border-left: 4px solid var(--accent); background: var(--surface-low); border-radius: var(--radius); padding: 14px 18px; margin: 14px 0; }
-    .callout.trap { border-left-color: var(--err); background: var(--err-bg); }
-    .callout.trap strong:first-child { color: var(--err); }
-    .compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 14px 0; }
-    .compare-box { border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); padding: 12px 14px; background: var(--bg); font-size: 14px; }
-    .compare-box strong:first-child { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
-    .compare-box.bad strong:first-child::before,
-    .compare-box.good strong:first-child::before { content: "\00D7"; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; flex-shrink: 0; background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
-    .compare-box.good strong:first-child::before { content: "\2713"; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
-    .compare-box.bad { border-left-color: var(--err); }
-    .compare-box.bad strong:first-child { color: var(--err); }
-    .compare-box.good { border-left-color: var(--ok); }
-    .compare-box.good strong:first-child { color: var(--ok); }
-    ol.step-trace { counter-reset: step; list-style: none; padding-left: 0; margin: 14px 0; display: grid; gap: 10px; }
-    ol.step-trace > li { counter-increment: step; position: relative; padding: 10px 14px 10px 44px; background: var(--surface-low); border: 1px solid var(--border); border-radius: var(--radius); max-width: none; }
-    ol.step-trace > li::before { content: counter(step); position: absolute; left: 12px; top: 11px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-    .key-takeaway { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius); font-size: 14px; }
-    details.oral-check { border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--surface-low); padding: 12px 16px; margin: 12px 0; }
-    details.oral-check summary { font-weight: 600; cursor: pointer; color: var(--ink); }
-    details.oral-check .oral-ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); font-size: 14px; }
-    figure.diagram { margin: 14px 0; }
-    figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
-    svg text { font-family: var(--font-body); }
+    /* Hero */
+    .hero {
+      padding: 56px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 44px;
+      align-items: start;
+    }
+    .hero-rule {
+      width: 48px;
+      height: 3px;
+      background: var(--accent);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 4.6vw, 54px);
+      font-weight: 700;
+      max-width: 16ch;
+      margin-bottom: 18px;
+    }
+    .hero-lead {
+      font-size: 17.5px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+      max-width: 52ch;
+      margin-bottom: 24px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .install-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 40px;
+      padding: 0 6px 0 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-width: 100%;
+    }
+    .install-pill code {
+      background: none;
+      padding: 0;
+      font-size: 13px;
+      color: var(--ink);
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .hero-actions .btn.primary { height: 40px; padding: 0 16px; }
 
-    .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
-    .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
-    .exercise > strong:first-child { display: block; margin-bottom: 6px; }
-    .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-    .chip { padding: 6px 12px; background: var(--surface-low); border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--font-mono); font-size: 13px; cursor: grab; user-select: none; }
-    .chip.used { opacity: 0.78; border-style: dashed; }
-    .chip:hover, .chip.selected { opacity: 1; background: var(--accent); border-style: solid; border-color: var(--accent); color: var(--on-accent); }
-    .slot { display: inline-flex; align-items: center; min-width: 130px; height: 32px; padding: 0 10px; border: 1.5px dashed var(--accent); border-radius: 6px; background: var(--surface); font-family: var(--font-mono); font-size: 13px; vertical-align: middle; cursor: pointer; }
-    .slot.over { background: var(--accent-soft); }
-    .field { height: 36px; min-width: min(200px, 100%); max-width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; font-family: var(--font-mono); font-size: 14px; color: var(--ink); padding: 0 10px; }
-    .ex-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-    .ex-ref { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
-    .ex-ref-btn { font-size: .9em; }
-    .card .ref-back { margin-top: 12px; }
-    .ok { border-style: solid !important; border-color: var(--ok) !important; background: var(--ok-bg) !important; color: var(--ok) !important; }
-    .err { border-style: solid !important; border-color: var(--err) !important; background: var(--err-bg) !important; color: var(--err) !important; }
-    .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 20px; }
-    .feedback.good { color: var(--ok); }
-    .feedback.bad { color: var(--err); }
+    /* Compiler Specification Ledger */
+    .ledger {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+    .ledger-head {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-low);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ledger-badge {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .ledger-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 126px 1fr;
+      gap: 12px;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      align-items: baseline;
+    }
+    .ledger-row:last-child { border-bottom: none; }
+    .ledger-key {
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .ledger-val {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .ledger-val code { font-size: 12.5px; font-weight: 500; }
 
-    .quiz-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 14px; }
-    .level-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .level-tab { padding: 8px 15px; background: var(--surface-low); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; font-weight: 600; color: var(--ink-muted); cursor: pointer; }
-    .level-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-    .quiz-score { font-size: 13px; font-weight: 600; color: var(--ink-muted); margin-bottom: 12px; }
-    .quiz-timer { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-    .quiz-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .quiz-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 16px; margin-bottom: 14px; }
-    .quiz-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .quiz-q { font-weight: 600; font-size: 15px; }
-    .quiz-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .quiz-opt { padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; text-align: left; font-family: var(--font-body); font-size: 14px; color: var(--ink); cursor: pointer; }
-    .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
-    .quiz-opt.picked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-    .quiz-opt:disabled { cursor: default; }
-    .quiz-why { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 13px; color: var(--ink-muted); }
+    /* Sections */
+    .section {
+      padding: 52px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section:last-of-type { border-bottom: none; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .section-head h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      color: var(--ink-muted);
+      font-size: 15.5px;
+      max-width: 60ch;
+    }
 
-    @media (max-width: 860px) {
-      .sidebar { position: fixed; left: 0; }
-      .btn.close-sidebar { display: inline-flex; }
-      .quiz-opts, .compare-grid { grid-template-columns: 1fr; }
-      .topbar-meta { display: none; }
-      .card { padding: 20px; }
-      .content-wrap { padding: 20px 16px 48px; }
-      table { display: block; overflow-x: auto; }
+    /* Live Specimen Workbench */
+    .workbench {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .wb-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface-low);
+      border-bottom: 1px solid var(--border);
+    }
+    .wb-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn, .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover, .preset-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .tab-btn[aria-selected="true"], .preset-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+    .sw-ink { background: linear-gradient(135deg, #fcfaf7 50%, #881337 50%); }
+    .sw-warm { background: linear-gradient(135deg, #fbf7ec 50%, #8c5214 50%); }
+    .sw-slate { background: linear-gradient(135deg, #f6f8fa 50%, #0f5c73 50%); }
+    .wb-frame {
+      display: block;
+      width: 100%;
+      height: 680px;
+      border: 0;
+      background: var(--surface);
+    }
+    .wb-foot {
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-low);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Pipeline + Slots Excerpt */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 14px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .step-item h3 {
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+    .step-item p {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+    .code-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .code-head {
+      padding: 10px 14px;
+      background: var(--surface-low);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .code-panel pre {
+      margin: 0;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: var(--surface-code);
+      overflow-x: auto;
+      color: var(--ink);
+    }
+    .tok-compare {
+      margin-top: 22px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .tok-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tok-saving { color: var(--ok); }
+    .tok-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 92px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .tok-row:last-child { margin-bottom: 0; }
+    .tok-track {
+      height: 10px;
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .tok-fill { height: 100%; border-radius: 99px; }
+    .tok-fill.raw { width: 100%; background: var(--border-strong); }
+    .tok-fill.skill { width: 19.9%; background: var(--accent); }
+    .tok-num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Editorial Feature Ledger (2-col hairline grid) */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+    .feat-cell {
+      padding: 22px 24px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .feat-cell h3 {
+      font-size: 19px;
+      margin-bottom: 7px;
+    }
+    .feat-cell p {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      max-width: 48ch;
+    }
+
+    /* Install & Prompts */
+    .install-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .snippet-stack, .prompt-stack {
+      display: grid;
+      gap: 14px;
+    }
+    .snippet-box, .prompt-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .box-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+    .snippet-box pre {
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    .prompt-text {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid, .pipeline-grid, .install-grid, .feat-grid {
+        grid-template-columns: 1fr;
+      }
+      .feat-grid { border-left: none; }
+      .feat-cell { border-left: 1px solid var(--border); }
+      .header-nav { display: none; }
+      .wb-frame { height: 560px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 16px; }
+      .hero { padding: 36px 0 32px; }
+      .section { padding: 36px 0; }
+      .ledger-row { grid-template-columns: 1fr; gap: 2px; }
+      .tok-row { grid-template-columns: 118px 1fr 78px; gap: 8px; font-size: 12px; }
+      .install-pill { display: flex; width: 100%; justify-content: space-between; }
+      .install-pill code { flex: 1; font-size: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; }
     }
-    @media print {
-      :root, html[data-theme], html[data-preset], html[data-preset][data-theme] {
-        color-scheme: light;
-        --bg: #ffffff; --surface: #ffffff; --surface-low: #f4f4f4; --surface-code: #f4f4f4;
-        --border: #cccccc; --border-strong: #888888; --ink: #111111; --ink-muted: #444444;
-        --accent: #8c5214; --on-accent: #ffffff; --ok: #146c53; --err: #b42318;
-      }
-      html[data-preset="ink-editorial"][data-theme] { --accent: #881337; }
-      html[data-preset="slate-tech"][data-theme] { --accent: #0f5c73; }
-      .sidebar, .sidebar-backdrop, .topbar, .skip-link, #practica, #autoavaluacio, .copy-btn, .ref-back, .no-print { display: none !important; }
-      #teoria, #inici > p { display: none !important; }
-      html, body { background: #ffffff !important; color: #111111 !important; font-size: 13px; line-height: 1.45; }
-      .content-wrap { max-width: 100%; padding: 0; gap: 10px; }
-      .card { border: 1px solid #cccccc !important; background: #ffffff !important; padding: 12px 14px; }
-      tr, .callout, .compare-box, ol.step-trace > li, .key-takeaway, figure.diagram, .quiz-card { break-inside: avoid; }
-      h1 { font-size: 22px; margin-bottom: 6px; }
-      h2 { font-size: 18px; margin-bottom: 6px; }
-      th, td { padding: 6px 9px; font-size: 12px; }
-      pre, code { background: #f4f4f4 !important; font-size: 11px; }
-    }
   </style>
 </head>
 <body>
-<a class="skip-link" href="#mainContent">Skip to content</a>
-<div class="shell">
-  <aside class="sidebar" id="sidebar" aria-label="Contents">
-    <div>
-      <div class="sidebar-head">
-        <span>Contents</span>
-        <button class="btn close-sidebar" type="button" id="btnCloseIndex" aria-label="Close contents"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-      </div>
-      <input class="nav-filter" id="navFilter" type="search" placeholder="Filter sections (/)..." aria-label="Filter sections (/)...">
-      <nav aria-label="Contents">
-        <ul class="nav-list" id="navList">
-        <li><a class="nav-link" href="#inici">Start</a></li>
-        <li><a class="nav-link" href="#teoria">Teacher&#x27;s explanation</a></li>
-        <li><a class="nav-link sub" href="#t-lifecycle">Why Transactions Exist &amp; How They Execute</a></li>
-        <li><a class="nav-link sub" href="#t-isolation">Concurrency Anomalies &amp; Isolation Levels</a></li>
-        <li><a class="nav-link" href="#practica">Fill-in practice</a></li>
-        <li><a class="nav-link" href="#autoavaluacio">Self-assessment I · II · III</a></li>
-        <li><a class="nav-link" href="#xuleta">A4 cheat-sheet</a></li>
-        </ul>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="33" height="33" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M9 11h7v14H9a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+          <path d="M27 11h-7v14h7a1 1 0 0 0 1-1V12a1 1 0 0 0-1-1z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>
+          <line x1="18" y1="9" x2="18" y2="27" stroke="var(--accent)" stroke-width="1.8"/>
+        </svg>
+        <span class="brand-mono">study-guides</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary">
+        <a class="nav-anchor" href="#specimen">Specimen</a>
+        <a class="nav-anchor" href="#pipeline">How it works</a>
+        <a class="nav-anchor" href="#install">Install</a>
       </nav>
-      <p class="muted nav-empty" id="navEmpty" hidden>No matches.</p>
-    </div>
-    <div class="sidebar-foot">Canonical Example · Master Professor Method</div>
-  </aside>
-  <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
-  <div class="main-col">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="btn" type="button" id="btnToggleIndex" aria-expanded="true" aria-controls="sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Contents</span></button>
-        <span class="topbar-meta">Computer Science · Databases · Unit 3</span>
+      <div class="header-actions">
+        <button class="btn small" type="button" id="btnTheme" aria-pressed="false">
+          <svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <a class="btn small" href="https://github.com/XLVII-DEV/study-guides" target="_blank" rel="noopener">GitHub</a>
       </div>
-      <div class="topbar-actions">
-        <button class="btn" type="button" id="btnTheme" aria-pressed="false"><svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span id="themeLabel">Dark mode</span></button>
-      </div>
-    </header>
-
-    <main class="content-wrap" id="mainContent">
-      <section class="card" id="inici">
-<!-- @slot-begin:hero -->
-<div class="eyebrow">Computer Science · Databases <span class="src-tag">Source: Lecture 3 &amp; Lab 2</span></div>
-<h1>Transactions and ACID Guarantees</h1>
-<p>Concurrent queries and sudden crashes constantly threaten data integrity. A database transaction wraps multiple SQL statements into a single indivisible contract: either every change lands safely with <code>COMMIT</code>, or every partial trace vanishes with <code>ROLLBACK</code>.</p>
-<div class="summary-strip">
-  <div class="pill-box"><span class="pill-label">Core Contract</span><strong>All-or-Nothing (Atomicity)</strong></div>
-  <div class="pill-box"><span class="pill-label">Persist</span><code>COMMIT</code> flushes to WAL on disk</div>
-  <div class="pill-box"><span class="pill-label">Undo</span><code>ROLLBACK</code> reverts partial work</div>
-  <div class="pill-box"><span class="pill-label">Concurrency</span><strong>4 SQL Isolation Levels</strong></div>
-</div>
-<!-- @slot-end:hero -->
-      </section>
-
-      <div class="block" id="teoria">
-<!-- @slot-begin:teoria -->
-<section class="card" id="t-lifecycle">
-  <div class="eyebrow">Block 1 · 01 <span class="src-tag">Source: Lecture 3 p.4</span></div>
-  <h2 id="h-lifecycle">Why Transactions Exist &amp; How They Execute</h2>
-  <p>Imagine transferring $100 from Account A to Account B: without a transaction wrapper, a power cut between the debit and the credit destroys money in production.</p>
-  <figure class="diagram">
-    <svg viewBox="0 0 560 92" width="100%" role="img" aria-label="Transaction flow from BEGIN to COMMIT or ROLLBACK">
-      <rect x="4" y="20" width="130" height="50" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
-      <text x="69" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">BEGIN TRAN</text>
-      <line x1="134" y1="45" x2="204" y2="45" style="stroke:var(--border-strong);stroke-width:1.5" />
-      <rect x="204" y="20" width="150" height="50" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
-      <text x="279" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">DEBIT A + CREDIT B</text>
-      <line x1="354" y1="45" x2="420" y2="45" style="stroke:var(--border-strong);stroke-width:1.5" />
-      <rect x="420" y="20" width="134" height="50" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
-      <text x="487" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ok)">COMMIT / ROLLBACK</text>
-    </svg>
-    <figcaption>Every change stays uncommitted in memory/WAL until COMMIT succeeds.</figcaption>
-  </figure>
-  <h3>Worked Example · $100 Transfer Step-by-Step</h3>
-  <ol class="step-trace">
-    <li><strong><code>BEGIN TRANSACTION</code></strong>: the engine assigns a transaction ID and acquires write locks on affected rows so no rival session reads half-finished balances.</li>
-    <li><strong><code>UPDATE accounts SET balance = balance - 100 WHERE id = 1</code></strong>: the before-image is recorded in the Write-Ahead Log (WAL) before modifying data pages.</li>
-    <li><strong><code>UPDATE accounts SET balance = balance + 100 WHERE id = 2</code></strong>: if a constraint or network error hits here, the engine replays the undo log backward.</li>
-    <li><strong><code>COMMIT</code></strong>: WAL records flush sequentially to disk (Durability), making both updates atomic and visible to everyone else.</li>
-  </ol>
-  <pre><code>BEGIN TRANSACTION;
-UPDATE accounts SET balance = balance - 100 WHERE id = 1;
-SAVEPOINT after_debit;
-UPDATE accounts SET balance = balance + 100 WHERE id = 2;
--- ROLLBACK TO SAVEPOINT after_debit;  -- reverts only the credit if needed
-COMMIT;</code></pre>
-  <div class="compare-grid">
-    <div class="compare-box bad">
-      <strong>Common Mistake</strong>
-      Leaving <code>BEGIN TRANSACTION</code> open inside application error handlers without calling <code>ROLLBACK</code> holds row locks indefinitely and stalls other users.
     </div>
-    <div class="compare-box good">
-      <strong>Right Way</strong>
-      Always wrap transactional blocks in <code>try { ... COMMIT; } catch { ROLLBACK; }</code> so locks release immediately on failure.
-    </div>
-  </div>
-  <details class="oral-check">
-    <summary>Exam Defense: Power is lost 1 ms after the client receives COMMIT confirmation. Are the rows safe?</summary>
-    <div class="oral-ans">Yes. Thanks to <strong>Durability</strong> and <strong>Write-Ahead Logging (WAL)</strong>, the engine guarantees log records hit non-volatile disk <em>before</em> reporting COMMIT success, allowing crash recovery to redo any un-flushed data pages on restart.</div>
-  </details>
-  <div class="key-takeaway"><strong>Key takeaway:</strong> Never confuse <em>Atomicity</em> (all-or-nothing execution) with <em>Durability</em> (surviving crashes once committed).</div>
-</section>
+  </header>
 
-<section class="card" id="t-isolation">
-  <div class="eyebrow">Block 1 · 02 <span class="src-tag">Source: Lecture 3 p.9 &amp; Lab 2</span></div>
-  <h2 id="h-isolation">Concurrency Anomalies &amp; Isolation Levels</h2>
-  <p>Running every transaction strictly one after another guarantees safety but kills throughput. SQL isolation levels let you tune the exact trade-off between concurrency speed and read anomalies.</p>
-  <table>
-    <thead><tr><th>Isolation Level</th><th>Dirty Read</th><th>Non-Repeatable Read</th><th>Phantom Read</th></tr></thead>
-    <tbody>
-      <tr><td><code>READ UNCOMMITTED</code></td><td>Possible</td><td>Possible</td><td>Possible</td></tr>
-      <tr><td><code>READ COMMITTED</code></td><td>Prevented</td><td>Possible</td><td>Possible</td></tr>
-      <tr><td><code>REPEATABLE READ</code></td><td>Prevented</td><td>Prevented</td><td>Possible (standard)</td></tr>
-      <tr><td><code>SERIALIZABLE</code></td><td>Prevented</td><td>Prevented</td><td>Prevented</td></tr>
-    </tbody>
-  </table>
-  <div class="callout trap"><strong>Exam trap:</strong> Students confuse <em>Non-Repeatable Read</em> (an existing row's column value changes between two reads) with <em>Phantom Read</em> (a brand-new row matching your <code>WHERE</code> clause suddenly appears on the second run).</div>
-  <div class="key-takeaway"><strong>Key takeaway:</strong> <code>READ COMMITTED</code> blocks dirty reads; only <code>SERIALIZABLE</code> stops all three anomalies under the ANSI SQL standard.</div>
-</section>
-<!-- @slot-end:teoria -->
-      </div>
-
-      <section class="card" id="practica">
-        <div class="eyebrow">Block 2 · Practice</div>
-        <h2>Fill-in activities</h2>
-<!-- @slot-begin:practica -->
-<p>Drag or tap chips to fill the gaps, pick from the dropdown, or type the SQL keyword and press <code>Enter</code>.</p>
-
-<div class="exercise" data-ref="t-lifecycle" data-hint="BEGIN opens, ROLLBACK aborts, COMMIT finalizes" data-ok="Spot on: you nailed transactional control commands and isolation.">
-  <strong>1. Complete the transaction flow and isolation concept</strong>
-  <div class="chip-bank">
-    <span class="chip" data-val="BEGIN">BEGIN</span>
-    <span class="chip" data-val="COMMIT">COMMIT</span>
-    <span class="chip" data-val="ROLLBACK">ROLLBACK</span>
-  </div>
-  <p>Open the unit of work with <span class="slot" data-ans="BEGIN"></span>, undo on failure with <span class="slot" data-ans="ROLLBACK"></span>, and persist on success with <span class="slot" data-ans="COMMIT"></span>.</p>
-  <p>ACID property preventing dirty reads across concurrent sessions:
-    <select class="field" data-ans="isolation" aria-label="ACID property">
-      <option value="">—</option>
-      <option value="atomicity">Atomicity</option>
-      <option value="isolation">Isolation</option>
-      <option value="durability">Durability</option>
-    </select>
-  </p>
-  <p>SQL command to create a named mid-transaction checkpoint: <input class="field" type="text" data-ans="SAVEPOINT" aria-label="SQL checkpoint keyword" placeholder="SQL keyword..."></p>
-  <button class="btn primary check" type="button">Check</button>
-  <div class="feedback"></div>
-</div>
-<!-- @slot-end:practica -->
-      </section>
-
-      <section class="card" id="autoavaluacio">
-        <div class="eyebrow">Block 3 · Progressive self-assessment</div>
-        <h2>3-level quiz</h2>
-        <div class="quiz-toolbar">
-          <div class="level-tabs" role="tablist">
-            <button class="level-tab" type="button" role="tab" data-lvl="1" aria-selected="true">Level I · Foundations</button>
-            <button class="level-tab" type="button" role="tab" data-lvl="2" aria-selected="false">Level II · Application</button>
-            <button class="level-tab" type="button" role="tab" data-lvl="3" aria-selected="false">Level III · Mastery</button>
-          </div>
-          <div class="quiz-actions">
-            <span class="quiz-timer" id="examTimer" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span id="examTimerText"></span></span>
-            <button class="btn" type="button" id="btnExamMode" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span>Exam mode</span></button>
-            <button class="btn primary" type="button" id="btnSubmitExam" hidden>Submit exam</button>
-            <button class="btn" type="button" id="btnExportAnki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Anki (.tsv)</span></button>
-            <button class="btn" type="button" id="btnOnlyWrong" aria-pressed="false">Review mistakes only</button>
-            <button class="btn" type="button" id="btnResetQuiz">Reset level</button>
+  <main id="mainContent">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="hero-rule" aria-hidden="true"></div>
+          <h1>Turn course material into single-file offline study guides.</h1>
+          <p class="hero-lead">
+            Instead of asking an AI agent to rewrite 2,400 lines of HTML, CSS, and JavaScript every time, the <code>study-guides</code> skill writes 6 lightweight content slots and compiles them into a verified, self-contained HTML study guide.
+          </p>
+          <div class="hero-actions">
+            <div class="install-pill">
+              <code id="heroInstallCmd">npx skills add XLVII-DEV/study-guides</code>
+              <button class="btn small" type="button" data-copy-target="heroInstallCmd">Copy</button>
+            </div>
+            <a class="btn primary" href="#specimen">Jump to live specimen</a>
           </div>
         </div>
-        <div class="quiz-score" id="quizScore" aria-live="polite"></div>
-        <div id="quizHost"></div>
-      </section>
 
-      <section class="card" id="xuleta">
-        <div class="eyebrow">Block 4 · A4 print</div>
-        <h2>Teacher&#x27;s cheat-sheet</h2>
-<!-- @slot-begin:xuleta -->
-<table>
-  <thead><tr><th>Letter</th><th>Property</th><th>Core Mechanism &amp; Exam Trap</th></tr></thead>
-  <tbody>
-    <tr><td><strong>A</strong></td><td>Atomicity</td><td>All-or-nothing (<code>COMMIT</code> / <code>ROLLBACK</code>). Never leave a transaction open in catch blocks.</td></tr>
-    <tr><td><strong>C</strong></td><td>Consistency</td><td>Every constraint, trigger, and invariant holds before start and after commit.</td></tr>
-    <tr><td><strong>I</strong></td><td>Isolation</td><td><code>READ COMMITTED</code> stops dirty reads; only <code>SERIALIZABLE</code> blocks phantoms in ANSI SQL.</td></tr>
-    <tr><td><strong>D</strong></td><td>Durability</td><td>Sequential <code>WAL</code> flush guarantees committed data survives power loss.</td></tr>
-  </tbody>
-</table>
-<!-- @slot-end:xuleta -->
-      </section>
-    </main>
-  </div>
-</div>
+        <aside class="ledger" aria-label="Compiler specifications">
+          <div class="ledger-head">
+            <span>scripts/build_guide.py</span>
+            <span class="ledger-badge">AUDIT PASS</span>
+          </div>
+          <ul class="ledger-list">
+            <li class="ledger-row">
+              <span class="ledger-key">Output</span>
+              <span class="ledger-val">1 offline HTML file, 0 CDNs</span>
+            </li>
+            <li class="ledger-row">
+              <span class="ledger-key">LLM tokens</span>
+              <span class="ledger-val"><code>~7,382</code> vs <code>~37,150</code> (-80.1%)</span>
+            </li>
+            <li class="ledger-row">
+              <span class="ledger-key">Compile time</span>
+              <span class="ledger-val"><code>~60 ms</code> · Python 3.11+ stdlib</span>
+            </li>
+            <li class="ledger-row">
+              <span class="ledger-key">Security</span>
+              <span class="ledger-val">SHA-256 pinned CSP · Strict verifier</span>
+            </li>
+            <li class="ledger-row">
+              <span class="ledger-key">UI languages</span>
+              <span class="ledger-val">EN, ES, CA, FR, DE, PT, IT</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
 
-<script type="application/json" id="guide-meta">{"lang": "en", "themePreset": "warm-serif", "title": "Study Guide · Database Transactions & ACID Guarantees", "topbarMeta": "Computer Science · Databases · Unit 3", "storageKey": "study_cs_acid_v1", "sidebarFoot": "Canonical Example · Master Professor Method", "ui": {"index": "Contents", "closeIndex": "Close contents", "skipToContent": "Skip to content", "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.", "dark": "Dark mode", "light": "Light mode", "copy": "Copy", "copied": "Copied ✓", "resetEx": "Reset", "goTheory": "Review theory", "backToActivity": "Back to activity", "start": "Start", "theory": "Teacher's explanation", "practice": "Fill-in practice", "quiz": "Self-assessment I · II · III", "sheet": "A4 cheat-sheet", "practiceEyebrow": "Block 2 · Practice", "practiceTitle": "Fill-in activities", "quizEyebrow": "Block 3 · Progressive self-assessment", "quizTitle": "3-level quiz", "sheetEyebrow": "Block 4 · A4 print", "sheetTitle": "Teacher's cheat-sheet", "level1": "Level I · Foundations", "level2": "Level II · Application", "level3": "Level III · Mastery", "onlyWrong": "Review mistakes only", "reset": "Reset level", "examMode": "Exam mode", "submitExam": "Submit exam", "timeLeft": "Time left", "exportAnki": "Anki (.tsv)", "score": "Level", "grade": "Score", "globalScore": "Total", "toReview": "To review", "noWrong": "No pending mistakes in this level.", "empty": "No questions in this level.", "allCorrect": "All correct.", "correctCount": "correct", "hint": "Hint"}}</script>
-<script type="application/json" id="quiz-data">[
-  {
-    "id": "n1_q1",
-    "level": 1,
-    "src": "Lecture 3 p.2",
-    "q": "Which ACID property guarantees that either every SQL statement in a transaction succeeds or none of them take effect?",
-    "options": [
-      "Atomicity",
-      "Schema Consistency checks",
-      "Concurrent Session Isolation",
-      "Write-Ahead Log Durability"
-    ],
-    "correct": 0,
-    "why": "Atomicity treats the transaction as an indivisible unit. Consistency validates constraints before and after, not partial rollback behavior."
-  },
-  {
-    "id": "n1_q2",
-    "level": 1,
-    "src": "Lecture 3 p.3",
-    "q": "Which SQL command reverses all pending changes since the start of an active transaction?",
-    "options": [
-      "COMMIT WORK immediately",
-      "SAVEPOINT bookmarking",
-      "ROLLBACK",
-      "TRUNCATE TABLE cascade"
-    ],
-    "correct": 2,
-    "why": "ROLLBACK discards every uncommitted modification in the transaction. SAVEPOINT only marks an intermediate point rather than undoing changes by itself."
-  },
-  {
-    "id": "n1_q3",
-    "level": 1,
-    "src": "Lecture 3 p.4",
-    "q": "Which ACID property ensures committed updates survive a sudden power failure?",
-    "options": [
-      "Statement Atomicity guarantees",
-      "Durability",
-      "Optimistic Read Isolation",
-      "Foreign-Key Referential Integrity"
-    ],
-    "correct": 1,
-    "why": "Durability forces commit records onto non-volatile storage before confirming success. Isolation only governs visibility among active concurrent sessions."
-  },
-  {
-    "id": "n1_q4",
-    "level": 1,
-    "src": "Lecture 3 p.5",
-    "q": "Why would you place a SAVEPOINT inside a long SQL transaction?",
-    "options": [
-      "To commit intermediate rows permanently to disk",
-      "To disable foreign-key checks during bulk loading",
-      "To release all row-level read locks early",
-      "To roll back partway without losing prior work"
-    ],
-    "correct": 3,
-    "why": "SAVEPOINT enables partial rollbacks (ROLLBACK TO SAVEPOINT) within a single transaction. Nothing becomes permanent until the final COMMIT runs."
-  },
-  {
-    "id": "n2_q1",
-    "level": 2,
-    "src": "Lab 2",
-    "q": "Session A reads an updated salary written by Session B before Session B finishes or commits. Which anomaly occurred?",
-    "options": [
-      "Range-query Phantom Read",
-      "Circular Lock Deadlock",
-      "Dirty Read",
-      "Lost Update overwrite"
-    ],
-    "correct": 2,
-    "why": "Reading uncommitted data that might still be rolled back is a Dirty Read. Phantom reads happen when newly committed rows change a range result set."
-  },
-  {
-    "id": "n2_q2",
-    "level": 2,
-    "src": "Lab 2",
-    "q": "A client connection drops unexpectedly mid-transaction without issuing COMMIT or ROLLBACK. What does the DBMS do?",
-    "options": [
-      "Commits pending writes after timeout",
-      "Automatically issues a ROLLBACK",
-      "Leaves partial writes permanently visible",
-      "Rebuilds indexes on all locked tables"
-    ],
-    "correct": 1,
-    "why": "To uphold Atomicity and Consistency, any orphaned uncommitted transaction is automatically rolled back on disconnect or crash."
-  },
-  {
-    "id": "n2_q3",
-    "level": 2,
-    "src": "Lecture 3 p.9",
-    "q": "Which ANSI SQL isolation level is the lowest one that permits Dirty Reads?",
-    "options": [
-      "SERIALIZABLE",
-      "READ COMMITTED",
-      "REPEATABLE READ",
-      "READ UNCOMMITTED"
-    ],
-    "correct": 3,
-    "why": "READ UNCOMMITTED skips write-lock checks when reading data. READ COMMITTED is the minimum level that guarantees only committed versions are read."
-  },
-  {
-    "id": "n2_q4",
-    "level": 2,
-    "src": "Lab 2",
-    "q": "What differentiates a Phantom Read from a Non-Repeatable Read during two identical SELECT queries?",
-    "options": [
-      "New rows appear or vanish in the range",
-      "Only aggregate SUM() queries can ever observe a difference",
-      "The DBMS automatically promotes locks to table level",
-      "Existing row values change in place without changing count"
-    ],
-    "correct": 0,
-    "why": "A Phantom Read occurs when another session inserts or deletes rows matching your WHERE range. Non-Repeatable Reads modify an already-read row in place."
-  },
-  {
-    "id": "n3_q1",
-    "level": 3,
-    "src": "Lecture 3 p.11",
-    "q": "Transaction T1 holds Row 1 and waits for Row 2, while T2 holds Row 2 and waits for Row 1. How does the engine resolve this?",
-    "options": [
-      "Waits indefinitely until an admin kills the process",
-      "Aborts one victim via ROLLBACK",
-      "Commits both transactions ignoring lock conflicts",
-      "Downgrades both sessions to READ UNCOMMITTED"
-    ],
-    "correct": 1,
-    "why": "The deadlock detector breaks the cycle by rolling back the lower-cost victim transaction so the other finishes. Simply downgrading isolation would break ACID guarantees."
-  },
-  {
-    "id": "n3_q2",
-    "level": 3,
-    "src": "Lecture 3 p.10",
-    "q": "How do engines guarantee Durability on COMMIT without flushing random 8 KB data pages immediately?",
-    "options": [
-      "Running periodic full table dumps every hour",
-      "Caching dirty pages strictly in volatile RAM",
-      "Maintaining clustered B+ tree secondary indexes",
-      "Sequential Write-Ahead Logging (WAL)"
-    ],
-    "correct": 3,
-    "why": "Writing sequential WAL entries on COMMIT is orders of magnitude faster than random data-page I/O and lets crash recovery redo committed changes."
-  },
-  {
-    "id": "n3_q3",
-    "level": 3,
-    "src": "Lab 2",
-    "q": "Under strict ANSI REPEATABLE READ, Session A reads rows WHERE age > 30 twice while Session B inserts and commits a 35-year-old user. What can happen?",
-    "options": [
-      "A phantom row appears on the second read",
-      "The engine deletes Session A's read snapshot",
-      "Session A sees an existing row's age mutated",
-      "Session A sees an uncommitted dirty balance"
-    ],
-    "correct": 0,
-    "why": "Standard REPEATABLE READ locks existing rows it read, preventing dirty and non-repeatable reads, but does not always lock ranges against newly inserted phantoms."
-  },
-  {
-    "id": "n3_q4",
-    "level": 3,
-    "src": "Lecture 3 p.6",
-    "q": "Inside one transaction you run INSERT A, SAVEPOINT p1, INSERT B, ROLLBACK TO SAVEPOINT p1, then COMMIT. What survives in the database?",
-    "options": [
-      "Both Row A and Row B are discarded completely",
-      "Both Row A and Row B survive permanently",
-      "Only Row A survives",
-      "COMMIT fails because SAVEPOINT ends the block"
-    ],
-    "correct": 2,
-    "why": "Rolling back to p1 undoes only operations after p1 (Row B) while keeping prior work (Row A) active until COMMIT persists it."
-  }
-]</script>
-<script>
-(() => {
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const META = JSON.parse($('#guide-meta').textContent);
-  const UI = META.ui;
-  const KEY = META.storageKey;
-  const load = () => {
-    try {
-      const p = JSON.parse(localStorage.getItem(KEY));
-      return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
-    } catch (e) { return {}; }
-  };
-  const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
-  const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+    <section class="section" id="specimen">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Live interactive specimen</h2>
+            <p class="section-sub">Switch between two compiled examples, preview all three visual presets across light and dark mode, or test the quiz and exam engine right inside the frame.</p>
+          </div>
+          <a class="btn small" id="openFullGuide" href="demos/acid.html" target="_blank" rel="noopener">Open full guide</a>
+        </div>
 
-  function el(tag, props = {}, children = []) {
-    const node = document.createElement(tag);
-    for (const [k, v] of Object.entries(props)) {
-      if (k === 'className') node.className = v;
-      else if (k === 'text') node.textContent = v;
-      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
-      else node.setAttribute(k, v);
-    }
-    for (const ch of [].concat(children)) if (ch != null) node.append(ch);
-    return node;
-  }
+        <div class="workbench">
+          <div class="wb-bar">
+            <div class="wb-group" role="tablist" aria-label="Compiled examples">
+              <button class="tab-btn" type="button" role="tab" aria-selected="true" data-demo="demos/acid.html">Databases · ACID Transactions</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-demo="demos/biology.html">Biology · Cellular Respiration</button>
+            </div>
 
-  // Index sidebar, search filter (/), mobile backdrop & Escape, theme
-  const sidebar = $('#sidebar');
-  const backdrop = $('#sidebarBackdrop');
-  const btnIndex = $('#btnToggleIndex');
-  const mobile = window.matchMedia('(max-width: 860px)');
-  const setCollapsed = c => {
-    document.body.classList.toggle('sidebar-collapsed', c);
-    btnIndex.setAttribute('aria-expanded', String(!c));
-    if ('inert' in sidebar) sidebar.inert = c;
-    backdrop.hidden = c || !mobile.matches;
-  };
-  setCollapsed(mobile.matches);
-  btnIndex.addEventListener('click', () => setCollapsed(!document.body.classList.contains('sidebar-collapsed')));
-  $('#btnCloseIndex').addEventListener('click', () => setCollapsed(true));
-  backdrop.addEventListener('click', () => setCollapsed(true));
-  $$('.nav-link').forEach(a => a.addEventListener('click', () => { if (mobile.matches) setCollapsed(true); }));
-  // Crossing the breakpoint (rotate/resize) must never leave the mobile backdrop blocking the page
-  mobile.addEventListener('change', () => setCollapsed(mobile.matches));
+            <div class="wb-group" role="group" aria-label="Visual presets">
+              <button class="preset-btn" type="button" aria-pressed="true" data-set-preset="ink-editorial">
+                <span class="swatch sw-ink" aria-hidden="true"></span>Ink Editorial
+              </button>
+              <button class="preset-btn" type="button" aria-pressed="false" data-set-preset="warm-serif">
+                <span class="swatch sw-warm" aria-hidden="true"></span>Warm Serif
+              </button>
+              <button class="preset-btn" type="button" aria-pressed="false" data-set-preset="slate-tech">
+                <span class="swatch sw-slate" aria-hidden="true"></span>Slate Tech
+              </button>
+            </div>
+          </div>
 
-  const navFilter = $('#navFilter');
-  const navEmpty = $('#navEmpty');
-  navFilter.addEventListener('input', () => {
-    const q = norm(navFilter.value);
-    let visible = 0;
-    $$('#navList li').forEach(li => {
-      const show = !q || norm(li.textContent).includes(q);
-      li.hidden = !show;
-      if (show) visible++;
-    });
-    navEmpty.hidden = visible > 0;
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && mobile.matches && !document.body.classList.contains('sidebar-collapsed')) {
-      setCollapsed(true);
-      btnIndex.focus();
-      return;
-    }
-    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {
-      e.preventDefault();
-      setCollapsed(false);
-      navFilter.focus();
-    }
-  });
+          <iframe class="wb-frame" id="demoFrame" src="demos/acid.html" title="Live compiled study guide demo"></iframe>
 
-  const btnTheme = $('#btnTheme');
-  const themeLabel = $('#themeLabel');
-  const applyTheme = t => {
-    document.documentElement.setAttribute('data-theme', t);
-    themeLabel.textContent = t === 'dark' ? UI.light : UI.dark;
-    btnTheme.setAttribute('aria-pressed', String(t === 'dark'));
-    save({ theme: t });
-  };
-  if (load().theme === 'dark') applyTheme('dark');
-  btnTheme.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+          <div class="wb-foot">
+            <span>Compiled with <code>scripts/build_guide.py --min-questions 12</code> — zero external requests, works via <code>file://</code>.</span>
+            <span>Try pressing <code>/</code> inside the guide to filter sections or clicking <code>Exam mode</code>.</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  // 1-click Copy button on theory & cheat-sheet <pre> blocks.
-  // file:// is not a secure context in every browser: fall back to execCommand, then to selecting the code.
-  const copyText = async text => {
-    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
-    const ta = el('textarea', { 'aria-hidden': 'true', readonly: '' });
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
-    document.body.append(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) {}
-    ta.remove();
-    return ok;
-  };
-  $$('#teoria pre, #xuleta pre').forEach(pre => {
-    const wrap = el('div', { className: 'pre-wrap' });
-    pre.parentNode.insertBefore(wrap, pre);
-    wrap.append(pre);
-    const btn = el('button', { type: 'button', className: 'copy-btn', text: UI.copy });
-    btn.addEventListener('click', async () => {
-      if (await copyText(pre.textContent.trim())) {
-        btn.textContent = UI.copied;
-        setTimeout(() => { btn.textContent = UI.copy; }, 1400);
-      } else {
-        window.getSelection()?.selectAllChildren(pre.querySelector('code') || pre);  // ready for Ctrl/Cmd+C
-      }
-    });
-    wrap.append(btn);
-  });
+    <section class="section" id="pipeline">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>How the 6-slot compiler works</h2>
+            <p class="section-sub">Pedagogical content lives in a compact <code>.slots.txt</code> file; the audited layout, quiz balancer, Anki exporter, and print stylesheet stay locked in the engine.</p>
+          </div>
+        </div>
 
-  // Scroll-spy over full target cards/sections
-  const links = $$('.nav-link');
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
-    });
-  }, { rootMargin: '-18% 0px -65% 0px' });
-  links.forEach(l => { const t = document.getElementById(l.getAttribute('href').slice(1)); if (t) spy.observe(t); });
+        <div class="pipeline-grid">
+          <div>
+            <ol class="step-list">
+              <li class="step-item">
+                <span class="step-num">1</span>
+                <div>
+                  <h3>Author 6 lightweight slots</h3>
+                  <p>From PDFs, slides, notes, or codebases, the agent writes only <code>@slot meta</code>, <code>hero</code>, <code>teoria</code>, <code>practica</code>, <code>quiz</code>, and <code>xuleta</code>.</p>
+                </div>
+              </li>
+              <li class="step-item">
+                <span class="step-num">2</span>
+                <div>
+                  <h3>Compile and strictly audit</h3>
+                  <p><code>scripts/build_guide.py</code> assembles the guide in ~60 ms, verifies HTML/DOM safety, pins the engine SHA-256 CSP, and prevents quiz letter or length bias.</p>
+                </div>
+              </li>
+              <li class="step-item">
+                <span class="step-num">3</span>
+                <div>
+                  <h3>Study anywhere offline</h3>
+                  <p>Students open one portable HTML file with drag-and-drop drills, a 3-level quiz, timed exam mode, 1-click Anki <code>.tsv</code> export, and clean A4 printing.</p>
+                </div>
+              </li>
+            </ol>
 
-  // Block 2 · exercises (.chip[data-val] + .slot[data-ans] | input/select[data-ans]) + auto Reset + Enter key
-  let picked = null;
-  let dragged = null;  // chip being dragged: drops only accept chips of their own exercise, never free text
-  // Anti-bias: chips and dropdown options render in random order, never matching the gap order
-  const shuffleChildren = (parent, items, avoid) => {
-    if (items.length < 2) return;
-    const order = items.slice();
-    for (let tries = 0; tries < 10; tries++) {
-      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-      if (!avoid || order.some((el, i) => el !== avoid[i])) break;
-    }
-    order.forEach(el => parent.appendChild(el));
-  };
-  $$('.exercise').forEach(ex => {
-    const slotOrder = $$('.slot', ex).map(s => norm(s.dataset.ans.split('|')[0]));
-    $$('.chip-bank', ex).forEach(bank => {
-      const items = $$('.chip', bank);
-      const byAns = slotOrder.map(a => items.find(c => norm(c.dataset.val) === a)).filter(Boolean);
-      shuffleChildren(bank, items, byAns.length === items.length ? byAns : items);
-    });
-    $$('select', ex).forEach(sel => {
-      const opts = [...sel.options].filter(o => o.value !== '');
-      shuffleChildren(sel, opts, opts);
-      // Never start on an answer: add an empty placeholder when the author left none, and select it
-      if (opts.length === sel.options.length) sel.insertBefore(el('option', { value: '', text: '—' }), sel.firstChild);
-      sel.value = '';
-    });
-  });
-  $$('.exercise').forEach(ex => {
-    const chips = $$('.chip', ex);
-    const slots = $$('.slot', ex);
-    const inputs = $$('input[data-ans], select[data-ans]', ex);
-    const syncUsed = () => {
-      const placed = new Set(slots.map(s => norm(s.textContent)).filter(Boolean));
-      chips.forEach(c => c.classList.toggle('used', placed.has(norm(c.dataset.val))));
-    };
-    chips.forEach(c => {
-      c.draggable = true; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
-      c.addEventListener('dragstart', e => { dragged = c; e.dataTransfer.setData('text/plain', c.dataset.val); });
-      c.addEventListener('dragend', () => { dragged = null; });
-      const pick = () => {
-        const on = picked !== c;
-        $$('.chip.selected').forEach(x => { x.classList.remove('selected'); x.setAttribute('aria-pressed', 'false'); });
-        picked = on ? c : null;
-        if (on) { c.classList.add('selected'); c.setAttribute('aria-pressed', 'true'); }
-      };
-      c.addEventListener('click', pick);
-      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    });
-    slots.forEach((s, idx) => {
-      s.tabIndex = 0; s.setAttribute('role', 'button');
-      if (!s.hasAttribute('aria-label')) s.setAttribute('aria-label', `Slot ${idx + 1}`);
-      const fill = v => { s.classList.remove('ok', 'err'); s.textContent = v; syncUsed(); };
-      const place = () => {
-        if (picked && ex.contains(picked)) {
-          fill(picked.dataset.val);
-          picked.classList.remove('selected');
-          picked.setAttribute('aria-pressed', 'false');
-          picked = null;
-        } else if (s.textContent) fill('');
-      };
-      s.addEventListener('dragover', e => { e.preventDefault(); s.classList.add('over'); });
-      s.addEventListener('dragleave', () => s.classList.remove('over'));
-      s.addEventListener('drop', e => {
-        e.preventDefault(); s.classList.remove('over');
-        const src = dragged;
-        dragged = null;
-        if (!src || !ex.contains(src)) return;
-        if (picked) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
-        fill(src.dataset.val);
-      });
-      s.addEventListener('click', place);
-      s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(); } });
-    });
-    const btn = $('.check', ex);
-    const fb = $('.feedback', ex);
-    if (fb) fb.setAttribute('role', 'status');
-    if (!btn || !fb) return;
-    const validate = () => {
-      const fields = slots.concat(inputs);
-      let ok = 0;
-      fields.forEach(f => {
-        const val = norm(f.classList.contains('slot') ? f.textContent : f.value);
-        const good = Boolean(val) && f.dataset.ans.split('|').some(a => norm(a) === val);
-        f.classList.remove('ok', 'err');
-        f.classList.add(good ? 'ok' : 'err');
-        if (good) ok++;
-      });
-      const all = ok === fields.length;
-      fb.className = 'feedback ' + (all ? 'good' : 'bad');
-      fb.textContent = all
-        ? (ex.dataset.ok || UI.allCorrect)
-        : `${ok} / ${fields.length} ${UI.correctCount}` + (ex.dataset.hint ? ` · ${UI.hint}: ${ex.dataset.hint}` : '');
-    };
-    btn.addEventListener('click', validate);
-    inputs.forEach(inp => {
-      if (inp.tagName === 'INPUT') inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); validate(); } });
-    });
-    const actions = el('div', { className: 'ex-actions' });
-    btn.parentNode.insertBefore(actions, btn);
-    const resetBtn = el('button', { type: 'button', className: 'btn', text: UI.resetEx });
-    resetBtn.addEventListener('click', () => {
-      slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
-      if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
-      inputs.forEach(i => {
-        i.value = '';  // selects fall back to their empty placeholder
-        i.classList.remove('ok', 'err');
-      });
-      fb.className = 'feedback'; fb.textContent = '';
-      syncUsed();
-    });
-    actions.append(btn, resetBtn);
-    // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
-    const refCard = ex.dataset.ref ? document.getElementById(ex.dataset.ref) : null;
-    // Own row below the activity, naming the theory card it links to; the card then offers a way back.
-    if (refCard) {
-      const h2 = refCard.querySelector('h2');
-      const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
-      const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
-      refBtn.addEventListener('click', () => {
-        refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        refCard.classList.add('ref-flash');
-        setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
-        let back = refCard.querySelector('.ref-back');
-        if (!back) {
-          back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
-          refCard.append(back);
+            <div class="tok-compare">
+              <div class="tok-title">
+                <span>LLM output tokens per guide</span>
+                <span class="tok-saving">5x cheaper · -80.1% tokens</span>
+              </div>
+              <div class="tok-row">
+                <span>Generic AI prompt</span>
+                <div class="tok-track"><div class="tok-fill raw"></div></div>
+                <span class="tok-num">~37,150</span>
+              </div>
+              <div class="tok-row">
+                <span><code>study-guides</code></span>
+                <div class="tok-track"><div class="tok-fill skill"></div></div>
+                <span class="tok-num">~7,382</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-head">
+              <span>examples/cs_acid_transactions.slots.txt</span>
+              <span>6 slots</span>
+            </div>
+            <pre><code>&lt;!-- @slot meta --&gt;
+{"lang": "en", "themePreset": "warm-serif", "title": "..."}
+
+&lt;!-- @slot hero --&gt;
+&lt;h1&gt;Transactions and ACID Guarantees&lt;/h1&gt;
+&lt;div class="summary-strip"&gt;...&lt;/div&gt;
+
+&lt;!-- @slot teoria --&gt;
+&lt;section class="card" id="t-lifecycle"&gt;...&lt;/section&gt;
+
+&lt;!-- @slot practica --&gt;
+&lt;div class="exercise" data-ref="t-lifecycle"&gt;...&lt;/div&gt;
+
+&lt;!-- @slot quiz --&gt;
+&lt;script type="application/json" id="quizData"&gt;[...]&lt;/script&gt;
+
+&lt;!-- @slot xuleta --&gt;
+&lt;section class="card" id="xuleta"&gt;...&lt;/section&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>What every compiled guide ships with</h2>
+            <p class="section-sub">Audited once in the template engine so every subject gets the same reliable study ergonomics.</p>
+          </div>
+        </div>
+
+        <div class="feat-grid">
+          <div class="feat-cell">
+            <h3>Four-move pedagogy</h3>
+            <p>Each concept card teaches intuition first, internal mechanism with dark-safe inline SVG and <code>.step-trace</code>, a worked example, and side-by-side mistake comparisons.</p>
+          </div>
+          <div class="feat-cell">
+            <h3>Anti-bias quiz and timed exam</h3>
+            <p>Questions split across Foundations, Application, and Mastery with Fisher-Yates runtime shuffling, strict balance verification, mistake retry, and a 1-min/question exam mode.</p>
+          </div>
+          <div class="feat-cell">
+            <h3>One-click Anki (.tsv) export</h3>
+            <p>Exports every quiz question and <code>&lt;details class="oral-check"&gt;</code> flashcard directly to UTF-8 <code>.tsv</code> with level and source tags ready for Anki import.</p>
+          </div>
+          <div class="feat-cell">
+            <h3>Dark-safe A4 print sheet</h3>
+            <p>Pressing <code>Cmd/Ctrl + P</code> switches automatically to high-contrast light paper and prints the curated A4 cheat-sheet cleanly across 1–2 pages.</p>
+          </div>
+          <div class="feat-cell">
+            <h3>Lossless --extract round-trip</h3>
+            <p>Pull clean 6-slot files back out of any compiled HTML guide in milliseconds, add harder Level III edge cases or edit diagrams, and recompile cleanly.</p>
+          </div>
+          <div class="feat-cell">
+            <h3>Zero-dependency security</h3>
+            <p>Python 3.11+ standard library only. Every output runs offline under a strict Content-Security-Policy with <code>connect-src 'none'</code> and a pinned SHA-256 script hash.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Install and start building</h2>
+            <p class="section-sub">Works with Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI, or directly from the Python CLI.</p>
+          </div>
+        </div>
+
+        <div class="install-grid">
+          <div class="snippet-stack">
+            <div class="snippet-box">
+              <div class="box-top">
+                <span class="box-title">Install skill (npx)</span>
+                <button class="btn small" type="button" data-copy-target="cmdNpx">Copy</button>
+              </div>
+              <pre><code id="cmdNpx">npx skills add XLVII-DEV/study-guides</code></pre>
+            </div>
+
+            <div class="snippet-box">
+              <div class="box-top">
+                <span class="box-title">Manual clone</span>
+                <button class="btn small" type="button" data-copy-target="cmdClone">Copy</button>
+              </div>
+              <pre><code id="cmdClone">git clone https://github.com/XLVII-DEV/study-guides.git ~/.agents/skills/study-guides</code></pre>
+            </div>
+
+            <div class="snippet-box">
+              <div class="box-top">
+                <span class="box-title">Compile, extract, and test locally</span>
+                <button class="btn small" type="button" data-copy-target="cmdCli">Copy</button>
+              </div>
+              <pre><code id="cmdCli">python3 scripts/build_guide.py examples/cs_acid_transactions.slots.txt -o Study_Guide_ACID.html --min-questions 12
+python3 scripts/build_guide.py --extract Study_Guide_ACID.html -o acid.slots.txt
+python3 -m unittest discover -s tests -v</code></pre>
+            </div>
+          </div>
+
+          <div class="prompt-stack">
+            <div class="prompt-box">
+              <div class="box-top">
+                <span class="box-title">Prompt · Lecture PDFs to guide</span>
+                <button class="btn small" type="button" data-copy-target="prompt1">Copy</button>
+              </div>
+              <p class="prompt-text" id="prompt1">Use study-guides to turn my Operating Systems PDFs and lab exercises into an interactive study guide (en, undergraduate level).</p>
+            </div>
+
+            <div class="prompt-box">
+              <div class="box-top">
+                <span class="box-title">Prompt · Ink Editorial + Anki prep</span>
+                <button class="btn small" type="button" data-copy-target="prompt2">Copy</button>
+              </div>
+              <p class="prompt-text" id="prompt2">Use study-guides with the ink-editorial preset to build an exam prep guide and Anki deck from my Cellular Respiration notes.</p>
+            </div>
+
+            <div class="prompt-box">
+              <div class="box-top">
+                <span class="box-title">Prompt · Extract and expand</span>
+                <button class="btn small" type="button" data-copy-target="prompt3">Copy</button>
+              </div>
+              <p class="prompt-text" id="prompt3">Extract the slots from Study_Guide_SQL.html and add 6 harder Level III edge-case questions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Compatible with Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI · MIT License</span>
+      <div class="footer-links">
+        <a href="demos/acid.html" target="_blank" rel="noopener">ACID Demo</a>
+        <a href="demos/biology.html" target="_blank" rel="noopener">Biology Demo</a>
+        <a href="https://github.com/XLVII-DEV/study-guides/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <a href="https://github.com/XLVII-DEV/study-guides" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "study_guides_showcase_v1";
+      const root = document.documentElement;
+      const frame = document.getElementById("demoFrame");
+      const openLink = document.getElementById("openFullGuide");
+      const btnTheme = document.getElementById("btnTheme");
+      const themeLabel = document.getElementById("themeLabel");
+      const demoTabs = Array.from(document.querySelectorAll("[data-demo]"));
+      const presetBtns = Array.from(document.querySelectorAll("[data-set-preset]"));
+
+      let state = { theme: "light", preset: "ink-editorial" };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && (saved.theme === "light" || saved.theme === "dark")) {
+          state.theme = saved.theme;
         }
-        back.onclick = () => { ex.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
-      });
-      ex.append(el('div', { className: 'ex-ref' }, refBtn));
-    }
-  });
-
-  // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export
-  const QUIZ = JSON.parse($('#quiz-data').textContent);
-  const host = $('#quizHost');
-  const scoreEl = $('#quizScore');
-  const btnOnlyWrong = $('#btnOnlyWrong');
-  const btnExamMode = $('#btnExamMode');
-  const btnSubmitExam = $('#btnSubmitExam');
-  const examTimerEl = $('#examTimer');
-  const examTimerText = $('#examTimerText');
-  const initial = load();
-  const wrong = new Set(initial.wrongIds || []);
-  const answered = Object.assign({}, initial.answered || {});
-  const orderCache = new Map();
-  let level = 1;
-  let onlyWrong = false;
-  let examMode = false;
-  let examTimerId = null;
-  let examSecs = 0;
-  let examDeadline = 0;
-  let examPicks = {};
-
-  const getOrder = q => {
-    if (!orderCache.has(q.id)) {
-      const arr = q.options.map((txt, origIdx) => ({ txt, origIdx, isCorrect: origIdx === q.correct }));
-      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
-      orderCache.set(q.id, arr);
-    }
-    return orderCache.get(q.id);
-  };
-
-  function stopExam() {
-    if (examTimerId) { clearInterval(examTimerId); examTimerId = null; }
-    examMode = false;
-    examPicks = {};
-    btnExamMode.setAttribute('aria-pressed', 'false');
-    btnSubmitExam.hidden = true;
-    examTimerEl.hidden = true;
-  }
-
-  function updateExamClock() {
-    const mm = String(Math.floor(examSecs / 60)).padStart(2, '0');
-    const ss = String(examSecs % 60).padStart(2, '0');
-    examTimerText.textContent = `${UI.timeLeft}: ${mm}:${ss}`;
-  }
-
-  function submitExam() {
-    const subset = QUIZ.filter(q => q.level === level);
-    subset.forEach(q => {
-      const pickedIdx = q.id in examPicks ? examPicks[q.id] : -1;
-      const ok = pickedIdx === q.correct;
-      answered[q.id] = { pickedIdx, ok };
-      if (ok) wrong.delete(q.id); else wrong.add(q.id);
-    });
-    save({ answered, wrongIds: Array.from(wrong) });
-    stopExam();
-    render();
-  }
-
-  function updateScore() {
-    const ids = QUIZ.filter(q => q.level === level).map(q => q.id);
-    const ok = ids.filter(id => answered[id]?.ok === true).length;
-    const done = ids.filter(id => id in answered).length;
-    const totalOk = QUIZ.filter(q => answered[q.id]?.ok === true).length;
-    const pending = ids.filter(id => wrong.has(id)).length;
-    const grade = ids.length ? ((ok / ids.length) * 10).toFixed(1) : '0.0';
-    scoreEl.textContent = examMode
-      ? `${UI.examMode}: ${Object.keys(examPicks).length} / ${ids.length}`
-      : `${UI.score}: ${ok} / ${done} (${ids.length}) · ${UI.grade}: ${grade}/10 · ${UI.globalScore}: ${totalOk} / ${QUIZ.length} · ${UI.toReview}: ${pending}`;
-  }
-
-  function render() {
-    host.replaceChildren();
-    const subset = examMode
-      ? QUIZ.filter(q => q.level === level)
-      : QUIZ.filter(q => q.level === level && (!onlyWrong || wrong.has(q.id)));
-    if (!subset.length) host.append(el('p', { className: 'muted', text: onlyWrong ? UI.noWrong : UI.empty }));
-    subset.forEach((q, n) => {
-      const retryMode = !examMode && onlyWrong && answered[q.id]?.ok === false;
-      if (retryMode) orderCache.delete(q.id);
-      const opts = getOrder(q);
-      const prev = examMode || retryMode ? null : answered[q.id];
-      const why = el('div', { className: 'quiz-why', text: q.why || '' });
-      why.hidden = !prev;
-      const wrap = el('div', { className: 'quiz-opts' });
-      opts.forEach((o, pos) => {
-        const baseLabel = `${String.fromCharCode(65 + pos)}) ${o.txt}`;
-        const b = el('button', { type: 'button', className: 'quiz-opt', text: baseLabel });
-        if (examMode && examPicks[q.id] === o.origIdx) b.classList.add('picked');
-        if (prev) {
-          b.disabled = true;
-          if (o.isCorrect) { b.classList.add('ok'); b.textContent = `✓ ${baseLabel}`; }
-          else if (prev.pickedIdx === o.origIdx) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
+        if (saved && ["ink-editorial", "warm-serif", "slate-tech"].includes(saved.preset)) {
+          state.preset = saved.preset;
         }
-        b.addEventListener('click', () => {
-          if (examMode) {
-            examPicks[q.id] = o.origIdx;
-            Array.from(wrap.children).forEach(bb => bb.classList.remove('picked'));
-            b.classList.add('picked');
-            updateScore();
-            return;
+      } catch (_) {}
+
+      const saveState = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      };
+
+      const syncIframeThemeAndPreset = () => {
+        try {
+          const doc = frame.contentDocument;
+          if (!doc || !doc.documentElement) return;
+          doc.documentElement.setAttribute("data-theme", state.theme);
+          doc.documentElement.setAttribute("data-preset", state.preset);
+          const innerBtn = doc.getElementById("btnTheme");
+          const innerLabel = doc.getElementById("themeLabel");
+          if (innerBtn) {
+            innerBtn.setAttribute("aria-pressed", state.theme === "dark" ? "true" : "false");
           }
-          Array.from(wrap.children).forEach((bb, i) => {
-            bb.disabled = true;
-            if (opts[i].isCorrect) { bb.classList.add('ok'); if (!bb.textContent.startsWith('✓ ')) bb.textContent = `✓ ${bb.textContent}`; }
-          });
-          if (!o.isCorrect) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
-          answered[q.id] = { pickedIdx: o.origIdx, ok: o.isCorrect };
-          if (o.isCorrect) wrong.delete(q.id); else wrong.add(q.id);
-          save({ answered, wrongIds: Array.from(wrong) });
-          why.hidden = false;
-          updateScore();
+          if (innerLabel) {
+            innerLabel.textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
+          }
+        } catch (_) {}
+      };
+
+      const applyState = () => {
+        root.setAttribute("data-theme", state.theme);
+        root.setAttribute("data-preset", state.preset);
+        btnTheme.setAttribute("aria-pressed", state.theme === "dark" ? "true" : "false");
+        themeLabel.textContent = state.theme === "dark" ? "Light" : "Dark";
+        presetBtns.forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.setPreset === state.preset ? "true" : "false");
         });
-        wrap.append(b);
+        syncIframeThemeAndPreset();
+      };
+
+      btnTheme.addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyState();
       });
-      const head = el('div', { className: 'quiz-head' }, [
-        el('div', { className: 'quiz-q', text: `${n + 1}. ${q.q}` }),
-        q.src ? el('span', { className: 'src-tag', text: q.src }) : null,
-      ]);
-      host.append(el('div', { className: 'quiz-card' }, [head, wrap, why]));
-    });
-    updateScore();
-  }
 
-  $$('.level-tab').forEach(tab => tab.addEventListener('click', () => {
-    stopExam();
-    $$('.level-tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-    level = Number(tab.dataset.lvl);
-    render();
-  }));
-  btnOnlyWrong.addEventListener('click', () => {
-    stopExam();
-    onlyWrong = !onlyWrong;
-    btnOnlyWrong.setAttribute('aria-pressed', String(onlyWrong));
-    render();
-  });
-  $('#btnResetQuiz').addEventListener('click', () => {
-    stopExam();
-    QUIZ.filter(q => q.level === level).forEach(q => { delete answered[q.id]; wrong.delete(q.id); orderCache.delete(q.id); });
-    save({ answered, wrongIds: Array.from(wrong) });
-    render();
-  });
-  btnExamMode.addEventListener('click', () => {
-    if (examMode) { stopExam(); render(); return; }
-    onlyWrong = false;
-    btnOnlyWrong.setAttribute('aria-pressed', 'false');
-    const subset = QUIZ.filter(q => q.level === level);
-    subset.forEach(q => orderCache.delete(q.id));
-    examMode = true;
-    examPicks = {};
-    examSecs = Math.max(1, subset.length) * 60;
-    examDeadline = Date.now() + examSecs * 1000;
-    btnExamMode.setAttribute('aria-pressed', 'true');
-    btnSubmitExam.hidden = false;
-    examTimerEl.hidden = false;
-    updateExamClock();
-    examTimerId = setInterval(() => {
-      // Wall-clock based: background tabs throttle setInterval, so never just decrement
-      examSecs = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
-      updateExamClock();
-      if (examSecs <= 0) submitExam();
-    }, 1000);
-    render();
-  });
-  btnSubmitExam.addEventListener('click', submitExam);
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.preset = btn.dataset.setPreset;
+          saveState();
+          applyState();
+        });
+      });
 
-  $('#btnExportAnki').addEventListener('click', () => {
-    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();
-    const lines = ['#separator:tab', '#html:true', '#tags column:3'];
-    QUIZ.forEach(q => {
-      const front = `[L${q.level}] ${esc(q.q)}<br><br>` + q.options.map(o => `• ${esc(o)}`).join('<br>');
-      const back = `<strong>${esc(q.options[q.correct])}</strong>` + (q.why ? `<br><br>${esc(q.why)}` : '');
-      const srcSlug = q.src ? '_' + String(q.src).toLowerCase().replace(/[^\w-]+/g, '_') : '';
-      const tags = `study-guide level-${q.level}` + (srcSlug ? ` ${srcSlug}` : '');
-      lines.push(`${front}\t${back}\t${tags}`);
-    });
-    $$('details.oral-check').forEach(d => {
-      const sum = $('summary', d);
-      const ans = $('.oral-ans', d);
-      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
-    });
-    const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = el('a', { href: url, download: `${KEY}_anki.tsv` });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
+      demoTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.demo;
+          demoTabs.forEach((t) => {
+            t.setAttribute("aria-selected", t === tab ? "true" : "false");
+          });
+          if (frame.getAttribute("src") !== target) {
+            frame.setAttribute("src", target);
+          }
+          openLink.setAttribute("href", target);
+        });
+      });
 
-  render();
-})();
-</script>
+      frame.addEventListener("load", syncIframeThemeAndPreset);
+
+      const copyText = async (text) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {}
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      };
+
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const el = document.getElementById(btn.dataset.copyTarget);
+          if (!el) return;
+          const ok = await copyText(el.textContent.trim());
+          if (!ok) return;
+          btn.textContent = "Copied";
+          btn.classList.add("copied");
+          window.setTimeout(() => {
+            btn.textContent = "Copy";
+            btn.classList.remove("copied");
+          }, 1600);
+        });
+      });
+
+      applyState();
+    })();
+  </script>
 </body>
 </html>

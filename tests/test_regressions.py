@@ -349,7 +349,7 @@ class StorageKeyAndScriptSecurity(unittest.TestCase):
             self.assertIn("study_guia_de_programacion_transaccion", out.read_text(encoding="utf-8"))
 
     def _errors(self, payload: str) -> list:
-        html = (SKILL_DIR / "docs" / "index.html").read_text(encoding="utf-8")
+        html = (SKILL_DIR / "docs" / "demos" / "acid.html").read_text(encoding="utf-8")
         html = html.replace("</body>", payload + "</body>", 1)
         errors, _ = verifier.audit_guide_structure(html)
         return errors
@@ -368,7 +368,7 @@ class StorageKeyAndScriptSecurity(unittest.TestCase):
         self.assertTrue(self._errors('<script>eval("1")</script >'))
 
     def test_data_type_attribute_does_not_skip_eval_check(self) -> None:  # N1
-        html = (SKILL_DIR / "docs" / "index.html").read_text(encoding="utf-8")
+        html = (SKILL_DIR / "docs" / "demos" / "acid.html").read_text(encoding="utf-8")
         html = re.sub(r"<script>", '<script data-type="application/json">eval(1);', html, count=1)
         errors, _ = verifier.audit_guide_structure(html)
         self.assertTrue(any("eval" in e or "dangerous" in e.lower() for e in errors), errors)
