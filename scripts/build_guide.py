@@ -370,6 +370,17 @@ def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str
     if no_src:
         warnings.append(f"Traceability: {len(no_src)} question(s) without 'src': {', '.join(no_src[:6])}{'…' if len(no_src) > 6 else ''}.")
 
+    # Quiz → theory links: 'ref' must name a Block 1 card id (shown as "Review theory" after answering)
+    cards = set(re.findall(r"""<section\b[^>]*\bid\s*=\s*["']([^"']+)["']""", slots["teoria"], flags=re.IGNORECASE))
+    for q in quiz:
+        ref = q.get("ref")
+        if ref is not None and ref not in cards:
+            errors.append(f"Quiz '{q.get('id')}': ref '{ref}' is not a theory card id ({', '.join(sorted(cards)) or 'none'}). "
+                          f"→ AI Fix: point 'ref' to the <section class=\"card\" id=\"t-...\"> that teaches it.")
+    no_ref = [str(q.get("id")) for q in quiz if q.get("ref") is None]
+    if cards and no_ref:
+        warnings.append(f"Traceability: {len(no_ref)} question(s) without 'ref' to a theory card: {', '.join(no_ref[:6])}{'…' if len(no_ref) > 6 else ''}.")
+
     norm = [re.sub(r"\W+", " ", str(q.get("q", "")).lower()).strip() for q in quiz]
     for i in range(len(quiz)):
         for j in range(i + 1, len(quiz)):

@@ -168,6 +168,9 @@
     .quiz-opt.picked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
     .quiz-opt:disabled { cursor: default; }
     .quiz-why { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 13px; color: var(--ink-muted); }
+    .quiz-why p { margin: 0; }
+    .quiz-quote { margin: 8px 0 0; padding: 6px 10px; border-left: 2px solid var(--border-strong); font-style: italic; color: var(--ink); }
+    .quiz-quote::before { content: "“"; } .quiz-quote::after { content: "”"; }
 
     @media (max-width: 860px) {
       .sidebar { position: fixed; left: 0; }
@@ -307,6 +310,28 @@
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Row with a button that jumps to a Block 1 theory card (by id) and leaves a "back" button there,
+  // returning to `origin` (a practice exercise or a quiz question). null when the card does not exist.
+  function theoryLink(refId, origin) {
+    const refCard = refId ? document.getElementById(refId) : null;
+    if (!refCard) return null;
+    const h2 = refCard.querySelector('h2');
+    const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
+    const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
+    refBtn.addEventListener('click', () => {
+      refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      refCard.classList.add('ref-flash');
+      setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
+      let back = refCard.querySelector('.ref-back');
+      if (!back) {
+        back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
+        refCard.append(back);
+      }
+      back.onclick = () => { origin.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
+    });
+    return el('div', { className: 'ex-ref' }, refBtn);
+  }
 
   function el(tag, props = {}, children = []) {
     const node = document.createElement(tag);
@@ -528,25 +553,8 @@
     });
     actions.append(btn, resetBtn);
     // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
-    const refCard = ex.dataset.ref ? document.getElementById(ex.dataset.ref) : null;
-    // Own row below the activity, naming the theory card it links to; the card then offers a way back.
-    if (refCard) {
-      const h2 = refCard.querySelector('h2');
-      const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
-      const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
-      refBtn.addEventListener('click', () => {
-        refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        refCard.classList.add('ref-flash');
-        setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
-        let back = refCard.querySelector('.ref-back');
-        if (!back) {
-          back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
-          refCard.append(back);
-        }
-        back.onclick = () => { ex.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
-      });
-      ex.append(el('div', { className: 'ex-ref' }, refBtn));
-    }
+    const refRow = theoryLink(ex.dataset.ref, ex);
+    if (refRow) ex.append(refRow);
   });
 
   // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export
@@ -630,7 +638,11 @@
       if (retryMode) orderCache.delete(q.id);
       const opts = getOrder(q);
       const prev = examMode || retryMode ? null : answered[q.id];
-      const why = el('div', { className: 'quiz-why', text: q.why || '' });
+      // Feedback: diagnostic "why", the literal source quote that grounds it, and a jump to the theory card
+      const why = el('div', { className: 'quiz-why' }, [
+        q.why ? el('p', { text: q.why }) : null,
+        q.quote ? el('blockquote', { className: 'quiz-quote', text: q.quote }) : null,
+      ]);
       why.hidden = !prev;
       const wrap = el('div', { className: 'quiz-opts' });
       opts.forEach((o, pos) => {
@@ -667,7 +679,10 @@
         el('div', { className: 'quiz-q', text: `${n + 1}. ${q.q}` }),
         q.src ? el('span', { className: 'src-tag', text: q.src }) : null,
       ]);
-      host.append(el('div', { className: 'quiz-card' }, [head, wrap, why]));
+      const card = el('div', { className: 'quiz-card' }, [head, wrap, why]);
+      const refRow = theoryLink(q.ref, card);
+      if (refRow) why.append(refRow);
+      host.append(card);
     });
     updateScore();
   }

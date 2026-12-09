@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FCvN0slg473CNJ1tfjOIXNaVC0Yq4GsYFT1KePmU6YU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JI6s7X/cXD4p2fuqyUxs6BRQgTBGptojpmsXQmkTAt0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Study Guide · Cellular Respiration &amp; ATP Yield</title>
   <style>
     :root {
@@ -168,6 +168,9 @@
     .quiz-opt.picked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
     .quiz-opt:disabled { cursor: default; }
     .quiz-why { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 13px; color: var(--ink-muted); }
+    .quiz-why p { margin: 0; }
+    .quiz-quote { margin: 8px 0 0; padding: 6px 10px; border-left: 2px solid var(--border-strong); font-style: italic; color: var(--ink); }
+    .quiz-quote::before { content: "“"; } .quiz-quote::after { content: "”"; }
 
     @media (max-width: 860px) {
       .sidebar { position: fixed; left: 0; }
@@ -376,6 +379,7 @@
   {
     "id": "bio1_q1",
     "level": 1,
+    "ref": "t-stages",
     "src": "Ch. 9 §1",
     "q": "Where inside a eukaryotic cell does glycolysis take place?",
     "options": [
@@ -390,6 +394,7 @@
   {
     "id": "bio1_q2",
     "level": 1,
+    "ref": "t-stages",
     "src": "Ch. 9 §2",
     "q": "What is the 3-carbon end product produced per glucose at the end of glycolysis?",
     "options": [
@@ -404,6 +409,7 @@
   {
     "id": "bio1_q3",
     "level": 1,
+    "ref": "t-stages",
     "src": "Ch. 9 §3",
     "q": "Which molecule acts as the final electron acceptor at the end of the Electron Transport Chain?",
     "options": [
@@ -418,6 +424,7 @@
   {
     "id": "bio1_q4",
     "level": 1,
+    "ref": "t-stages",
     "src": "Ch. 9 §1",
     "q": "What net ATP gain does glycolysis directly yield per molecule of glucose?",
     "options": [
@@ -432,6 +439,7 @@
   {
     "id": "bio2_q1",
     "level": 2,
+    "ref": "t-stages",
     "src": "Ch. 9 §4",
     "q": "During intense sprinting without enough oxygen, why must muscle cells convert pyruvate into lactate?",
     "options": [
@@ -446,6 +454,7 @@
   {
     "id": "bio2_q2",
     "level": 2,
+    "ref": "t-stages",
     "src": "Ch. 9 §3",
     "q": "Most of the ATP produced in aerobic respiration comes from which direct energy source?",
     "options": [
@@ -460,6 +469,7 @@
   {
     "id": "bio2_q3",
     "level": 2,
+    "ref": "t-stages",
     "src": "Ch. 9 §2",
     "q": "When oxygen drops to zero in a yeast culture, which stage continues running?",
     "options": [
@@ -474,6 +484,7 @@
   {
     "id": "bio2_q4",
     "level": 2,
+    "ref": "t-stages",
     "src": "Ch. 9 §2",
     "q": "How does substrate-level phosphorylation differ from oxidative phosphorylation?",
     "options": [
@@ -488,6 +499,7 @@
   {
     "id": "bio3_q1",
     "level": 3,
+    "ref": "t-stages",
     "src": "Ch. 9 §3",
     "q": "If cyanide irreversibly blocks Complex IV (cytochrome c oxidase), what happens immediately to oxygen consumption and NADH levels?",
     "options": [
@@ -502,6 +514,7 @@
   {
     "id": "bio3_q2",
     "level": 3,
+    "ref": "t-stages",
     "src": "Ch. 9 §3",
     "q": "Compared to NADH, why does each FADH₂ molecule yield fewer ATP via oxidative phosphorylation?",
     "options": [
@@ -516,6 +529,7 @@
   {
     "id": "bio3_q3",
     "level": 3,
+    "ref": "t-stages",
     "src": "Ch. 9 §3",
     "q": "Suppose a poison makes the inner mitochondrial membrane freely permeable to H⁺ ions. What is the immediate effect on O₂ consumption and body heat?",
     "options": [
@@ -530,6 +544,7 @@
   {
     "id": "bio3_q4",
     "level": 3,
+    "ref": "t-stages",
     "src": "Ch. 9 §5",
     "q": "Phosphofructokinase (PFK) catalyzes the committed step of glycolysis. Which intracellular signal allosterically inhibits PFK?",
     "options": [
@@ -557,6 +572,28 @@
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Row with a button that jumps to a Block 1 theory card (by id) and leaves a "back" button there,
+  // returning to `origin` (a practice exercise or a quiz question). null when the card does not exist.
+  function theoryLink(refId, origin) {
+    const refCard = refId ? document.getElementById(refId) : null;
+    if (!refCard) return null;
+    const h2 = refCard.querySelector('h2');
+    const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
+    const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
+    refBtn.addEventListener('click', () => {
+      refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      refCard.classList.add('ref-flash');
+      setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
+      let back = refCard.querySelector('.ref-back');
+      if (!back) {
+        back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
+        refCard.append(back);
+      }
+      back.onclick = () => { origin.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
+    });
+    return el('div', { className: 'ex-ref' }, refBtn);
+  }
 
   function el(tag, props = {}, children = []) {
     const node = document.createElement(tag);
@@ -778,25 +815,8 @@
     });
     actions.append(btn, resetBtn);
     // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
-    const refCard = ex.dataset.ref ? document.getElementById(ex.dataset.ref) : null;
-    // Own row below the activity, naming the theory card it links to; the card then offers a way back.
-    if (refCard) {
-      const h2 = refCard.querySelector('h2');
-      const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
-      const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
-      refBtn.addEventListener('click', () => {
-        refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        refCard.classList.add('ref-flash');
-        setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
-        let back = refCard.querySelector('.ref-back');
-        if (!back) {
-          back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
-          refCard.append(back);
-        }
-        back.onclick = () => { ex.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
-      });
-      ex.append(el('div', { className: 'ex-ref' }, refBtn));
-    }
+    const refRow = theoryLink(ex.dataset.ref, ex);
+    if (refRow) ex.append(refRow);
   });
 
   // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export
@@ -880,7 +900,11 @@
       if (retryMode) orderCache.delete(q.id);
       const opts = getOrder(q);
       const prev = examMode || retryMode ? null : answered[q.id];
-      const why = el('div', { className: 'quiz-why', text: q.why || '' });
+      // Feedback: diagnostic "why", the literal source quote that grounds it, and a jump to the theory card
+      const why = el('div', { className: 'quiz-why' }, [
+        q.why ? el('p', { text: q.why }) : null,
+        q.quote ? el('blockquote', { className: 'quiz-quote', text: q.quote }) : null,
+      ]);
       why.hidden = !prev;
       const wrap = el('div', { className: 'quiz-opts' });
       opts.forEach((o, pos) => {
@@ -917,7 +941,10 @@
         el('div', { className: 'quiz-q', text: `${n + 1}. ${q.q}` }),
         q.src ? el('span', { className: 'src-tag', text: q.src }) : null,
       ]);
-      host.append(el('div', { className: 'quiz-card' }, [head, wrap, why]));
+      const card = el('div', { className: 'quiz-card' }, [head, wrap, why]);
+      const refRow = theoryLink(q.ref, card);
+      if (refRow) why.append(refRow);
+      host.append(card);
     });
     updateScore();
   }

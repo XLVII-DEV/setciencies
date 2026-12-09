@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FCvN0slg473CNJ1tfjOIXNaVC0Yq4GsYFT1KePmU6YU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JI6s7X/cXD4p2fuqyUxs6BRQgTBGptojpmsXQmkTAt0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guía de estudio · Transacciones y garantías ACID</title>
   <style>
     :root {
@@ -168,6 +168,9 @@
     .quiz-opt.picked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
     .quiz-opt:disabled { cursor: default; }
     .quiz-why { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 13px; color: var(--ink-muted); }
+    .quiz-why p { margin: 0; }
+    .quiz-quote { margin: 8px 0 0; padding: 6px 10px; border-left: 2px solid var(--border-strong); font-style: italic; color: var(--ink); }
+    .quiz-quote::before { content: "“"; } .quiz-quote::after { content: "”"; }
 
     @media (max-width: 860px) {
       .sidebar { position: fixed; left: 0; }
@@ -400,6 +403,7 @@ COMMIT;</code></pre>
   {
     "id": "n1_q1",
     "level": 1,
+    "ref": "t-lifecycle",
     "src": "Clase 3 p.2",
     "q": "¿Qué propiedad ACID garantiza que o bien todas las sentencias SQL de una transacción tienen éxito o bien ninguna surte efecto?",
     "options": [
@@ -414,6 +418,7 @@ COMMIT;</code></pre>
   {
     "id": "n1_q2",
     "level": 1,
+    "ref": "t-lifecycle",
     "src": "Clase 3 p.3",
     "q": "¿Qué orden SQL deshace todos los cambios pendientes desde el inicio de una transacción activa?",
     "options": [
@@ -428,6 +433,7 @@ COMMIT;</code></pre>
   {
     "id": "n1_q3",
     "level": 1,
+    "ref": "t-lifecycle",
     "src": "Clase 3 p.4",
     "q": "¿Qué propiedad ACID asegura que las actualizaciones confirmadas sobreviven a un corte de luz?",
     "options": [
@@ -442,6 +448,7 @@ COMMIT;</code></pre>
   {
     "id": "n1_q4",
     "level": 1,
+    "ref": "t-lifecycle",
     "src": "Clase 3 p.5",
     "q": "¿Por qué pondrías un SAVEPOINT dentro de una transacción SQL larga?",
     "options": [
@@ -456,6 +463,7 @@ COMMIT;</code></pre>
   {
     "id": "n2_q1",
     "level": 2,
+    "ref": "t-isolation",
     "src": "Práctica 2",
     "q": "La sesión A lee un sueldo actualizado por la sesión B antes de que B termine o confirme. ¿Qué anomalía se ha producido?",
     "options": [
@@ -470,6 +478,7 @@ COMMIT;</code></pre>
   {
     "id": "n2_q2",
     "level": 2,
+    "ref": "t-lifecycle",
     "src": "Práctica 2",
     "q": "La conexión de un cliente se cae a mitad de transacción sin hacer COMMIT ni ROLLBACK. ¿Qué hace el SGBD?",
     "options": [
@@ -484,6 +493,7 @@ COMMIT;</code></pre>
   {
     "id": "n2_q3",
     "level": 2,
+    "ref": "t-isolation",
     "src": "Clase 3 p.9",
     "q": "¿Cuál es el nivel de aislamiento ANSI SQL más bajo que permite lecturas sucias?",
     "options": [
@@ -498,6 +508,7 @@ COMMIT;</code></pre>
   {
     "id": "n2_q4",
     "level": 2,
+    "ref": "t-isolation",
     "src": "Práctica 2",
     "q": "¿Qué distingue una lectura fantasma de una lectura no repetible en dos SELECT idénticos?",
     "options": [
@@ -512,6 +523,7 @@ COMMIT;</code></pre>
   {
     "id": "n3_q1",
     "level": 3,
+    "ref": "t-isolation",
     "src": "Clase 3 p.11",
     "q": "T1 tiene la fila 1 y espera la fila 2, mientras T2 tiene la fila 2 y espera la fila 1. ¿Cómo lo resuelve el motor?",
     "options": [
@@ -526,6 +538,7 @@ COMMIT;</code></pre>
   {
     "id": "n3_q2",
     "level": 3,
+    "ref": "t-lifecycle",
     "src": "Clase 3 p.10",
     "q": "¿Cómo garantizan los motores la durabilidad en el COMMIT sin escribir enseguida páginas aleatorias de 8 KB?",
     "options": [
@@ -540,6 +553,7 @@ COMMIT;</code></pre>
   {
     "id": "n3_q3",
     "level": 3,
+    "ref": "t-isolation",
     "src": "Práctica 2",
     "q": "Con REPEATABLE READ ANSI estricto, la sesión A lee dos veces las filas WHERE age > 30 mientras la B inserta y confirma un usuario de 35 años. ¿Qué puede pasar?",
     "options": [
@@ -554,6 +568,7 @@ COMMIT;</code></pre>
   {
     "id": "n3_q4",
     "level": 3,
+    "ref": "t-lifecycle",
     "src": "Clase 3 p.6",
     "q": "Dentro de una transacción haces INSERT A, SAVEPOINT p1, INSERT B, ROLLBACK TO SAVEPOINT p1 y luego COMMIT. ¿Qué queda en la base de datos?",
     "options": [
@@ -581,6 +596,28 @@ COMMIT;</code></pre>
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Row with a button that jumps to a Block 1 theory card (by id) and leaves a "back" button there,
+  // returning to `origin` (a practice exercise or a quiz question). null when the card does not exist.
+  function theoryLink(refId, origin) {
+    const refCard = refId ? document.getElementById(refId) : null;
+    if (!refCard) return null;
+    const h2 = refCard.querySelector('h2');
+    const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
+    const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
+    refBtn.addEventListener('click', () => {
+      refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      refCard.classList.add('ref-flash');
+      setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
+      let back = refCard.querySelector('.ref-back');
+      if (!back) {
+        back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
+        refCard.append(back);
+      }
+      back.onclick = () => { origin.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
+    });
+    return el('div', { className: 'ex-ref' }, refBtn);
+  }
 
   function el(tag, props = {}, children = []) {
     const node = document.createElement(tag);
@@ -802,25 +839,8 @@ COMMIT;</code></pre>
     });
     actions.append(btn, resetBtn);
     // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
-    const refCard = ex.dataset.ref ? document.getElementById(ex.dataset.ref) : null;
-    // Own row below the activity, naming the theory card it links to; the card then offers a way back.
-    if (refCard) {
-      const h2 = refCard.querySelector('h2');
-      const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
-      const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
-      refBtn.addEventListener('click', () => {
-        refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        refCard.classList.add('ref-flash');
-        setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
-        let back = refCard.querySelector('.ref-back');
-        if (!back) {
-          back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
-          refCard.append(back);
-        }
-        back.onclick = () => { ex.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
-      });
-      ex.append(el('div', { className: 'ex-ref' }, refBtn));
-    }
+    const refRow = theoryLink(ex.dataset.ref, ex);
+    if (refRow) ex.append(refRow);
   });
 
   // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export
@@ -904,7 +924,11 @@ COMMIT;</code></pre>
       if (retryMode) orderCache.delete(q.id);
       const opts = getOrder(q);
       const prev = examMode || retryMode ? null : answered[q.id];
-      const why = el('div', { className: 'quiz-why', text: q.why || '' });
+      // Feedback: diagnostic "why", the literal source quote that grounds it, and a jump to the theory card
+      const why = el('div', { className: 'quiz-why' }, [
+        q.why ? el('p', { text: q.why }) : null,
+        q.quote ? el('blockquote', { className: 'quiz-quote', text: q.quote }) : null,
+      ]);
       why.hidden = !prev;
       const wrap = el('div', { className: 'quiz-opts' });
       opts.forEach((o, pos) => {
@@ -941,7 +965,10 @@ COMMIT;</code></pre>
         el('div', { className: 'quiz-q', text: `${n + 1}. ${q.q}` }),
         q.src ? el('span', { className: 'src-tag', text: q.src }) : null,
       ]);
-      host.append(el('div', { className: 'quiz-card' }, [head, wrap, why]));
+      const card = el('div', { className: 'quiz-card' }, [head, wrap, why]);
+      const refRow = theoryLink(q.ref, card);
+      if (refRow) why.append(refRow);
+      host.append(card);
     });
     updateScore();
   }

@@ -56,7 +56,7 @@ description: >-
     <span class="chip" data-val="a">a</span> … <span class="slot" data-ans="a"></span>
     <input class="field" type="text" data-ans="a|b">  <select class="field" data-ans="a"><option value="a">a</option>…</select>
     <button class="btn primary check" type="button">…</button><div class="feedback"></div></div>
-  <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…","quote":"exact sentence from the source"}]
+  <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…","ref":"t-x","quote":"exact sentence from the source"}]
   <!-- @slot cheat-sheet --> <table>…</table>  (pure HTML, 1–2 A4 pages)
   ```
   Rules: SVG colours only via `var(--ink|--accent|--border-strong)`; escape code as `&lt;`; no external URLs, `<script>`, `on*=`, `<iframe>`; never reuse template ids (`teoria`, `practica`, `xuleta`, `sidebar`, `quiz-data`…).
@@ -74,7 +74,8 @@ Teach like an extraordinary classroom professor, not a dry encyclopedia. Never d
    - **Move 4 · Contrast & Takeaway**: pair `<div class="compare-grid">` (`Common mistake` vs `Right way`) or `.callout.trap` with a closing `<div class="key-takeaway"><strong>Key takeaway:</strong> ...</div>`.
    - Use `<span class="src-tag">Source: ...</span>` for traceability, `<pre><code>` for code (auto-gets Copy button), and optional `<details class="oral-check">` for active recall / oral exam practice (also exported to Anki `.tsv`).
 4. **`practice`** (HTML — **Block 2**, alias `practica`): `.exercise[data-ref="t-..."]` blocks (`data-ref` = id of the related Block 1 card; renders a "Review theory · <card title>" button below the activity that jumps to it and offers a way back) mixing `.chip[data-val]` + `.slot[data-ans]`, `input.field[data-ans]`, and `select.field[data-ans]` (alternatives separated by `|`).
-5. **`quiz`** (pure JSON, no `<script>` or Markdown fences — **Block 3**): array of `{id, level, q, options, correct, why, src?, quote?}` across `1` (Foundations), `2` (Application), and `3` (Mastery); recommended `6` questions per level (`18` total); the build enforces a minimum of `12` (`4` per level) by default.
+5. **`quiz`** (pure JSON, no `<script>` or Markdown fences — **Block 3**): array of `{id, level, q, options, correct, why, src?, ref?, quote?}` across `1` (Foundations), `2` (Application), and `3` (Mastery); recommended `6` questions per level (`18` total); the build enforces a minimum of `12` (`4` per level) by default.
+   - **`ref`**: id of the Block 1 card that teaches the question (`"t-..."`). After answering, the feedback shows the `why`, the `quote` and a "Review theory" button that jumps there; the build fails on an unknown id and warns when it is missing.
    - **Letter positions are automatic**: write the right answer anywhere (e.g. always first); the build rotates it into a balanced A/B/C/D spread (`--no-balance` to keep yours). Never mention letters in `why`.
    - **No length bias**: the correct option must not be the longest; keep all 4 options of similar length (correct ≤ 1.2× the longest distractor). The verifier fails the build otherwise.
    - **2-Layer Diagnostic `why` Rule**: never just restate the correct option. Write 2 concise sentences: *(a)* the rule that proves the right answer, and *(b)* why the most tempting distractor misleads.

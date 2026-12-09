@@ -346,7 +346,9 @@ class TheoryButtonBelowActivity(unittest.TestCase):
 
     def test_template_renders_ref_row_below_exercise(self) -> None:
         tpl = (SKILL_DIR / "assets" / "template.html").read_text(encoding="utf-8")
-        self.assertIn("ex.append(el('div', { className: 'ex-ref' }, refBtn))", tpl)
+        self.assertIn("return el('div', { className: 'ex-ref' }, refBtn);", tpl)
+        self.assertIn("theoryLink(ex.dataset.ref, ex)", tpl)
+        self.assertIn("theoryLink(q.ref, card)", tpl)  # quiz feedback links to its theory card too
         self.assertIn("UI.backToActivity", tpl)
         self.assertRegex(tpl, r"\.ref-back, \.no-print \{ display: none")
 
@@ -664,3 +666,15 @@ class PatchAndAppend(unittest.TestCase):  # M3
         bad.write_text('<img src="https://evil.example/x.png">', encoding="utf-8")
         self.assertNotEqual(self._run("--patch-slot", "cheat-sheet", str(bad)).returncode, 0)
         self.assertEqual(self.guide.read_bytes(), before)
+
+
+class QuizTheoryRef(unittest.TestCase):  # M2
+    def _audit(self, ref: str) -> list:
+        slots = builder.parse_slots(EXAMPLE.read_text(encoding="utf-8"))
+        quiz = json.loads(slots["quiz"])
+        quiz[0]["ref"] = ref
+        return builder.audit_slots(slots, {}, quiz)[0]
+
+    def test_valid_ref_passes_and_unknown_ref_fails(self) -> None:
+        self.assertEqual(self._audit("t-isolation"), [])
+        self.assertTrue(any("ref 't-nope'" in e for e in self._audit("t-nope")))
