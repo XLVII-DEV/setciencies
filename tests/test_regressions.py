@@ -458,12 +458,19 @@ class CspHashPinning(unittest.TestCase):  # P1
 
 class Guardrails(unittest.TestCase):  # P4 / M9
     def test_docs_demo_matches_fresh_build(self) -> None:
+        demos = [
+            ("examples/cs_acid_transactions.slots.txt", "docs/demos/acid.html"),
+            ("examples/biology_cell_respiration.slots.txt", "docs/demos/biology.html"),
+        ]
         with tempfile.TemporaryDirectory() as d:
-            fresh = _fresh_guide(Path(d))
-        self.assertEqual(
-            (SKILL_DIR / "docs" / "index.html").read_text(encoding="utf-8"), fresh,
-            "docs/index.html is stale → python3 scripts/build_guide.py examples/cs_acid_transactions.slots.txt -o docs/index.html",
-        )
+            for src_rel, dst_rel in demos:
+                out = Path(d) / Path(dst_rel).name
+                builder.build(SKILL_DIR / src_rel, out, quiet=True)
+                self.assertEqual(
+                    (SKILL_DIR / dst_rel).read_text(encoding="utf-8"),
+                    out.read_text(encoding="utf-8"),
+                    f"{dst_rel} is stale → python3 scripts/build_guide.py {src_rel} -o {dst_rel}",
+                )
 
     def test_ui_defaults_match_template_usage(self) -> None:
         template = (SKILL_DIR / "assets" / "template.html").read_text(encoding="utf-8")
