@@ -13,6 +13,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.13", "3.14"]
+        # macOS runners are scarce (jobs got cancelled waiting for one): test it on one Python only
+        exclude:
+          - os: macos-latest
+            python-version: "3.13"
     defaults:
       run:
         shell: bash
