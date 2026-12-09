@@ -68,8 +68,34 @@ flowchart LR
     D --> E["Single Offline HTML (~60 ms)"]
 ```
 
-- **6 lightweight slots**: metadata, hero, theory, practice, quiz, and A4 cheat-sheet.
+- **6 lightweight slots**: `meta`, `hero`, `theory`, `practice`, `quiz`, and `cheat-sheet` (legacy aliases `teoria`, `practica`, `xuleta` remain supported).
 - **Single-file output**: zero CDNs, zero external fonts, works straight from `file://`.
+
+<details>
+<summary>Example <code>.slots.txt</code> structure</summary>
+
+```html
+<!-- @slot meta -->
+{"lang": "en", "themePreset": "warm-serif", "title": "..."}
+
+<!-- @slot hero -->
+<h1>Transactions and ACID Guarantees</h1>
+<div class="summary-strip">...</div>
+
+<!-- @slot theory -->
+<section class="card" id="t-lifecycle">...</section>
+
+<!-- @slot practice -->
+<div class="exercise" data-ref="t-lifecycle">...</div>
+
+<!-- @slot quiz -->
+[{"id": "q1", "level": 1, "q": "...", "options": [...], "correct": 0}]
+
+<!-- @slot cheat-sheet -->
+<table>...</table>
+```
+
+</details>
 
 ---
 

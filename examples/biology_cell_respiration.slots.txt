@@ -11,7 +11,7 @@
   <div class="pill-box"><span class="pill-label">Anaerobic Backup</span><strong>Fermentation regenerates NAD⁺</strong></div>
 </div>
 
-<!-- @slot teoria -->
+<!-- @slot theory -->
 <section class="card" id="t-stages">
   <div class="eyebrow">Block 1 · 01 <span class="src-tag">Source: Campbell Ch. 9 §1–3</span></div>
   <h2 id="h-stages">Three Stages &amp; Where Each Runs</h2>
@@ -54,7 +54,7 @@
   <div class="key-takeaway"><strong>Key takeaway:</strong> Oxygen never enters glycolysis or the Krebs cycle directly—it simply clears the Electron Transport Chain so <code>NADH</code> can unload electrons.</div>
 </section>
 
-<!-- @slot practica -->
+<!-- @slot practice -->
 <p>Match each stage to its cellular location and final electron acceptor.</p>
 
 <div class="exercise" data-ref="t-stages" data-hint="Cytosol -> Matrix -> Inner membrane; O2 accepts at the end" data-ok="Correct: every metabolic compartment and electron acceptor is dialed in.">
@@ -94,7 +94,7 @@
   {"id": "bio3_q4", "level": 3, "src": "Ch. 9 §5", "q": "Phosphofructokinase (PFK) catalyzes the committed step of glycolysis. Which intracellular signal allosterically inhibits PFK?", "options": ["Elevated AMP concentration during low cellular energy", "High ATP and Citrate levels", "Rising cytosolic fructose-6-phosphate substrate concentration", "Decreased oxygen partial pressure inside skeletal muscle"], "correct": 1, "why": "High ATP and Citrate signal abundant energy reserves and slow glycolysis at PFK; conversely, high AMP activates PFK when ATP runs low."}
 ]
 
-<!-- @slot xuleta -->
+<!-- @slot cheat-sheet -->
 <table>
   <thead><tr><th>Stage</th><th>Location</th><th>Key Outputs / Exam Rule</th></tr></thead>
   <tbody>

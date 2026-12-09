@@ -207,6 +207,7 @@ def parse_slots(raw: str) -> Dict[str, str]:
         if key in slots:
             duplicates.append(key)
         slots[key] = parts[i + 1].strip()
+    ENGLISH_SLOT_NAMES = ("meta", "hero", "theory", "practice", "quiz", "cheat-sheet")
     if duplicates:
         raise SystemExit(
             f"Duplicate slots found: {', '.join(sorted(set(duplicates)))}. "
@@ -216,13 +217,13 @@ def parse_slots(raw: str) -> Dict[str, str]:
     if unknown:
         raise SystemExit(
             f"Unknown slots found: {', '.join(unknown)}. "
-            f"→ AI Fix: use only {', '.join(REQUIRED_SLOTS)}."
+            f"→ AI Fix: use only {', '.join(ENGLISH_SLOT_NAMES)}."
         )
     missing = [s for s in REQUIRED_SLOTS if s not in slots]
     if missing:
         raise SystemExit(
             f"Missing required slots: {', '.join(missing)}. "
-            f"→ AI Fix: include all <!-- @slot NAME --> markers ({', '.join(REQUIRED_SLOTS)})."
+            f"→ AI Fix: include all <!-- @slot NAME --> markers ({', '.join(ENGLISH_SLOT_NAMES)})."
         )
     return slots
 
@@ -655,10 +656,10 @@ def extract_slots_from_html(html_path: Path, out_path: Path) -> None:
     blocks = [
         f"<!-- @slot meta -->\n{json.dumps(meta, ensure_ascii=False)}",
         f"<!-- @slot hero -->\n{html_parts['hero']}",
-        f"<!-- @slot teoria -->\n{html_parts['teoria']}",
-        f"<!-- @slot practica -->\n{html_parts['practica']}",
+        f"<!-- @slot theory -->\n{html_parts['teoria']}",
+        f"<!-- @slot practice -->\n{html_parts['practica']}",
         f"<!-- @slot quiz -->\n{json.dumps(quiz, ensure_ascii=False, indent=2)}",
-        f"<!-- @slot xuleta -->\n{html_parts['xuleta']}\n",
+        f"<!-- @slot cheat-sheet -->\n{html_parts['xuleta']}\n",
     ]
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n\n".join(blocks), encoding="utf-8", newline="\n")

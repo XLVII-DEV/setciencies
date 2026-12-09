@@ -66,7 +66,7 @@ class EmptyOcrIsNotSuccess(unittest.TestCase):
 class VerifierAuditsCodeBlocks(unittest.TestCase):
     def _verify(self, payload: str) -> dict:
         base = EXAMPLE.read_text(encoding="utf-8")
-        marker = "<!-- @slot xuleta -->\n"
+        marker = "<!-- @slot cheat-sheet -->\n"
         self.assertIn(marker, base)
         with tempfile.TemporaryDirectory() as tmp:
             slots, out = Path(tmp) / "x.slots.txt", Path(tmp) / "x.html"
@@ -179,17 +179,17 @@ class SlotAudit(unittest.TestCase):
             self._build(old, new)
         self.assertIn(needle, str(cm.exception))
 
-    XULETA = "<!-- @slot xuleta -->\n"
+    XULETA = "<!-- @slot cheat-sheet -->\n"
 
     def test_reserved_template_id_fails(self) -> None:
         self._fails('id="t-isolation"', 'id="sidebar"', "reserved")
 
-    def test_english_slot_aliases_compile_identically(self) -> None:
+    def test_catalan_legacy_slot_aliases_compile_identically(self) -> None:
         base = EXAMPLE.read_text(encoding="utf-8")
         aliased = (
-            base.replace("<!-- @slot teoria -->", "<!-- @slot theory -->", 1)
-            .replace("<!-- @slot practica -->", "<!-- @slot practice -->", 1)
-            .replace("<!-- @slot xuleta -->", "<!-- @slot cheat-sheet -->", 1)
+            base.replace("<!-- @slot theory -->", "<!-- @slot teoria -->", 1)
+            .replace("<!-- @slot practice -->", "<!-- @slot practica -->", 1)
+            .replace("<!-- @slot cheat-sheet -->", "<!-- @slot xuleta -->", 1)
         )
         with tempfile.TemporaryDirectory() as tmp:
             canon_out, alias_out = Path(tmp) / "canon.html", Path(tmp) / "alias.html"
@@ -198,7 +198,7 @@ class SlotAudit(unittest.TestCase):
             builder.build(EXAMPLE, canon_out, quiet=True)
             builder.build(alias_slots, alias_out, quiet=True)
             self.assertEqual(canon_out.read_text(encoding="utf-8"), alias_out.read_text(encoding="utf-8"))
-        self._fails("<!-- @slot hero -->", "<!-- @slot hero -->\n<!-- @slot theory -->\n<p>dup</p>", "Duplicate slots")
+        self._fails("<!-- @slot hero -->", "<!-- @slot hero -->\n<!-- @slot teoria -->\n<p>dup</p>", "Duplicate slots")
 
     def test_duplicate_id_across_slots_fails(self) -> None:
         self._fails(self.XULETA, self.XULETA + '<p id="t-lifecycle">x</p>\n', "duplicate id")

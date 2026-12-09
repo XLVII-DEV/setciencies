@@ -41,18 +41,18 @@ description: >-
   <!-- @slot meta -->   {"lang":"ca","themePreset":"slate-tech","title":"…","topbarMeta":"…","storageKey":"study_x_v1","sidebarFoot":"…"}
   <!-- @slot hero -->   <div class="eyebrow">…</div><h1>…</h1><p>…</p>
                        <div class="summary-strip"><div class="pill-box"><span class="pill-label">…</span><strong>…</strong></div></div>
-  <!-- @slot teoria --> <section class="card" id="t-x"><h2 id="h-x">Block 1 · 01 …</h2>
+  <!-- @slot theory --> <section class="card" id="t-x"><h2 id="h-x">Block 1 · 01 …</h2>
     <span class="src-tag" data-quote="exact sentence">Source: …</span>  <ol class="step-trace"><li>…</li></ol>  <pre><code>…</code></pre>
     <figure class="diagram"><svg …><text style="fill:var(--ink)">…</text></svg><figcaption>…</figcaption></figure>
     <div class="compare-grid"><div class="compare-box bad"><strong>…</strong>…</div><div class="compare-box good"><strong>…</strong>…</div></div>
     <div class="callout trap"><strong>…</strong> …</div>  <div class="key-takeaway"><strong>…</strong> …</div>
     <details class="oral-check"><summary>Q?</summary><div class="oral-ans">A</div></details></section>
-  <!-- @slot practica --> <div class="exercise" data-ref="t-x" data-hint="…" data-ok="…">
+  <!-- @slot practice --> <div class="exercise" data-ref="t-x" data-hint="…" data-ok="…">
     <span class="chip" data-val="a">a</span> … <span class="slot" data-ans="a"></span>
     <input class="field" type="text" data-ans="a|b">  <select class="field" data-ans="a"><option value="a">a</option>…</select>
     <button class="btn primary check" type="button">…</button><div class="feedback"></div></div>
   <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…","quote":"exact sentence from the source"}]
-  <!-- @slot xuleta --> <table>…</table>  (pure HTML, 1–2 A4 pages)
+  <!-- @slot cheat-sheet --> <table>…</table>  (pure HTML, 1–2 A4 pages)
   ```
   Rules: SVG colours only via `var(--ink|--accent|--border-strong)`; escape code as `&lt;`; no external URLs, `<script>`, `on*=`, `<iframe>`; never reuse template ids (`teoria`, `practica`, `xuleta`, `sidebar`, `quiz-data`…).
 
@@ -62,18 +62,18 @@ Teach like an extraordinary classroom professor, not a dry encyclopedia. Never d
 1. **`meta`** (JSON): `{"lang": "en", "themePreset": "warm-serif", "title": "...", "topbarMeta": "...", "storageKey": "study_..."}`
    - Presets: `warm-serif` (default, general), `ink-editorial` (law/humanities/biology), `slate-tech` (engineering/STEM); details in the architecture reference.
 2. **`hero`** (HTML): `.eyebrow`, `<h1>`, crisp scope paragraph, and `.summary-strip` with `.pill-box` items.
-3. **`teoria`** (HTML — **Block 1**): `<section class="card" id="t-...">` with `<h2 id="h-...">` (`Block 1 · 01...`). Follow the **4-Move Card Structure**:
+3. **`theory`** (HTML — **Block 1**, alias `teoria`): `<section class="card" id="t-...">` with `<h2 id="h-...">` (`Block 1 · 01...`). Follow the **4-Move Card Structure**:
    - **Move 1 · Intuition first**: state what real problem this concept solves (1–2 sentences) before introducing formal definitions.
    - **Move 2 · Mechanism & Visual**: show how it works internally via dark-mode-safe `<svg>` (`style="fill:var(--ink)"`), `<ol class="step-trace">` whiteboard traces, or comparison tables.
    - **Move 3 · Worked Example**: walk through concrete input → intermediate state → final output (pulled from real course exercises when available).
    - **Move 4 · Contrast & Takeaway**: pair `<div class="compare-grid">` (`Common mistake` vs `Right way`) or `.callout.trap` with a closing `<div class="key-takeaway"><strong>Key takeaway:</strong> ...</div>`.
    - Use `<span class="src-tag">Source: ...</span>` for traceability, `<pre><code>` for code (auto-gets Copy button), and optional `<details class="oral-check">` for active recall / oral exam practice (also exported to Anki `.tsv`).
-4. **`practica`** (HTML — **Block 2**): `.exercise[data-ref="t-..."]` blocks (`data-ref` = id of the related Block 1 card; renders a "Review theory · <card title>" button below the activity that jumps to it and offers a way back) mixing `.chip[data-val]` + `.slot[data-ans]`, `input.field[data-ans]`, and `select.field[data-ans]` (alternatives separated by `|`).
+4. **`practice`** (HTML — **Block 2**, alias `practica`): `.exercise[data-ref="t-..."]` blocks (`data-ref` = id of the related Block 1 card; renders a "Review theory · <card title>" button below the activity that jumps to it and offers a way back) mixing `.chip[data-val]` + `.slot[data-ans]`, `input.field[data-ans]`, and `select.field[data-ans]` (alternatives separated by `|`).
 5. **`quiz`** (pure JSON, no `<script>` or Markdown fences — **Block 3**): array of `{id, level, q, options, correct, why, src?}` across `1` (Foundations), `2` (Application), and `3` (Mastery); recommended `6` questions per level (`18` total); the build enforces a minimum of `12` (`4` per level) by default.
    - **Letter positions are automatic**: write the right answer anywhere (e.g. always first); the build rotates it into a balanced A/B/C/D spread (`--no-balance` to keep yours). Never mention letters in `why`.
    - **No length bias**: the correct option must not be the longest; keep all 4 options of similar length (correct ≤ 1.2× the longest distractor). The verifier fails the build otherwise.
    - **2-Layer Diagnostic `why` Rule**: never just restate the correct option. Write 2 concise sentences: *(a)* the rule that proves the right answer, and *(b)* why the most tempting distractor misleads.
-6. **`xuleta`** (HTML — **Block 4**): ultra-dense pure-HTML tables and rules designed to fit cleanly on **1–2 A4 pages** when printing via `Cmd/Ctrl + P` (`@media print`).
+6. **`cheat-sheet`** (HTML — **Block 4**, alias `xuleta`): ultra-dense pure-HTML tables and rules designed to fit cleanly on **1–2 A4 pages** when printing via `Cmd/Ctrl + P` (`@media print`).
 
 ### Step 3 · Compile & Strictly Verify (Single Command)
 Run `build_guide.py` (writes atomically via temp file, injects round-trip markers, and runs `verify_html_quiz.py --strict-guide` — do **not** run `verify_html_quiz.py` separately):

@@ -34,7 +34,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
    - Built-in `UI_DEFAULTS` languages: `en`, `es`, `ca`, `fr`, `de`, `pt`, `it`.
    - Any label can be overridden via `"ui": {...}` (`index`, `closeIndex`, `skipToContent`, `filterPlaceholder`, `noMatches`, `dark`, `light`, `copy`, `copied`, `resetEx`, `goTheory`, `backToActivity`, `start`, `theory`, `practice`, `quiz`, `sheet`, `practiceEyebrow`, `practiceTitle`, `quizEyebrow`, `quizTitle`, `sheetEyebrow`, `sheetTitle`, `level1`, `level2`, `level3`, `onlyWrong`, `reset`, `examMode`, `submitExam`, `timeLeft`, `exportAnki`, `score`, `grade`, `globalScore`, `toReview`, `noWrong`, `empty`, `allCorrect`, `correctCount`, `hint`).
 2. **`<!-- @slot hero -->`** (HTML): `.eyebrow`, `<h1>`, concise intro `<p>`, `.summary-strip > .pill-box > .pill-label + strong`.
-3. **`<!-- @slot teoria -->`** (HTML — **Block 1**):
+3. **`<!-- @slot theory -->`** (HTML — **Block 1**, legacy alias `teoria`):
    - Wrap each subtopic in `<section class="card" id="t-slug">` with `<h2 id="h-slug">Title</h2>`.
    - **Pedagogical components**:
      - `<span class="src-tag">Source: Lecture 3</span>`: traceability badge.
@@ -44,14 +44,14 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
      - `<div class="key-takeaway"><strong>Key takeaway:</strong> ...</div>`: closing synthesis rule.
      - `<details class="oral-check"><summary>Question...</summary><div class="oral-ans">Model answer...</div></details>`: active recall card (automatically included in `Anki (.tsv)` export).
      - `<figure class="diagram"><svg ...>...</svg><figcaption>...</figcaption></figure>` and `<pre><code>...</code></pre>`.
-4. **`<!-- @slot practica -->`** (HTML — **Block 2**):
+4. **`<!-- @slot practice -->`** (HTML — **Block 2**, legacy alias `practica`):
    - `<div class="exercise" data-ref="t-related-card" data-hint="short hint" data-ok="Success message">` (`data-ref` = id of the Block 1 card that teaches it; adds a "Review theory" jump button) combining `.chip[data-val]` + `.slot[data-ans]`, `<input class="field" type="text" data-ans="a|b">`, and `<select class="field" data-ans="a"><option value="a">...</option></select>`, ending with `<button class="btn primary check" type="button">Check</button><div class="feedback"></div>`.
 5. **`<!-- @slot quiz -->`** (pure JSON, **no** `<script>` tags — **Block 3**):
    ```json
    [{"id": "n1_q1", "level": 1, "src": "Unit 1", "q": "Question...", "options": ["A", "B", "C", "D"], "correct": 2, "why": "Rule proving C is correct, and why the primary distractor fails."}]
    ```
    - Supports **Timed Exam Mode** (`1 min/question`, hides answers until submit, grades `/10`) and **Anki `.tsv` export**.
-6. **`<!-- @slot xuleta -->`** (HTML — **Block 4**): pure-HTML A4 tables and checklists.
+6. **`<!-- @slot cheat-sheet -->`** (HTML — **Block 4**, legacy alias `xuleta`): pure-HTML A4 tables and checklists.
 
 ### Reserved Template IDs (do not reuse inside slots)
 `mainContent`, `inici`, `teoria`, `practica`, `autoavaluacio`, `xuleta`, `sidebar`, `sidebarBackdrop`, `navFilter`, `navList`, `navEmpty`, `btnToggleIndex`, `btnCloseIndex`, `btnTheme`, `themeLabel`, `examTimer`, `examTimerText`, `btnExamMode`, `btnSubmitExam`, `btnExportAnki`, `quizScore`, `quizHost`, `btnOnlyWrong`, `btnResetQuiz`, `guide-meta`, `quiz-data`.
