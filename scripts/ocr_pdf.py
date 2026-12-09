@@ -122,34 +122,56 @@ def clean_text(text: str) -> str:
 
     Removes: Markdown table separators/rules (rows are flattened, code pipes kept), standalone page numbers, figure-caption
     lines (they repeat the body text), punctuation-only crumbs, short headers/footers
-    repeated >= 3 times (code-like lines with {}();=<> are always kept) (first occurrence kept), and blank-line runs.
+    repeated >= 3 times (code-like lines with {}();=<> are always kept) (first occurrence kept), and runs of blank
+    lines (collapsed to one, so paragraphs stay separate). Leading indentation is kept, and ``` fenced blocks are
+    left untouched, so code keeps its structure.
     """
-    lines: List[str] = []
+    lines: List[tuple] = []  # (line to emit, comparison key, inside a code fence)
+    in_fence = False
     for ln in text.splitlines():
         s = ln.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            lines.append((ln.rstrip(), s, True))
+            continue
+        if in_fence:
+            lines.append((ln.rstrip(), s, True))
+            continue
         if _TABLE_SEP_RE.match(s):
             continue  # Markdown table separator / horizontal rule
+        indent = ln[: len(ln) - len(ln.lstrip())]
         if _TABLE_ROW_RE.match(s):
             cells = [c.strip() for c in s.strip("|").split("|")]
             s = " ".join(c for c in cells if not re.fullmatch(r":?-{3,}:?", c))  # flatten only real table rows
-        lines.append(re.sub(r"[ \t]+", " ", s).strip())
+            indent = ""
+        s = re.sub(r"[ \t]+", " ", s).strip()
+        lines.append((indent + s if s else "", s, False))
     counts: dict = {}
-    for ln in lines:
-        if 0 < len(ln) <= 40:
-            counts[ln] = counts.get(ln, 0) + 1
+    for _, key, fenced in lines:
+        if not fenced and 0 < len(key) <= 40:
+            counts[key] = counts.get(key, 0) + 1
     seen: set = set()
     out: List[str] = []
-    for ln in lines:
-        if not ln or ln.startswith("<!-- page"):
+    for ln, key, fenced in lines:
+        if fenced:
+            out.append(ln)
             continue
-        is_code = bool(_CODE_CHARS_RE.search(ln))
-        if _PAGE_NUM_RE.match(ln) or _CAPTION_RE.match(ln) or (_NOISE_RE.match(ln) and not is_code):
+        if not key:
+            if out and out[-1] != "":
+                out.append("")  # keep one blank line between paragraphs
             continue
-        if counts.get(ln, 0) >= 3 and not is_code:
-            if ln in seen:
+        if key.startswith("<!-- page"):
+            continue
+        is_code = bool(_CODE_CHARS_RE.search(key))
+        if _PAGE_NUM_RE.match(key) or _CAPTION_RE.match(key) or (_NOISE_RE.match(key) and not is_code):
+            continue
+        if counts.get(key, 0) >= 3 and not is_code:
+            if key in seen:
                 continue
-            seen.add(ln)
+            seen.add(key)
         out.append(ln)
+    while out and out[-1] == "":
+        out.pop()
     return "\n".join(out) + "\n"
 
 

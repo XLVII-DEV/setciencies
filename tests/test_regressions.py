@@ -38,6 +38,12 @@ class CleanTextKeepsCode(unittest.TestCase):
         self.assertIn("-- comentario SQL", out)
         self.assertIn("cat f | grep x", out)
 
+    def test_indentation_and_paragraphs_survive(self) -> None:  # R8
+        src = "def f(x):\n    if x:\n        return 1\n\n\n\nSegon paràgraf.\n```\nfor i in  range(3):\n\tprint(i)\n```\n"
+        out = ocr.clean_text(src)
+        self.assertIn("def f(x):\n    if x:\n        return 1\n\nSegon paràgraf.", out)  # 3 blanks -> 1
+        self.assertIn("```\nfor i in  range(3):\n\tprint(i)\n```", out)  # fenced block verbatim
+
     def test_markdown_tables_are_flattened(self) -> None:
         out = ocr.clean_text("| Nom | Edat |\n|---|:--:|\n| Anna | 20 |\n")
         self.assertIn("Nom Edat", out)
