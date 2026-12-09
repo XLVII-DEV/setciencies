@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 from typing import Callable, List, Optional, Tuple
 
@@ -63,11 +64,39 @@ def lang_codes(lang: str) -> Tuple[str, str]:
     return LANGS.get(lang.lower(), (lang, lang))
 
 
+_PAGE_RE = re.compile(rb"/Type\s*/Page(?![a-zA-Z])")
+_PAGES_COUNT_RE = re.compile(rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)|/Count\s+(\d+)[^>]*?/Type\s*/Pages\b")
+
+
+def _object_streams(data: bytes) -> List[bytes]:
+    """Inflate PDF 1.5+ object streams (/Type /ObjStm), where page dictionaries are usually hidden."""
+    out: List[bytes] = []
+    for m in re.finditer(rb"/Type\s*/ObjStm\b", data):
+        start = data.find(b"stream", m.end())
+        if start < 0:
+            continue
+        start += len(b"stream")
+        start += 2 if data[start:start + 2] == b"\r\n" else 1
+        end = data.find(b"endstream", start)
+        if end < 0:
+            continue
+        try:
+            out.append(zlib.decompressobj().decompress(data[start:end]))
+        except zlib.error:
+            continue
+    return out
+
+
 def count_pages(pdf: Path) -> int:
-    """Rough page count without third-party libs (counts /Type /Page objects)."""
+    """Page count without third-party libs: /Type /Page objects and the /Pages /Count, both in plain
+    text and inside compressed object streams (otherwise modern PDFs look like 1 page and skip OCR)."""
     data = pdf.read_bytes()
-    n = len(re.findall(rb"/Type\s*/Page(?![a-zA-Z])", data))
-    return max(n, 1)
+    best = 1
+    for chunk in [data] + _object_streams(data):
+        best = max(best, len(_PAGE_RE.findall(chunk)))
+        for m in _PAGES_COUNT_RE.finditer(chunk):
+            best = max(best, int(m.group(1) or m.group(2)))
+    return best
 
 
 def word_count(text: str) -> int:

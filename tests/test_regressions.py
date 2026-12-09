@@ -128,6 +128,40 @@ class AutoBalance(unittest.TestCase):
             self.assertEqual(q["options"][q["correct"]], "x")
 
 
+    def test_balance_per_level_with_interleaved_levels(self) -> None:
+        for pattern in ([1, 2, 3, 3], [1, 2, 3], [1, 1, 2, 2, 3, 3]):
+            quiz = self._quiz(16)
+            for i, q in enumerate(quiz):
+                q["level"] = pattern[i % len(pattern)]
+            builder.balance_correct_positions(quiz)
+            rep = verifier.audit_quiz(quiz, min_questions=12)
+            self.assertTrue(rep["ok"], (pattern, rep["errors"]))
+
+
+    def test_no_global_streak_with_shuffled_levels(self) -> None:
+        levels = [1, 3, 2, 2, 1, 1, 3, 1, 2, 3, 3, 3, 2, 2, 2, 3, 1, 1]  # Antigravity N3 repro
+        quiz = self._quiz(len(levels))
+        for q, lvl in zip(quiz, levels):
+            q["level"] = lvl
+        builder.balance_correct_positions(quiz)
+        rep = verifier.audit_quiz(quiz, min_questions=12)
+        self.assertTrue(rep["ok"], rep["errors"])
+        self.assertEqual(builder.balance_correct_positions(quiz), 0)
+
+    def test_random_level_orders_always_pass(self) -> None:
+        import random
+        rng = random.Random(7)
+        for _ in range(300):
+            per = rng.choice([4, 5, 6, 8])
+            levels = [1] * per + [2] * per + [3] * per
+            rng.shuffle(levels)
+            quiz = self._quiz(len(levels))
+            for q, lvl in zip(quiz, levels):
+                q["level"], q["correct"] = lvl, 0
+            builder.balance_correct_positions(quiz)
+            rep = verifier.audit_quiz(quiz, min_questions=12)
+            self.assertTrue(rep["ok"], (levels, rep["errors"]))
+
 class SlotAudit(unittest.TestCase):
     """build() must reject slot content that would silently break the guide or --extract."""
 
@@ -302,15 +336,6 @@ class TheoryButtonBelowActivity(unittest.TestCase):
             rep = verifier.verify_html_file(out, min_questions=12, strict_guide=True, min_per_level=4)
             self.assertTrue(rep["ok"], rep["errors"])
 
-    def test_balance_per_level_with_interleaved_levels(self) -> None:
-        for pattern in ([1, 2, 3, 3], [1, 2, 3], [1, 1, 2, 2, 3, 3]):
-            quiz = AutoBalance._quiz(self, 16)
-            for i, q in enumerate(quiz):
-                q["level"] = pattern[i % len(pattern)]
-            builder.balance_correct_positions(quiz)
-            rep = verifier.audit_quiz(quiz, min_questions=12)
-            self.assertTrue(rep["ok"], (pattern, rep["errors"]))
-
 
 class StorageKeyAndScriptSecurity(unittest.TestCase):
     def test_accented_title_gives_ascii_storage_key(self) -> None:
@@ -341,6 +366,183 @@ class StorageKeyAndScriptSecurity(unittest.TestCase):
                         '<a href="data:text/html,x">x</a>'):
             self.assertTrue(self._errors(payload), payload)
         self.assertTrue(self._errors('<script>eval("1")</script >'))
+
+    def test_data_type_attribute_does_not_skip_eval_check(self) -> None:  # N1
+        html = (SKILL_DIR / "docs" / "index.html").read_text(encoding="utf-8")
+        html = re.sub(r"<script>", '<script data-type="application/json">eval(1);', html, count=1)
+        errors, _ = verifier.audit_guide_structure(html)
+        self.assertTrue(any("eval" in e or "dangerous" in e.lower() for e in errors), errors)
+
+    def test_unquoted_external_and_spaced_style_close_are_rejected(self) -> None:  # N2
+        for payload in ('<img src=https://evil.example/x.png>',
+                        '<style>@import url(https://evil.example/a.css);</style >',
+                        '<a href="data:image/svg+xml,<svg onload=alert(1)>">x</a>'):
+            self.assertTrue(self._errors(payload), payload)
+
+    def test_inline_svg_data_image_still_allowed(self) -> None:  # N2 must not over-block
+        self.assertFalse(self._errors('<img src="data:image/svg+xml,%3Csvg%3E%3C/svg%3E" alt="x">'))
+
+
+def _fresh_guide(tmp: Path) -> str:
+    out = tmp / "g.html"
+    builder.build(EXAMPLE, out, quiet=True)
+    return out.read_text(encoding="utf-8")
+
+
+def _payloads(name: str) -> list:
+    text = (SKILL_DIR / "tests" / "fixtures" / name).read_text(encoding="utf-8")
+    return [ln.replace("{TAB}", "\t") for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]
+
+
+class PayloadCorpus(unittest.TestCase):  # P3: every new bypass = one line in tests/fixtures/
+    @classmethod
+    def setUpClass(cls) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            cls.base = _fresh_guide(Path(d))
+        cls.base_errors, _ = verifier.audit_guide_structure(cls.base)
+
+    def _errors(self, payload: str) -> list:
+        return verifier.audit_guide_structure(self.base.replace("</body>", payload + "</body>", 1))[0]
+
+    def test_fresh_guide_is_clean(self) -> None:
+        self.assertEqual(self.base_errors, [])
+
+    def test_every_hostile_payload_is_rejected(self) -> None:
+        payloads = _payloads("hostile_payloads.txt")
+        self.assertGreaterEqual(len(payloads), 40)
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                self.assertTrue(self._errors(payload), "verifier accepted a hostile payload")
+
+    def test_no_legit_payload_is_rejected(self) -> None:
+        for payload in _payloads("legit_payloads.txt"):
+            with self.subTest(payload=payload):
+                self.assertEqual(self._errors(payload), [])
+
+    def test_runtime_python_parser_is_browser_accurate(self) -> None:
+        self.assertTrue(verifier.html_parser_is_browser_accurate(), "update Python to its latest patch release")
+
+
+class CspHashPinning(unittest.TestCase):  # P1
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.html = _fresh_guide(self.tmp)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_engine_pinned_by_sha256_without_unsafe_inline(self) -> None:
+        engine = re.findall(r"<script>(.*?)</script>", self.html, re.DOTALL)
+        self.assertEqual(len(engine), 1)
+        csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', self.html).group(1)
+        script_src = next(d for d in csp.split(";") if d.strip().startswith("script-src"))
+        self.assertNotIn("'unsafe-inline'", script_src)
+        self.assertIn(verifier.csp_script_hash(engine[0]), script_src)
+        self.assertEqual(verifier.audit_guide_structure(self.html), ([], []))
+
+    def test_edited_engine_fails_verification(self) -> None:
+        tampered = self.html.replace("(() => {", "(() => { console.log(1);", 1)
+        errors, _ = verifier.audit_guide_structure(tampered)
+        self.assertTrue(any("sha256" in e for e in errors), errors)
+
+    def test_legacy_unsafe_inline_guide_only_warns(self) -> None:
+        legacy = re.sub(r"script-src 'sha256-[^']+'", "script-src 'unsafe-inline'", self.html)
+        errors, warnings = verifier.audit_guide_structure(legacy)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("unsafe-inline" in w for w in warnings))
+
+    def test_output_uses_lf_on_every_os(self) -> None:
+        self.assertNotIn(b"\r", (self.tmp / "g.html").read_bytes())
+
+
+class Guardrails(unittest.TestCase):  # P4 / M9
+    def test_docs_demo_matches_fresh_build(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            fresh = _fresh_guide(Path(d))
+        self.assertEqual(
+            (SKILL_DIR / "docs" / "index.html").read_text(encoding="utf-8"), fresh,
+            "docs/index.html is stale → python3 scripts/build_guide.py examples/cs_acid_transactions.slots.txt -o docs/index.html",
+        )
+
+    def test_ui_defaults_match_template_usage(self) -> None:
+        template = (SKILL_DIR / "assets" / "template.html").read_text(encoding="utf-8")
+        used = set(re.findall(r"\{\{ui\.(\w+)\}\}", template)) | set(re.findall(r"\bUI\.(\w+)", template))
+        nav_src = re.search(r"def build_nav\(.*?\n(?=\n\n)", (SKILL_DIR / "scripts" / "build_guide.py").read_text(encoding="utf-8"), re.DOTALL).group(0)
+        used |= set(re.findall(r'ui\["(\w+)"\]', nav_src)) | set(re.findall(r'\("\w+", "(\w+)"\)', nav_src))
+        keys = set(builder.UI_DEFAULTS["en"])
+        self.assertEqual(sorted(keys - used), [], "UI_DEFAULTS keys unused by the template (dead labels)")
+        self.assertEqual(sorted(used - keys), [], "template labels missing from UI_DEFAULTS")
+        for lang, labels in builder.UI_DEFAULTS.items():
+            self.assertEqual(set(labels), keys, f"UI_DEFAULTS[{lang!r}] key set differs from 'en'")
+
+    def test_anki_export_escapes_double_quotes(self) -> None:  # R5
+        template = (SKILL_DIR / "assets" / "template.html").read_text(encoding="utf-8")
+        esc = re.search(r"const esc = s => (.*?);\n", template).group(1)
+        self.assertIn("&quot;", esc)
+
+
+class StorageKeyWarning(unittest.TestCase):  # P6
+    def test_auto_storage_key_warns_with_fix(self) -> None:
+        src = re.sub(r'"storageKey"\s*:\s*"[^"]*",?', "", EXAMPLE.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            slots = Path(d) / "g.slots.txt"
+            slots.write_text(src, encoding="utf-8")
+            res = subprocess.run([sys.executable, str(SKILL_DIR / "scripts" / "build_guide.py"), str(slots),
+                                  "-o", str(Path(d) / "g.html"), "--no-verify"],
+                                 capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("meta.storageKey not set", res.stderr)
+        self.assertIn('"storageKey": "study_', res.stderr)
+
+
+class MixedOptionCounts(unittest.TestCase):  # N5
+    def test_two_and_three_option_questions_follow_streak_rules(self) -> None:
+        import random
+        rng = random.Random(11)
+        for _ in range(300):
+            levels = [1] * 6 + [2] * 6 + [3] * 6
+            rng.shuffle(levels)
+            quiz = []
+            for i, lvl in enumerate(levels):
+                n = rng.choice([2, 3, 4, 4, 4, 4])
+                quiz.append({"id": f"q{i}", "level": lvl, "q": f"Q{i}?", "options": [f"Right {i}"] + [f"Wrong {i}{c}" for c in "abc"[: n - 1]],
+                             "correct": 0, "why": "w"})
+            builder.balance_correct_positions(quiz)
+            pos = [q["correct"] for q in quiz]
+            for q in quiz:
+                self.assertTrue(q["options"][q["correct"]].startswith("Right"))
+                self.assertLess(q["correct"], len(q["options"]))
+            self.assertFalse(any(pos[i] == pos[i + 1] == pos[i + 2] for i in range(len(pos) - 2)), pos)
+            for lvl in (1, 2, 3):
+                lp = [q["correct"] for q in quiz if q["level"] == lvl]
+                self.assertFalse(any(lp[i] == lp[i + 1] == lp[i + 2] for i in range(len(lp) - 2)), (lvl, lp))
+            self.assertEqual(builder.balance_correct_positions(quiz), 0)
+
+
+class ExerciseWiring(unittest.TestCase):  # R6.4
+    def test_exercise_without_check_feedback_or_fields_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base = _fresh_guide(Path(d))
+        bad = '<div class="exercise" data-ref="t-lifecycle"><p>No gradable field here.</p></div>'
+        html = base.replace("<!-- @slot-end:practica -->", bad + "\n<!-- @slot-end:practica -->", 1)
+        errors, _ = verifier.audit_guide_structure(html)
+        for needle in ("missing .check", "missing .feedback", "no gradable field"):
+            self.assertTrue(any(needle in e for e in errors), (needle, errors))
+
+
+class CompressedPdfPages(unittest.TestCase):  # R7
+    def test_pages_inside_object_streams_are_counted(self) -> None:
+        import zlib
+        body = (b"1 0 2 20 << /Type /Pages /Count 3 /Kids [5 0 R 6 0 R 7 0 R] >> "
+                b"<< /Type /Page >> << /Type /Page >> << /Type /Page >>")
+        comp = zlib.compress(body)
+        pdf = (b"%PDF-1.5\n4 0 obj\n<< /Type /ObjStm /N 4 /First 9 /Filter /FlateDecode /Length "
+               + str(len(comp)).encode() + b" >>\nstream\n" + comp + b"\nendstream\nendobj\n%%EOF")
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "modern.pdf"
+            path.write_bytes(pdf)
+            self.assertEqual(ocr.count_pages(path), 3)
 
 
 if __name__ == "__main__":

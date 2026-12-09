@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+
+# Personal guides built in the repo root (examples/ and docs/ stay tracked)
+/Study_Guide_*.html

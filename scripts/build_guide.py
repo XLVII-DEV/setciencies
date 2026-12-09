@@ -12,7 +12,9 @@ Round-trip extract mode (reconstruct editable slots from a compiled HTML guide):
 from __future__ import annotations
 
 import argparse
+import base64
 import difflib
+import hashlib
 import html
 import json
 import os
@@ -41,7 +43,6 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "index": "Contents", "closeIndex": "Close contents", "skipToContent": "Skip to content",
         "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.",
         "dark": "Dark mode", "light": "Light mode",
-        "print": "A4 cheat-sheet", "printFull": "Full guide",
         "copy": "Copy", "copied": "Copied ✓", "resetEx": "Reset", "goTheory": "Review theory", "backToActivity": "Back to activity",
         "start": "Start", "theory": "Teacher's explanation", "practice": "Fill-in practice",
         "quiz": "Self-assessment I · II · III", "sheet": "A4 cheat-sheet",
@@ -59,7 +60,6 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "index": "Índice", "closeIndex": "Cerrar índice", "skipToContent": "Ir al contenido",
         "filterPlaceholder": "Filtrar secciones (/)...", "noMatches": "Sin coincidencias.",
         "dark": "Modo oscuro", "light": "Modo claro",
-        "print": "Chuleta A4", "printFull": "Guía completa",
         "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoría", "backToActivity": "Volver a la actividad",
         "start": "Inicio", "theory": "Explicación del profesor", "practice": "Práctica autocompletable",
         "quiz": "Autoevaluación I · II · III", "sheet": "Chuleta A4",
@@ -77,7 +77,6 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut",
         "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.",
         "dark": "Mode fosc", "light": "Mode clar",
-        "print": "Xuleta A4", "printFull": "Guia completa",
         "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat",
         "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable",
         "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4",
@@ -95,7 +94,6 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "index": "Sommaire", "closeIndex": "Fermer le sommaire", "skipToContent": "Aller au contenu",
         "filterPlaceholder": "Filtrer les sections (/)...", "noMatches": "Aucun résultat.",
         "dark": "Mode sombre", "light": "Mode clair",
-        "print": "Fiche A4", "printFull": "Guide complet",
         "copy": "Copier", "copied": "Copié ✓", "resetEx": "Réinitialiser", "goTheory": "Voir la théorie", "backToActivity": "Retour à l’activité",
         "start": "Accueil", "theory": "Explication du professeur", "practice": "Exercices à compléter",
         "quiz": "Auto-évaluation I · II · III", "sheet": "Fiche A4",
@@ -113,7 +111,6 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "index": "Inhalt", "closeIndex": "Inhalt schließen", "skipToContent": "Zum Inhalt",
         "filterPlaceholder": "Abschnitte filtern (/)...", "noMatches": "Keine Treffer.",
         "dark": "Dunkelmodus", "light": "Hellmodus",
-        "print": "A4-Spickzettel", "printFull": "Gesamter Leitfaden",
         "copy": "Kopieren", "copied": "Kopiert ✓", "resetEx": "Zurücksetzen", "goTheory": "Zur Theorie", "backToActivity": "Zurück zur Übung",
         "start": "Start", "theory": "Erklärung", "practice": "Lückentext-Übungen",
         "quiz": "Selbsttest I · II · III", "sheet": "A4-Spickzettel",
@@ -131,7 +128,6 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "index": "Índice", "closeIndex": "Fechar índice", "skipToContent": "Ir para o conteúdo",
         "filterPlaceholder": "Filtrar seções (/)...", "noMatches": "Sem correspondências.",
         "dark": "Modo escuro", "light": "Modo claro",
-        "print": "Resumo A4", "printFull": "Guia completo",
         "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoria", "backToActivity": "Voltar à atividade",
         "start": "Início", "theory": "Explicação do professor", "practice": "Prática interativa",
         "quiz": "Autoavaliação I · II · III", "sheet": "Resumo A4",
@@ -149,7 +145,6 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "index": "Indice", "closeIndex": "Chiudi indice", "skipToContent": "Vai al contenuto",
         "filterPlaceholder": "Filtra sezioni (/)...", "noMatches": "Nessun risultato.",
         "dark": "Modalità scura", "light": "Modalità chiara",
-        "print": "Scheda A4", "printFull": "Guida completa",
         "copy": "Copia", "copied": "Copiato ✓", "resetEx": "Ripristina", "goTheory": "Vedi teoria", "backToActivity": "Torna all’attività",
         "start": "Inizio", "theory": "Spiegazione del docente", "practice": "Esercizi a completamento",
         "quiz": "Autovalutazione I · II · III", "sheet": "Scheda A4",
@@ -450,31 +445,73 @@ _BALANCE_CYCLE = (0, 2, 1, 3)
 
 
 def balance_correct_positions(quiz: List[Dict[str, Any]]) -> int:
-    """Rotate each correct option into a deterministic, evenly spread position (A,C,B,D,...).
+    """Move each correct option into a deterministic, evenly spread position.
 
     The runtime already shuffles options, so letter positions carry no meaning for the
     student; this only stops the anti-bias audit from forcing an extra LLM authoring
-    round. Counted per level, so every level is balanced whatever the order of
-    the quiz slot; consecutive questions of a level never share a position, and re-running is idempotent
-    (build -> --extract -> build gives identical output). Returns how many moved.
+    round. Each level draws positions from its own blocks of 4 (A,C,B,D rotated by a
+    per-level offset), so every level is balanced whatever the order of the quiz slot.
+    From its block, each question takes the least-used letter of its level (ties: block
+    order) that does not make 3 equal answers in a row, globally or inside the level;
+    questions with 2-3 options only use the first n positions. If no such letter is left
+    in the block, it borrows the level's least-used safe one. Targets depend only on order,
+    levels and option counts, so re-running is idempotent (build -> --extract -> build
+    gives identical output). Returns how many questions moved.
     """
     moved = 0
-    per_level: Dict[Any, int] = {}
+    pools: Dict[Any, List[int]] = {}
+    offsets: Dict[Any, int] = {}
+    level_hist: Dict[Any, List[int]] = {}
+    global_hist: List[int] = []
+
+    def streak(hist: List[int], pos: int) -> bool:
+        return len(hist) >= 2 and hist[-1] == hist[-2] == pos
+
     for q in quiz:
         lvl = q.get("level")
-        seen = per_level.get(lvl, 0)
-        per_level[lvl] = seen + 1
-        k = seen + (lvl - 1 if isinstance(lvl, int) else 0)  # per-level offset avoids cross-level streaks
         opts = q["options"]
         n = len(opts)
-        target = _BALANCE_CYCLE[k % 4] if n >= 4 else k % n
-        target = min(target, n - 1)
+        hist = level_hist.setdefault(lvl, [])
+        if not pools.get(lvl):
+            off = offsets.get(lvl, (lvl - 1) if isinstance(lvl, int) else 0)
+            offsets[lvl] = off + 1
+            pools[lvl] = [_BALANCE_CYCLE[(off + i) % 4] for i in range(4)]
+        pool = pools[lvl]
+        ok = lambda p: not streak(global_hist, p) and not streak(hist, p)
+        # Questions with 2-3 options can only take the first n positions of the block
+        cands = [p for p in pool if p < n and ok(p)]
+        pick = min(cands, key=lambda p: (hist.count(p), pool.index(p))) if cands else None
+        if pick is None:  # only streak-forming (or out-of-range) letters left: borrow the least-used safe one
+            safe = [p for p in range(n) if ok(p)] or list(range(n))
+            pick = min(safe, key=lambda p: (hist.count(p), _BALANCE_CYCLE.index(p)))
+        if pick in pool:
+            pool.remove(pick)
+        target = pick
+        hist.append(target)
+        global_hist.append(target)
         cur = q["correct"]
         if cur != target:
             opts[cur], opts[target] = opts[target], opts[cur]
             q["correct"] = target
             moved += 1
     return moved
+
+
+_ENGINE_SCRIPT_RE = re.compile(r"<script>(.*?)</script>", re.DOTALL)
+_CSP_INLINE = "script-src 'unsafe-inline'"
+
+
+def pin_engine_script(template_text: str) -> str:
+    """Swap script-src 'unsafe-inline' for the engine's sha256 so no other inline script can run.
+
+    The engine is the template's only attribute-less <script>; it holds no {{tokens}}, so the hash
+    is fixed per template version and slot content can never change it.
+    """
+    engines = _ENGINE_SCRIPT_RE.findall(template_text)
+    if len(engines) != 1 or "{{" in engines[0] or _CSP_INLINE not in template_text:
+        raise SystemExit("Template contract: expected one token-free engine <script> and script-src 'unsafe-inline' in the CSP.")
+    digest = hashlib.sha256(engines[0].encode("utf-8")).digest()
+    return template_text.replace(_CSP_INLINE, f"script-src 'sha256-{base64.b64encode(digest).decode('ascii')}'", 1)
 
 
 def json_for_script(data: object, *, multiline: bool = False) -> str:
@@ -528,6 +565,12 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
         ascii_title = unicodedata.normalize("NFKD", str(meta.get("title", "guide"))).encode("ascii", "ignore").decode()
         slug = re.sub(r"[^a-z0-9]+", "_", ascii_title.lower()).strip("_")[:36] or "guide"
         full_meta["storageKey"] = f"study_{slug}_v1"
+        print(
+            f"[WARN] meta.storageKey not set: using '{full_meta['storageKey']}' derived from the title. "
+            "Editing the title later would reset the student's saved progress. "
+            f"→ AI Fix: add \"storageKey\": \"{full_meta['storageKey']}\" to @slot meta.",
+            file=sys.stderr,
+        )
 
     quiz = _parse_json_slot(slots["quiz"], "quiz")
     validate_quiz(quiz)
@@ -542,7 +585,7 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
     if balance:
         balance_correct_positions(quiz)
 
-    template_text = _read_text_or_exit(TEMPLATE)
+    template_text = pin_engine_script(_read_text_or_exit(TEMPLATE))
     token_values: Dict[str, str] = {
         "LANG": html.escape(lang),
         "PRESET": html.escape(preset),
@@ -567,7 +610,7 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
     # Single-pass substitution prevents user code snippets or meta fields from colliding with template tokens
     out = _TEMPLATE_TOKEN_RE.sub(lambda m: token_values[m.group(1)], template_text)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(out, encoding="utf-8")
+    out_path.write_text(out, encoding="utf-8", newline="\n")  # LF on every OS: stable bytes and CSP hash
     if not quiet:
         print(f"Built guide: {out_path} ({len(out.encode('utf-8'))} bytes, {len(quiz)} questions, preset={preset})")
 
@@ -610,7 +653,7 @@ def extract_slots_from_html(html_path: Path, out_path: Path) -> None:
         f"<!-- @slot xuleta -->\n{html_parts['xuleta']}\n",
     ]
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text("\n\n".join(blocks), encoding="utf-8")
+    out_path.write_text("\n\n".join(blocks), encoding="utf-8", newline="\n")
     print(f"Extracted slots to: {out_path} ({len(quiz)} questions)")
 
 

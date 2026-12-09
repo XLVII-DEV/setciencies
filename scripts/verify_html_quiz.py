@@ -9,6 +9,8 @@ HTML sanitization, and solvable Block 2 autocomplete exercises).
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import html as html_lib
 import json
 import math
@@ -133,73 +135,279 @@ def _attr_val(tag: str, attr: str) -> Optional[str]:
     return m.group(2) if m else None
 
 
+# Elements that load/embed active content, or that browsers parse as raw text while
+# html.parser parses their markup (mutation-XSS vectors). A study guide needs none of them.
+_FORBIDDEN_TAGS = {
+    "iframe", "embed", "object", "frame", "frameset", "applet", "base", "portal", "fencedframe",
+    "noscript", "xmp", "noembed", "noframes", "plaintext",
+}
+# Attributes whose value is fetched or navigated as a URL ("srcset"-style ones hold a list).
+_URL_ATTRS = {
+    "src", "href", "data", "poster", "xlink:href", "formaction", "action", "background", "ping",
+    "codebase", "cite", "longdesc", "lowsrc", "dynsrc", "manifest", "icon", "archive",
+}
+_SRCSET_ATTRS = {"srcset", "imagesrcset"}
+_NAV_LINK_TAGS = {"a", "area"}  # plain links fetch nothing until the student clicks
+_FOREIGN_ROOTS = {"svg", "math"}  # inside them <style>/<script> are NOT raw text in browsers
+_JSON_SCRIPT_IDS = {"guide-meta", "quiz-data"}
+_DANGEROUS_JS_RE = re.compile(
+    r"\.(?:innerHTML|outerHTML)\s*[+]?=|\binsertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\(|"
+    r"\beval\s*\(|\bnew\s+Function\s*\("
+)
+_CSS_ESCAPE_RE = re.compile(r"\\([0-9a-fA-F]{1,6})[ \t\n\r\f]?|\\(.)", re.DOTALL)
+_CSS_URL_RE = re.compile(r"(?<![\w:/\\])(?:[a-z][a-z0-9+.-]*:)?[/\\]{2}[^\s\"')]+", re.IGNORECASE)
+_EXTERNAL_URL_RE = re.compile(r"(?:[a-z][a-z0-9+.-]*:)?[/\\]{2}|(?:https?|ftps?|wss?):", re.IGNORECASE)
+
+
+def _normalize_url(value: str) -> str:
+    """Mirror the URL parser: drop C0 controls/spaces at the ends and tabs/newlines anywhere."""
+    return re.sub(r"[\t\n\r]", "", value).strip("\x00\x01\x02\x03\x04\x05\x06\x07\x08\x0b\x0c\x0e\x0f"
+                                                  "\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f ")
+
+
+def _srcset_urls(value: str) -> List[str]:
+    """Split a srcset into its URLs (data: URLs may contain commas, so this is not a plain split)."""
+    urls: List[str] = []
+    i, n = 0, len(value)
+    while i < n:
+        while i < n and (value[i].isspace() or value[i] == ","):
+            i += 1
+        start = i
+        while i < n and not value[i].isspace():
+            i += 1
+        url = value[start:i].rstrip(",")
+        if url:
+            urls.append(url)
+        if value[start:i].endswith(","):
+            continue
+        depth = 0
+        while i < n and not (value[i] == "," and depth == 0):
+            depth += {"(": 1, ")": -1}.get(value[i], 0)
+            i += 1
+    return urls
+
+
+def _css_external_refs(css: str) -> List[str]:
+    """External references in CSS (http(s)://, //host, @import), after removing comments and escapes."""
+    css = re.sub(r"/\*.*?(?:\*/|$)", "", css, flags=re.DOTALL)
+
+    def _unescape(m: "re.Match[str]") -> str:
+        if m.group(1):
+            cp = int(m.group(1), 16)
+            return chr(cp) if 0 < cp <= 0x10FFFF else "\ufffd"
+        return m.group(2)
+
+    css = _CSS_ESCAPE_RE.sub(_unescape, css)
+    refs = [m.group(0).strip() for m in re.finditer(r"@import\b[^;]*", css, re.IGNORECASE)]
+    refs += _CSS_URL_RE.findall(css)
+    return refs
+
+
+def html_parser_is_browser_accurate() -> bool:
+    """Python's html.parser got browser-accurate raw-text handling in the 2025 security releases."""
+
+    class _Probe(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=False)
+            self.tags: List[str] = []
+
+        def handle_starttag(self, tag: str, attrs: Any) -> None:
+            self.tags.append(tag)
+
+    probe = _Probe()
+    probe.feed("<script>x</script foo><img>")
+    probe.close()
+    return "img" in probe.tags
+
+
 class _StructureSecurityParser(HTMLParser):
-    """Inspect HTML tags for unsafe attributes, iframes, javascript: URLs, and extra scripts."""
+    """Single-pass security audit of the whole document with a browser-like tokenizer.
+
+    Tags, attributes, <script> and <style> bodies are all inspected from the parsed tokens,
+    never with regex over raw HTML, so quoting, spacing, case or data-* look-alikes cannot
+    make the verifier and the browser disagree.
+    """
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=False)
         self.errors: List[str] = []
         self.engine_scripts = 0
-        self.allowed_json_ids = {"guide-meta", "quiz-data"}
+        self.executable_scripts: List[str] = []
+        self.csp_policies: List[str] = []
         self.seen_json_ids: set = set()
-        self.in_svg_stack = 0
+        self.foreign_depth = 0
+        self._raw: Optional[Tuple[str, bool]] = None
+        self._buf: List[str] = []
+
+    # html.parser enters raw-text mode for <script>/<style> right after handle_starttag;
+    # browsers do not inside <svg>/<math>, where markup like <img> breaks back out into HTML.
+    def set_cdata_mode(self, elem: str, *args: Any, **kwargs: Any) -> None:
+        if self.foreign_depth:
+            return
+        super().set_cdata_mode(elem, *args, **kwargs)
+
+    def handle_startendtag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        t = tag.lower()
+        # Browsers ignore the "/" of <script/> and <style/>: the element stays open.
+        if t in ("script", "style") and not self.foreign_depth:
+            self.handle_starttag(tag, attrs)
+            self.set_cdata_mode(t)
+            return
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+    def _err(self, msg: str) -> None:
+        if msg not in self.errors:
+            self.errors.append(msg)
 
     def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
         t = tag.lower()
         attr_map = {k.lower(): (v or "") for k, v in attrs}
 
-        if t == "svg":
-            self.in_svg_stack += 1
+        if t in _FOREIGN_ROOTS:
+            self.foreign_depth += 1
 
-        if t in ("iframe", "embed", "object"):
-            self.errors.append(
-                f"HTML security: forbidden <{t}> tag. → AI Fix: remove <{t}> and use native HTML/SVG."
-            )
+        if t in _FORBIDDEN_TAGS:
+            self._err(f"HTML security: forbidden <{t}> tag. → AI Fix: remove <{t}> and use native HTML/SVG.")
+
+        if t == "meta":
+            equiv = attr_map.get("http-equiv", "").strip().lower()
+            if equiv == "refresh":
+                self._err("HTML security: forbidden <meta http-equiv='refresh'>. → AI Fix: remove it.")
+            elif equiv == "content-security-policy":
+                self.csp_policies.append(attr_map.get("content", ""))
+
+        if t in ("animate", "set") and attr_map.get("attributename", "").lower() in ("href", "xlink:href"):
+            self._err(f"SVG security: <{t}> may not animate href. → AI Fix: remove the animation.")
 
         if t == "script":
-            stype = attr_map.get("type", "").lower()
+            stype = attr_map.get("type", "").split(";", 1)[0].strip().lower()
             sid = attr_map.get("id", "")
+            is_json = stype == "application/json" and sid in _JSON_SCRIPT_IDS and "src" not in attr_map
             if "src" in attr_map:
-                self.errors.append(
+                self._err(
                     f"Security/Offline: forbidden <script src='{attr_map['src']}'>. → AI Fix: no external scripts allowed."
                 )
-            elif stype.split(";", 1)[0].strip() == "application/json" and sid in self.allowed_json_ids:
+            elif is_json:
                 if sid in self.seen_json_ids:
-                    self.errors.append(
-                        f"HTML security: duplicate <script id='{sid}'>. → AI Fix: keep a single JSON block per id."
-                    )
+                    self._err(f"HTML security: duplicate <script id='{sid}'>. → AI Fix: keep a single JSON block per id.")
                 self.seen_json_ids.add(sid)
             else:
                 self.engine_scripts += 1
                 if self.engine_scripts > 1:
-                    self.errors.append(
+                    self._err(
                         "HTML security: extra <script> detected outside the template engine. "
                         "→ AI Fix: do not write <script> blocks inside content slots."
                     )
+            self._raw, self._buf = ("script", is_json), []
+        elif t == "style":
+            self._raw, self._buf = ("style", False), []
 
         for k, v in attrs:
             kl = k.lower()
-            val = (v or "").strip()
+            val = v or ""
             if kl.startswith("on"):
-                self.errors.append(
+                self._err(
                     f"DOM security: forbidden inline event handler '{k}=' on <{t}>. "
                     "→ AI Fix: remove inline handlers from content slots."
                 )
-            if kl == "style" and re.search(r"url\(\s*[\"']?(?:https?:)?//|@import", val, re.IGNORECASE):
-                self.errors.append(
-                    f"Offline CSS: external url()/@import in style= on <{t}>. → AI Fix: keep assets inline."
+            elif kl == "style":
+                for ref in _css_external_refs(val):
+                    self._err(f"Offline CSS: external '{ref}' in style= on <{t}>. → AI Fix: keep assets inline.")
+            elif kl in _URL_ATTRS:
+                self._check_url(t, kl, val)
+            elif kl in _SRCSET_ATTRS:
+                for url in _srcset_urls(val):
+                    self._check_url(t, kl, url)
+
+    def _check_url(self, t: str, kl: str, raw: str) -> None:
+        url = _normalize_url(raw)
+        low = url.lower()
+        scheme_m = re.match(r"([a-z][a-z0-9+.-]*):", low)
+        scheme = scheme_m.group(1) if scheme_m else ""
+        if scheme in ("javascript", "vbscript"):
+            self._err(
+                f"URL security: forbidden URI scheme '{raw}' on <{t} {kl}=...>. "
+                "→ AI Fix: use '#id' anchors or safe relative links."
+            )
+        elif scheme == "data":
+            mime = low[5:].split(",", 1)[0].split(";", 1)[0].strip()
+            # SVG run as an <img>/<source> is a static picture; anywhere else it can run script.
+            ok = mime.startswith("image/") and (mime != "image/svg+xml" or t in ("img", "source"))
+            if not ok:
+                self._err(
+                    f"URL security: forbidden data: URI '{raw[:60]}' on <{t} {kl}=...>. "
+                    "→ AI Fix: only data:image/* is allowed (SVG only inside <img>)."
                 )
-            if kl in ("href", "src", "data", "poster", "formaction", "xlink:href"):
-                normalized_scheme = re.sub(r"[\s\x00-\x1f]+", "", val).lower()
-                if normalized_scheme.startswith(("javascript:", "vbscript:", "data:text/html")):
-                    self.errors.append(
-                        f"URL security: forbidden URI scheme '{val}' on <{t} {k}=...>. "
-                        "→ AI Fix: use '#id' anchors or safe relative links."
-                    )
+        elif t not in _NAV_LINK_TAGS and _EXTERNAL_URL_RE.match(url):
+            self._err(f"Offline: forbidden external asset '{raw}'. → AI Fix: keep all CSS, fonts, and SVGs 100% inline.")
+
+    def handle_data(self, data: str) -> None:
+        if self._raw is not None:
+            self._buf.append(data)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "svg" and self.in_svg_stack > 0:
-            self.in_svg_stack -= 1
+        t = tag.lower()
+        if t in _FOREIGN_ROOTS and self.foreign_depth:
+            self.foreign_depth -= 1
+        if self._raw is not None and t == self._raw[0]:
+            self._flush_raw()
+
+    def _flush_raw(self) -> None:
+        if self._raw is None:
+            return
+        kind, is_json = self._raw
+        body = "".join(self._buf)
+        self._raw, self._buf = None, []
+        if kind == "style":
+            for ref in _css_external_refs(body):
+                self._err(f"Offline CSS: forbidden external asset '{ref}'. → AI Fix: remove external URLs from CSS.")
+        elif not is_json:
+            self.executable_scripts.append(body)
+            if _DANGEROUS_JS_RE.search(body):
+                self._err(
+                    "DOM security: forbidden innerHTML/outerHTML/insertAdjacentHTML/document.write/eval usage. "
+                    "→ AI Fix: use createElement and textContent."
+                )
+
+    def close(self) -> None:
+        super().close()
+        self._flush_raw()  # an unterminated <script>/<style> still runs/applies to the end of file
+
+
+def csp_script_hash(body: str) -> str:
+    """CSP source expression for an inline script, as browsers compute it (UTF-8, LF newlines)."""
+    digest = hashlib.sha256(body.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8")).digest()
+    return "'sha256-" + base64.b64encode(digest).decode("ascii") + "'"
+
+
+def audit_csp(policies: List[str], executable_scripts: List[str]) -> Tuple[List[str], List[str]]:
+    """The engine script must be allowed by hash, not by 'unsafe-inline' (P1)."""
+    errors: List[str] = []
+    warnings: List[str] = []
+    if not policies:
+        warnings.append("CSP: no Content-Security-Policy <meta>. → AI Fix: rebuild with the current build_guide.py.")
+        return errors, warnings
+    for policy in policies:
+        directives = {d.strip().split(None, 1)[0].lower(): d.strip() for d in policy.split(";") if d.strip()}
+        script_src = directives.get("script-src", directives.get("default-src", ""))
+        sources = script_src.split()[1:]
+        hashes = {s for s in sources if s.lower().startswith("'sha256-")}
+        if not hashes:
+            if "'unsafe-inline'" in sources:
+                warnings.append(
+                    "CSP: script-src allows 'unsafe-inline', so any script that slips through runs. "
+                    "→ AI Fix: rebuild with the current build_guide.py (pins the engine by sha256)."
+                )
+            continue
+        for body in executable_scripts:
+            if csp_script_hash(body) not in hashes:
+                errors.append(
+                    "CSP: an inline <script> does not match the script-src sha256 hash, so the browser will block it "
+                    "(edited engine or injected script). → AI Fix: rebuild the guide from its slots."
+                )
+                break
+    return errors, warnings
 
 
 def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
@@ -218,46 +426,20 @@ def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
     if "@media print" not in raw_html:
         errors.append("Structure: missing @media print rules for the A4 cheat-sheet.")
 
-    # <pre>/<code> are NOT inert in HTML5: tags inside them render and run, so they are audited too.
-    # Legit code samples are entity-escaped (&lt;script&gt;) and never match these checks.
-    non_code_html = re.sub(r"<script\b([^>]*)>.*?</script\s*>", r"<script\1></script>", raw_html, flags=re.DOTALL | re.IGNORECASE)
-
-    ext_attr_refs = re.findall(
-        r'<(?:script|img|iframe|link|video|audio|source|object|embed)\b[^>]*\b(?:src|href|data|poster)=["\']\s*((?:https?:)?//[^"\']+)["\']',
-        non_code_html,
-        flags=re.IGNORECASE,
-    )
-    for url in ext_attr_refs:
-        errors.append(f"Offline: forbidden external asset '{url}'. → AI Fix: keep all CSS, fonts, and SVGs 100% inline.")
-
-    for style_body in re.findall(r"<style\b[^>]*>(.*?)</style>", raw_html, flags=re.DOTALL | re.IGNORECASE):
-        css_urls = re.findall(
-            r'(?:@import\s+(?:url\()?\s*["\']?((?:https?:)?//[^"\')\s]+)|url\(\s*["\']?((?:https?:)?//[^"\')\s]+))',
-            style_body,
-            flags=re.IGNORECASE,
+    # One tokenizer pass audits tags, attributes and <script>/<style> bodies (see _StructureSecurityParser).
+    # <pre>/<code> are NOT inert in HTML5, so code samples are audited too; legit ones are entity-escaped.
+    if not html_parser_is_browser_accurate():
+        warnings.append(
+            "Security audit: this Python's html.parser predates the 2025 security releases and may parse "
+            "<script>/<style> differently from browsers. → Fix: update Python to its latest patch release."
         )
-        for tup in css_urls:
-            url = next((u for u in tup if u), "")
-            errors.append(f"Offline CSS: forbidden external asset '{url}'. → AI Fix: remove external URLs from CSS.")
-
     sec_parser = _StructureSecurityParser()
-    sec_parser.feed(non_code_html)
+    sec_parser.feed(raw_html)
     sec_parser.close()
     errors.extend(sec_parser.errors)
-
-    for sc_m in re.finditer(r"<script\b([^>]*)>(.*?)</script\s*>", raw_html, flags=re.DOTALL | re.IGNORECASE):
-        attrs, body = sc_m.group(1), sc_m.group(2)
-        tm = re.search(r"""\btype=["']?([^"'\s>]+)""", attrs, re.IGNORECASE)
-        if tm and tm.group(1).split(";", 1)[0].strip().lower() == "application/json":
-            continue
-        if re.search(
-            r"\.(?:innerHTML|outerHTML)\s*[+]?=|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(|\beval\s*\(|\bnew\s+Function\s*\(",
-            body,
-        ):
-            errors.append(
-                "DOM security: forbidden innerHTML/outerHTML/insertAdjacentHTML/document.write/eval usage. "
-                "→ AI Fix: use createElement and textContent."
-            )
+    csp_err, csp_warn = audit_csp(sec_parser.csp_policies, sec_parser.executable_scripts)
+    errors.extend(csp_err)
+    warnings.extend(csp_warn)
 
     for idx, svg_body in enumerate(re.findall(r"<svg\b.*?</svg>", raw_html, flags=re.DOTALL | re.IGNORECASE), start=1):
         bad_color = re.search(
@@ -286,6 +468,26 @@ def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
             errors.append(
                 f"Practice Exercise #{ex_idx}: data-ref='{ref}' does not match any element id. "
                 f"→ AI Fix: use the id of an existing <section class=\"card\" id=\"t-...\">."
+            )
+        # The engine needs .check + .feedback to wire the activity (no Reset/theory link otherwise),
+        # and an exercise with no gradable field would always report "All correct".
+        tag_classes = [
+            ((_attr_val(tag, "class") or "").split(), tag)
+            for tag in re.findall(r"<[a-zA-Z][^>]*>", ex_html)
+        ]
+        for needed, fix in (("check", '<button class="btn primary check" type="button">'),
+                            ("feedback", '<div class="feedback"></div>')):
+            if not any(needed in cls for cls, _ in tag_classes):
+                errors.append(f"Practice Exercise #{ex_idx}: missing .{needed}. → AI Fix: add {fix}.")
+        gradable = sum(
+            1 for cls, tag in tag_classes
+            if _attr_val(tag, "data-ans") is not None
+            and ("slot" in cls or re.match(r"<(?:input|select)\b", tag, re.IGNORECASE))
+        )
+        if not gradable:
+            errors.append(
+                f"Practice Exercise #{ex_idx}: no gradable field. → AI Fix: add a .slot[data-ans], "
+                "input.field[data-ans] or select.field[data-ans]."
             )
         chip_vals = set()
         for span_tag in re.findall(r"<span\b[^>]*>", ex_html, flags=re.IGNORECASE):

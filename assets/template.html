@@ -320,7 +320,7 @@
     return node;
   }
 
-  // Index sidebar, search filter (/), mobile backdrop & Escape, theme & dual-mode print
+  // Index sidebar, search filter (/), mobile backdrop & Escape, theme
   const sidebar = $('#sidebar');
   const backdrop = $('#sidebarBackdrop');
   const btnIndex = $('#btnToggleIndex');
@@ -375,18 +375,32 @@
   if (load().theme === 'dark') applyTheme('dark');
   btnTheme.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
 
-  // 1-click Copy button on theory & cheat-sheet <pre> blocks
+  // 1-click Copy button on theory & cheat-sheet <pre> blocks.
+  // file:// is not a secure context in every browser: fall back to execCommand, then to selecting the code.
+  const copyText = async text => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = el('textarea', { 'aria-hidden': 'true', readonly: '' });
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  };
   $$('#teoria pre, #xuleta pre').forEach(pre => {
     const wrap = el('div', { className: 'pre-wrap' });
     pre.parentNode.insertBefore(wrap, pre);
     wrap.append(pre);
     const btn = el('button', { type: 'button', className: 'copy-btn', text: UI.copy });
     btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(pre.textContent.trim());
+      if (await copyText(pre.textContent.trim())) {
         btn.textContent = UI.copied;
         setTimeout(() => { btn.textContent = UI.copy; }, 1400);
-      } catch (e) {}
+      } else {
+        window.getSelection()?.selectAllChildren(pre.querySelector('code') || pre);  // ready for Ctrl/Cmd+C
+      }
     });
     wrap.append(btn);
   });
@@ -403,6 +417,7 @@
 
   // Block 2 · exercises (.chip[data-val] + .slot[data-ans] | input/select[data-ans]) + auto Reset + Enter key
   let picked = null;
+  let dragged = null;  // chip being dragged: drops only accept chips of their own exercise, never free text
   // Anti-bias: chips and dropdown options render in random order, never matching the gap order
   const shuffleChildren = (parent, items, avoid) => {
     if (items.length < 2) return;
@@ -423,6 +438,9 @@
     $$('select', ex).forEach(sel => {
       const opts = [...sel.options].filter(o => o.value !== '');
       shuffleChildren(sel, opts, opts);
+      // Never start on an answer: add an empty placeholder when the author left none, and select it
+      if (opts.length === sel.options.length) sel.insertBefore(el('option', { value: '', text: '—' }), sel.firstChild);
+      sel.value = '';
     });
   });
   $$('.exercise').forEach(ex => {
@@ -435,7 +453,8 @@
     };
     chips.forEach(c => {
       c.draggable = true; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
-      c.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', c.dataset.val));
+      c.addEventListener('dragstart', e => { dragged = c; e.dataTransfer.setData('text/plain', c.dataset.val); });
+      c.addEventListener('dragend', () => { dragged = null; });
       const pick = () => {
         const on = picked !== c;
         $$('.chip.selected').forEach(x => { x.classList.remove('selected'); x.setAttribute('aria-pressed', 'false'); });
@@ -461,8 +480,11 @@
       s.addEventListener('dragleave', () => s.classList.remove('over'));
       s.addEventListener('drop', e => {
         e.preventDefault(); s.classList.remove('over');
+        const src = dragged;
+        dragged = null;
+        if (!src || !ex.contains(src)) return;
         if (picked) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
-        fill(e.dataTransfer.getData('text/plain'));
+        fill(src.dataset.val);
       });
       s.addEventListener('click', place);
       s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(); } });
@@ -496,8 +518,9 @@
     const resetBtn = el('button', { type: 'button', className: 'btn', text: UI.resetEx });
     resetBtn.addEventListener('click', () => {
       slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
+      if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
       inputs.forEach(i => {
-        if (i.tagName === 'SELECT') i.selectedIndex = 0; else i.value = '';
+        i.value = '';  // selects fall back to their empty placeholder
         i.classList.remove('ok', 'err');
       });
       fb.className = 'feedback'; fb.textContent = '';
@@ -692,7 +715,7 @@
   btnSubmitExam.addEventListener('click', submitExam);
 
   $('#btnExportAnki').addEventListener('click', () => {
-    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\t\r\n]+/g, ' ').trim();
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();
     const lines = ['#separator:tab', '#html:true', '#tags column:3'];
     QUIZ.forEach(q => {
       const front = `[L${q.level}] ${esc(q.q)}<br><br>` + q.options.map(o => `• ${esc(o)}`).join('<br>');

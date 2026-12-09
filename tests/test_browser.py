@@ -1,0 +1,156 @@
+"""Real-browser runtime tests for assets/template.html (P1 CSP hash, R4 copy, R6 Block 2).
+
+Runs the compiled example in every engine available: headless Chrome/Chromium/Edge (CI on
+Linux, Windows and macOS) and, on macOS, WebKit through tests/webkit_dump.swift. Skips when
+none is installed. tests/fixtures/browser_checks.js is injected after the engine with its own
+sha256 added to the CSP, plus one unhashed script that the CSP must block.
+"""
+
+from __future__ import annotations
+
+import html
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+SKILL_DIR = Path(__file__).resolve().parent.parent
+
+
+def _load(name: str, rel: str):
+    spec = importlib.util.spec_from_file_location(name, SKILL_DIR / rel)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+builder = _load("build_guide_b", "scripts/build_guide.py")
+verifier = _load("verify_html_quiz_b", "scripts/verify_html_quiz.py")
+
+# Two extra activities: exA/exB test cross-exercise drops; exB's <select> has no empty option.
+FIXTURE_EXERCISES = """
+<div class="exercise" id="exA" data-ref="t-lifecycle">
+  <p>A: <span class="slot" data-ans="alpha"></span></p>
+  <div class="chip-bank"><span class="chip" data-val="alpha">alpha</span><span class="chip" data-val="beta">beta</span></div>
+  <button class="btn primary check" type="button">Check</button><div class="feedback"></div>
+</div>
+<div class="exercise" id="exB" data-ref="t-lifecycle">
+  <p>B: <span class="slot" data-ans="gamma"></span>
+  <select class="field" data-ans="x"><option value="x">x</option><option value="y">y</option></select></p>
+  <div class="chip-bank"><span class="chip" data-val="gamma">gamma</span><span class="chip" data-val="delta">delta</span></div>
+  <button class="btn primary check" type="button">Check</button><div class="feedback"></div>
+</div>
+"""
+ROGUE_SCRIPT = "<script>document.documentElement.dataset.rogue = '1';</script>"
+
+
+def _chrome_binary() -> Optional[str]:
+    candidates = [
+        os.environ.get("CHROME_BIN"),
+        shutil.which("google-chrome"), shutil.which("google-chrome-stable"),
+        shutil.which("chromium"), shutil.which("chromium-browser"), shutil.which("chrome"),
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    ]
+    return next((c for c in candidates if c and Path(c).exists()), None)
+
+
+def _engines() -> List[str]:
+    found = []
+    if _chrome_binary():
+        found.append("chrome")
+    if sys.platform == "darwin" and shutil.which("swift"):
+        found.append("webkit")
+    only = os.environ.get("STUDY_GUIDES_BROWSER")
+    return [e for e in found if not only or e == only]
+
+
+def _dump_dom(engine: str, page: Path, workdir: Path) -> str:
+    if engine == "chrome":
+        cmd = [
+            _chrome_binary(), "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+            "--no-default-browser-check", f"--user-data-dir={workdir / 'profile'}",
+            "--virtual-time-budget=5000", "--dump-dom", page.as_uri(),
+        ]
+    else:
+        cmd = ["swift", str(SKILL_DIR / "tests" / "webkit_dump.swift"), str(page), "1.5"]
+    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=180)
+    if res.returncode != 0:
+        raise AssertionError(f"{engine} failed ({res.returncode}): {res.stderr[-800:]}")
+    return res.stdout
+
+
+def _build_fixture(workdir: Path) -> Path:
+    src = (SKILL_DIR / "examples" / "cs_acid_transactions.slots.txt").read_text(encoding="utf-8")
+    src = src.replace("<!-- @slot quiz -->", FIXTURE_EXERCISES + "\n<!-- @slot quiz -->", 1)
+    slots = workdir / "fixture.slots.txt"
+    slots.write_text(src, encoding="utf-8")
+    page = workdir / "fixture.html"
+    builder.build(slots, page, quiet=True)
+    checks = (SKILL_DIR / "tests" / "fixtures" / "browser_checks.js").read_text(encoding="utf-8")
+    doc = page.read_text(encoding="utf-8")
+    doc = re.sub(r"(script-src 'sha256-[^']+')", lambda m: f"{m.group(1)} {verifier.csp_script_hash(checks)}", doc, count=1)
+    doc = doc.replace("</body>", f"{ROGUE_SCRIPT}\n<script>{checks}</script>\n</body>", 1)
+    page.write_text(doc, encoding="utf-8", newline="\n")
+    return page
+
+
+class BrowserRuntime(unittest.TestCase):
+    results: Dict[str, Dict[str, object]] = {}
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        engines = _engines()
+        if os.environ.get("REQUIRE_CHROME") and "chrome" not in engines:
+            raise RuntimeError("REQUIRE_CHROME is set but no headless Chrome/Chromium/Edge was found")
+        if not engines:
+            raise unittest.SkipTest("no headless Chrome/Chromium/Edge or macOS WebKit (swift) available")
+        cls._tmp = tempfile.TemporaryDirectory()
+        workdir = Path(cls._tmp.name)
+        page = _build_fixture(workdir)
+        for engine in engines:
+            dom = _dump_dom(engine, page, workdir)
+            found = re.findall(r'<pre id="__checks">(.*?)</pre>', dom, re.DOTALL)
+            m = found[-1] if found else None
+            cls.results[engine] = json.loads(html.unescape(m)) if m else {"error": "no #__checks in DOM (engine or checks script did not run)"}
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        if hasattr(cls, "_tmp"):
+            cls._tmp.cleanup()
+
+    def _check(self, *keys: str) -> None:
+        for engine, res in self.results.items():
+            with self.subTest(engine=engine):
+                self.assertNotIn("error", res, res.get("error"))
+                for key in keys:
+                    self.assertIs(res.get(key), True, f"{engine}: {key} -> {res}")
+
+    def test_engine_runs_and_unhashed_script_is_blocked(self) -> None:  # P1
+        self._check("engineRan", "unhashedScriptBlocked")
+
+    def test_select_starts_on_placeholder(self) -> None:  # R6.2
+        self._check("selectsStartEmpty")
+
+    def test_drop_only_accepts_chips_of_same_exercise(self) -> None:  # R6.1
+        self._check("crossExerciseDropRejected", "freeTextDropRejected", "sameExerciseDropAccepted")
+
+    def test_reset_clears_picked_chip_and_fields(self) -> None:  # R6.3
+        self._check("resetClearsPickedChip", "resetClearsFields")
+
+    def test_copy_without_clipboard_api(self) -> None:  # R4
+        self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")
+
+
+if __name__ == "__main__":
+    unittest.main()

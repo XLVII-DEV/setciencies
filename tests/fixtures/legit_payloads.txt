@@ -1,0 +1,14 @@
+# One payload per line, injected before </body> of a freshly built guide: each MUST add NO verifier error.
+# Guards against over-blocking content that study guides legitimately use.
+<pre><code>&lt;script src="https://cdn.example/x.js"&gt;&lt;/script&gt; eval(x); el.innerHTML = s;</code></pre>
+<p>Use <code>//</code> for comments in C, and see <a href="https://developer.mozilla.org/">MDN</a>.</p>
+<a href="#t-lifecycle">Back to theory</a>
+<img src="data:image/png;base64,iVBORw0KGgo=" alt="dot">
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E" alt="icon">
+<img srcset="data:image/png;base64,AA 1x, data:image/png;base64,BB 2x" alt="x">
+<p style="color:var(--ink);border:1px solid var(--border-strong)">Styled paragraph</p>
+<svg viewBox="0 0 10 10" role="img" aria-label="x"><style>.a{fill:var(--accent)}</style><rect class="a" width="10" height="10"/></svg>
+<svg viewBox="0 0 10 10"><a href="#t-lifecycle"><text x="1" y="9" style="fill:var(--ink)">t</text></a></svg>
+<math><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
+<p>Scheme names in prose: http:// and javascript: are just words here.</p>
+<details class="oral-check"><summary>Q?</summary><div class="oral-ans">A</div></details>
