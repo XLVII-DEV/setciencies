@@ -624,3 +624,43 @@ class ShowcaseLanding(unittest.TestCase):  # H5
         name = re.search(r"^name:\s*(\S+)", (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"), re.M).group(1)
         self.assertIn(f"npx skills add XLVII-DEV/{name}", self.html)
         self.assertIn(f"~/.agents/skills/{name}", self.html)
+
+
+class PatchAndAppend(unittest.TestCase):  # M3
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.guide = self.tmp / "g.html"
+        builder.build(EXAMPLE, self.guide, quiet=True)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _run(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(SKILL_DIR / "scripts" / "build_guide.py"), "--guide", str(self.guide), *args],
+                              capture_output=True, text=True)
+
+    def _q(self, qid: str) -> Path:
+        f = self.tmp / f"{qid}.json"
+        f.write_text(json.dumps([{"id": qid, "level": 2, "q": "Which command persists every pending change?",
+                                  "options": ["COMMIT", "ROLLBACK", "SAVEPOINT", "RELEASE"], "correct": 0,
+                                  "why": "COMMIT makes the changes durable. ROLLBACK discards them instead."}]), encoding="utf-8")
+        return f
+
+    def test_patch_slot_and_append_quiz(self) -> None:
+        sheet = self.tmp / "sheet.html"
+        sheet.write_text("<table><tr><td>Nova xuleta de prova</td></tr></table>", encoding="utf-8")
+        res = self._run("--patch-slot", "cheat-sheet", str(sheet), "--append-quiz", str(self._q("extra_1")))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        html = self.guide.read_text(encoding="utf-8")
+        self.assertIn("Nova xuleta de prova", html)
+        self.assertEqual(len(builder.json.loads(re.search(r'id="quiz-data"[^>]*>(.*?)</script>', html, re.S).group(1))), 13)
+        self.assertEqual(verifier.audit_guide_structure(html)[0], [])
+
+    def test_duplicate_id_and_failed_verify_leave_guide_untouched(self) -> None:
+        before = self.guide.read_bytes()
+        self.assertNotEqual(self._run("--append-quiz", str(self._q("n1_q1"))).returncode, 0)
+        bad = self.tmp / "bad.html"
+        bad.write_text('<img src="https://evil.example/x.png">', encoding="utf-8")
+        self.assertNotEqual(self._run("--patch-slot", "cheat-sheet", str(bad)).returncode, 0)
+        self.assertEqual(self.guide.read_bytes(), before)

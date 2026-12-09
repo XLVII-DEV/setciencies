@@ -28,8 +28,13 @@ description: >-
 3. **Read sources as Markdown, never binaries**: convert PDF/DOCX/PPTX/etc. with MarkItDown into a scratch folder, map headings with `grep`, and read only the needed sections. **For PDFs run `python3 scripts/ocr_pdf.py in.pdf -o out.md --lang es`** (any OS; auto-detects scans and OCRs them, since MarkItDown alone returns empty text for scanned PDFs; also strips captions, page numbers and table noise, saving ~15–20% of source tokens without losing body text). Commands per OS, OCR fallbacks and token budget: [references/source-ingestion.md](./references/source-ingestion.md).
 
 ### Step 1 · Edit Mode vs New Guide Mode
-- **Updating an existing guide** built with this skill:
-  Extract its editable slots instead of reading the full compiled HTML:
+- **Updating an existing guide** built with this skill — never re-read or rewrite the whole guide:
+  - *Add questions*: write only the new ones (fresh unique `id`s) to a JSON file and run
+    `python3 scripts/build_guide.py --guide "<Guide.html>" --append-quiz "<temp>/new_q.json"`.
+  - *Replace one slot* (e.g. `theory`, `cheat-sheet`): write just that slot's body and run
+    `python3 scripts/build_guide.py --guide "<Guide.html>" --patch-slot cheat-sheet "<temp>/sheet.html"`.
+  Both are repeatable, rebalance letters, re-verify and overwrite the guide only on `[PASS]` (`-o` to save elsewhere; add `--min-questions`/`--sources` as in Step 3).
+  For edits inside a slot, extract the editable slots instead of reading the full compiled HTML:
   ```bash
   python3 scripts/build_guide.py --extract "<Existing_Guide.html>" -o "<temp>/guide.slots.txt"
   ```

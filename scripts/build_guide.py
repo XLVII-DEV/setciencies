@@ -624,7 +624,7 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
         print(f"Built guide: {out_path} ({len(out.encode('utf-8'))} bytes, {len(quiz)} questions, preset={preset})")
 
 
-def extract_slots_from_html(html_path: Path, out_path: Path) -> None:
+def extract_slots_from_html(html_path: Path, out_path: Path, quiet: bool = False) -> None:
     raw = _read_text_or_exit(html_path)
     meta_m = re.search(r'<script[^>]+id=["\']guide-meta["\'][^>]*>(.*?)</script>', raw, flags=re.DOTALL | re.IGNORECASE)
     quiz_m = re.search(r'<script[^>]+id=["\']quiz-data["\'][^>]*>(.*?)</script>', raw, flags=re.DOTALL | re.IGNORECASE)
@@ -663,7 +663,48 @@ def extract_slots_from_html(html_path: Path, out_path: Path) -> None:
     ]
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n\n".join(blocks), encoding="utf-8", newline="\n")
-    print(f"Extracted slots to: {out_path} ({len(quiz)} questions)")
+    if not quiet:
+        print(f"Extracted slots to: {out_path} ({len(quiz)} questions)")
+
+
+def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[Path], out_slots: Path) -> str:
+    """Edit a compiled guide without rewriting all 6 slots: replace whole slots and/or append quiz questions.
+
+    Writes the resulting .slots.txt to out_slots and returns a one-line summary."""
+    extract_slots_from_html(guide, out_slots, quiet=True)
+    slots = parse_slots(_read_text_or_exit(out_slots))
+    done: List[str] = []
+    for name, file in patches or []:
+        key = SLOT_ALIASES.get(name.lower(), name.lower())
+        if key not in REQUIRED_SLOTS:
+            raise SystemExit(f"--patch-slot: unknown slot '{name}'. → AI Fix: use meta, hero, theory, practice, quiz or cheat-sheet.")
+        new = _read_text_or_exit(Path(file)).strip()
+        if re.search(r"<!--\s*@slot\b", new):
+            raise SystemExit(f"--patch-slot: {file} contains an @slot marker. → AI Fix: give only the slot body.")
+        slots[key] = new
+        done.append(f"{name} replaced")
+    if append_quiz:
+        quiz = _parse_json_slot(slots["quiz"], "quiz")
+        if not isinstance(quiz, list):
+            raise SystemExit("Error in @slot quiz: must be a JSON array.")
+        ids = {q.get("id") for q in quiz if isinstance(q, dict)}
+        added = 0
+        for file in append_quiz:
+            extra = _parse_json_slot(_read_text_or_exit(file), f"--append-quiz {file.name}")
+            extra = extra if isinstance(extra, list) else [extra]
+            clash = sorted({q.get("id") for q in extra if isinstance(q, dict)} & ids)
+            if clash:
+                raise SystemExit(f"--append-quiz: ids already in the guide: {', '.join(map(str, clash))}. → AI Fix: use new unique ids.")
+            ids |= {q.get("id") for q in extra if isinstance(q, dict)}
+            quiz += extra
+            added += len(extra)
+        slots["quiz"] = json.dumps(quiz, ensure_ascii=False, indent=2)
+        done.append(f"{added} questions appended ({len(quiz)} total)")
+    names = {"teoria": "theory", "practica": "practice", "xuleta": "cheat-sheet"}
+    order = ["meta", "hero", "teoria", "practica", "quiz", "xuleta"]
+    out_slots.write_text("\n\n".join(f"<!-- @slot {names.get(k, k)} -->\n{slots[k]}" for k in order) + "\n",
+                         encoding="utf-8", newline="\n")
+    return "; ".join(done) or "no changes"
 
 
 def main() -> None:
@@ -671,7 +712,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Compile or extract offline interactive HTML study guides")
     parser.add_argument("content", nargs="?", type=Path, help="Slots content file (compile mode)")
     parser.add_argument("--extract", type=Path, metavar="HTML_FILE", help="Extract editable 6 slots from a compiled HTML guide")
-    parser.add_argument("-o", "--out", type=Path, required=True, help="Output file path (.html or .slots.txt)")
+    parser.add_argument("-o", "--out", type=Path, help="Output file path (.html or .slots.txt); with --guide defaults to the guide itself")
+    parser.add_argument("--guide", type=Path, metavar="HTML_FILE",
+                        help="Edit a compiled guide in place with --patch-slot / --append-quiz (re-verified before saving)")
+    parser.add_argument("--patch-slot", nargs=2, action="append", metavar=("SLOT", "FILE"),
+                        help="With --guide: replace one whole slot with FILE's content (repeatable)")
+    parser.add_argument("--append-quiz", type=Path, action="append", metavar="JSON_FILE",
+                        help="With --guide: append the questions in JSON_FILE (array or single object) to the quiz (repeatable)")
     parser.add_argument("--min-questions", type=int, default=12, help="Minimum global question count (default: 12)")
     parser.add_argument("--min-per-level", type=int, default=None, help="Minimum per level 1/2/3 (default: max(1, min_questions // 3))")
     parser.add_argument("--sources", type=Path, nargs="+", metavar="PATH",
@@ -682,11 +729,28 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.extract:
+        if not args.out:
+            parser.error("--extract needs -o <file.slots.txt>.")
         extract_slots_from_html(args.extract, args.out)
         return
 
+    if (args.patch_slot or args.append_quiz) and not args.guide:
+        parser.error("--patch-slot and --append-quiz need --guide <compiled guide.html>.")
+    patch_dir = None
+    if args.guide:
+        if args.content:
+            parser.error("Use either a slots file or --guide, not both.")
+        if not (args.patch_slot or args.append_quiz):
+            parser.error("--guide needs at least one --patch-slot or --append-quiz.")
+        args.out = args.out or args.guide
+        patch_dir = tempfile.TemporaryDirectory()
+        args.content = Path(patch_dir.name) / "patched.slots.txt"
+        print(f"Patching {args.guide.name}: {patch_guide_slots(args.guide, args.patch_slot, args.append_quiz, args.content)}", flush=True)
+
     if not args.content:
-        parser.error("Provide either a content slots file or --extract <file.html>.")
+        parser.error("Provide either a content slots file, --extract <file.html> or --guide <file.html>.")
+    if not args.out:
+        parser.error("-o/--out is required.")
 
     if args.no_verify:
         build(args.content, args.out, balance=not args.no_balance, sources=args.sources)
