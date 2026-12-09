@@ -708,6 +708,8 @@ def main() -> None:
             "--min-per-level",
             str(min_lvl),
             "--strict-guide",
+            "--display-name",
+            args.out.name,
         ])
         if res.returncode != 0:
             tmp_path.unlink(missing_ok=True)

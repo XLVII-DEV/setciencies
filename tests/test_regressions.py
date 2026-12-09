@@ -602,3 +602,25 @@ class SavedGuidePermissions(unittest.TestCase):  # H3
             out.chmod(0o640)
             self._build(out)
             self.assertEqual(out.stat().st_mode & 0o777, 0o640)
+
+
+class ShowcaseLanding(unittest.TestCase):  # H5
+    html = (SKILL_DIR / "docs" / "index.html").read_text(encoding="utf-8")
+
+    def test_relative_links_exist(self) -> None:
+        refs = set(re.findall(r'(?:src|href|data-demo)="([^"#:]+?)"', self.html))
+        missing = [r for r in sorted(refs) if r and not (SKILL_DIR / "docs" / r).exists()]
+        self.assertEqual(missing, [])
+
+    def test_translated_demos_exist(self) -> None:
+        langs = re.findall(r'data-set-lang="(\w+)"', self.html)
+        self.assertIn("en", langs)
+        for demo in re.findall(r'data-demo="demos/(\w+)\.html"', self.html):
+            for lang in langs:
+                name = f"{demo}.html" if lang == "en" else f"{demo}.{lang}.html"
+                self.assertTrue((SKILL_DIR / "docs" / "demos" / name).exists(), name)
+
+    def test_install_commands_match_skill_name(self) -> None:
+        name = re.search(r"^name:\s*(\S+)", (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"), re.M).group(1)
+        self.assertIn(f"npx skills add XLVII-DEV/{name}", self.html)
+        self.assertIn(f"~/.agents/skills/{name}", self.html)

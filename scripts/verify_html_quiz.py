@@ -949,6 +949,7 @@ def main() -> None:
     parser.add_argument("--min-per-level", type=int, default=0, help="Minimum questions per level 1/2/3 (default: 0)")
     parser.add_argument("--strict-guide", action="store_true", help="Also verify offline purity, DOM security, dark-mode SVGs, and Block 2 solvability")
     parser.add_argument("--json", action="store_true", help="Output JSON report")
+    parser.add_argument("--display-name", help=argparse.SUPPRESS)  # build_guide.py: show the final name, not the temp file
     args = parser.parse_args()
 
     if not args.html_file.exists():
@@ -966,7 +967,7 @@ def main() -> None:
     else:
         status = "PASS" if report["ok"] else "FAIL"
         stats = report.get("stats", {})
-        print(f"[{status}] {args.html_file.name} (format={report['format']}, questions={report['count']})")
+        print(f"[{status}] {args.display_name or args.html_file.name} (format={report['format']}, questions={report['count']})")
         if stats:
             print(
                 f"  Letter distribution: {stats.get('letter_distribution')} | "

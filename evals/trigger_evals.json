@@ -10,5 +10,7 @@
   {"query": "Build a React dashboard that shows my study hours per week", "should_trigger": false},
   {"query": "Redacta la memòria de la pràctica 2 en PDF per entregar al Moodle", "should_trigger": false},
   {"query": "Arregla el bug del quiz de mi app Android: siempre marca la opción B", "should_trigger": false},
-  {"query": "Pasa estos apuntes de clase a Markdown limpio", "should_trigger": false}
+  {"query": "Pasa estos apuntes de clase a Markdown limpio", "should_trigger": false},
+  {"query": "Fes servir Setciències per fer una guia del tema 5 de Programació de serveis i processos", "should_trigger": true},
+  {"query": "Usa setciencies para crear una guía de estudio de Bases de Datos con test por niveles", "should_trigger": true}
 ]
