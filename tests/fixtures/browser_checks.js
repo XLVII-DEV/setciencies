@@ -49,6 +49,19 @@
     out.resetClearsFields = slotB.textContent === '' && $('select', exB).value === '';
     out.resetForgetsSavedAnswers = stored() === undefined;
 
+    // A10 · full mock exam: every level, timed, then a per-level/per-topic breakdown that takes focus
+    const QUIZ = JSON.parse($('#quiz-data').textContent);
+    const tabs = $$('.level-tab');
+    tabs[0].focus();
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    const mockTab = tabs.find(t => t.dataset.lvl === '0');
+    out.tabsArrowKeys = document.activeElement === mockTab && mockTab.getAttribute('aria-selected') === 'true';
+    out.mockShowsAllLevels = $$('#quizHost .quiz-card').length === QUIZ.length;
+    $('#btnExamMode').click();
+    $('#btnSubmitExam').click();
+    const report = $('#examReport');
+    out.mockReportShown = !report.hidden && $$('#examReport tr').length >= 3 && document.activeElement === report;
+
     // R4 · Copy works without the async Clipboard API (file://), else selects the code
     try {
       Object.defineProperty(navigator, 'clipboard', {

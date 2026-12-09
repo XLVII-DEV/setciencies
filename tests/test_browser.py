@@ -154,6 +154,9 @@ class BrowserRuntime(unittest.TestCase):
     def test_practice_answers_persist_with_progress_badge(self) -> None:  # A7
         self._check("practiceAnswerPersisted", "practiceBadgeShown", "resetForgetsSavedAnswers")
 
+    def test_mock_exam_and_tab_keyboard(self) -> None:  # A9 / A10
+        self._check("tabsArrowKeys", "mockShowsAllLevels", "mockReportShown")
+
     def test_copy_without_clipboard_api(self) -> None:  # R4
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")
 

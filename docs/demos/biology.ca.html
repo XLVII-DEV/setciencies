@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tKVTUC/rrDYjR3D+y5gXg11ILNusXcVcXKfB7xa8dYo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TNulBt+6/T1X7ty1AbnwHKXRbLRYpzw5rjEfyEKAfjo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Respiració cel·lular i rendiment d&#x27;ATP</title>
   <style>
     :root {
@@ -155,6 +155,14 @@
     .feedback.bad { color: var(--err); }
 
     .quiz-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 14px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .level-tab.mock { border-style: dashed; }
+    .exam-report { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface-low); font-size: 13px; }
+    .exam-report h3 { margin: 0 0 8px; font-size: 14px; }
+    .exam-report table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    .exam-report td { padding: 4px 6px; border-top: 1px solid var(--border); }
+    .exam-report td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .exam-report tr.weak td { color: var(--err); font-weight: 600; }
     .level-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .level-tab { padding: 8px 15px; background: var(--surface-low); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; font-weight: 600; color: var(--ink-muted); cursor: pointer; }
     .level-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -339,13 +347,14 @@
         <div class="eyebrow">Bloc 3 · Autoavaluació progressiva</div>
         <h2>Test en 3 nivells</h2>
         <div class="quiz-toolbar">
-          <div class="level-tabs" role="tablist">
-            <button class="level-tab" type="button" role="tab" data-lvl="1" aria-selected="true">Nivell I · Fonaments</button>
-            <button class="level-tab" type="button" role="tab" data-lvl="2" aria-selected="false">Nivell II · Aplicació</button>
-            <button class="level-tab" type="button" role="tab" data-lvl="3" aria-selected="false">Nivell III · Mestria</button>
+          <div class="level-tabs" role="tablist" aria-label="Test en 3 nivells">
+            <button class="level-tab" type="button" role="tab" data-lvl="1" aria-selected="true" aria-controls="quizHost">Nivell I · Fonaments</button>
+            <button class="level-tab" type="button" role="tab" data-lvl="2" aria-selected="false" aria-controls="quizHost" tabindex="-1">Nivell II · Aplicació</button>
+            <button class="level-tab" type="button" role="tab" data-lvl="3" aria-selected="false" aria-controls="quizHost" tabindex="-1">Nivell III · Mestria</button>
+            <button class="level-tab mock" type="button" role="tab" data-lvl="0" aria-selected="false" aria-controls="quizHost" tabindex="-1">Simulacre complet</button>
           </div>
           <div class="quiz-actions">
-            <span class="quiz-timer" id="examTimer" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span id="examTimerText"></span></span>
+            <span class="quiz-timer" id="examTimer" role="timer" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span id="examTimerText"></span></span>
             <button class="btn" type="button" id="btnExamMode" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span>Mode examen</span></button>
             <button class="btn primary" type="button" id="btnSubmitExam" hidden>Corregir examen</button>
             <button class="btn" type="button" id="btnExportAnki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Anki (.tsv)</span></button>
@@ -354,7 +363,9 @@
           </div>
         </div>
         <div class="quiz-score" id="quizScore" aria-live="polite"></div>
-        <div id="quizHost"></div>
+        <div class="exam-report" id="examReport" tabindex="-1" hidden></div>
+        <div id="quizHost" role="tabpanel"></div>
+        <div class="sr-only" id="srLive" aria-live="polite"></div>
       </section>
 
       <section class="card" id="xuleta">
@@ -376,7 +387,7 @@
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "ink-editorial", "title": "Guia d'estudi · Respiració cel·lular i rendiment d'ATP", "topbarMeta": "Biologia · Energètica cel·lular", "storageKey": "study_bio_respiration_ca_v1", "sidebarFoot": "Introducció universitària · Preset Ink Editorial", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "ink-editorial", "title": "Guia d'estudi · Respiració cel·lular i rendiment d'ATP", "topbarMeta": "Biologia · Energètica cel·lular", "storageKey": "study_bio_respiration_ca_v1", "sidebarFoot": "Introducció universitària · Preset Ink Editorial", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "bio1_q1",
@@ -587,6 +598,7 @@
 
   // Row with a button that jumps to a Block 1 theory card (by id) and leaves a "back" button there,
   // returning to `origin` (a practice exercise or a quiz question). null when the card does not exist.
+  const scrollMode = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   function theoryLink(refId, origin) {
     const refCard = refId ? document.getElementById(refId) : null;
     if (!refCard) return null;
@@ -594,7 +606,10 @@
     const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
     const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
     refBtn.addEventListener('click', () => {
-      refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      refCard.scrollIntoView({ behavior: scrollMode(), block: 'start' });
+      const h = refCard.querySelector('h2') || refCard;
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });  // keyboard / screen-reader users land on the card too
       refCard.classList.add('ref-flash');
       setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
       let back = refCard.querySelector('.ref-back');
@@ -602,7 +617,12 @@
         back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
         refCard.append(back);
       }
-      back.onclick = () => { origin.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
+      back.onclick = () => {
+        origin.scrollIntoView({ behavior: scrollMode(), block: 'center' });
+        if (!origin.hasAttribute('tabindex')) origin.tabIndex = -1;
+        origin.focus({ preventScroll: true });
+        back.remove();
+      };
     });
     return el('div', { className: 'ex-ref' }, refBtn);
   }
@@ -872,7 +892,11 @@
   const wrong = new Set(initial.wrongIds || []);
   const answered = Object.assign({}, initial.answered || {});
   const orderCache = new Map();
-  let level = 1;
+  let level = 1;  // 1–3, or 0 = full mock exam with every level
+  const inLevel = q => level === 0 || q.level === level;
+  const reportEl = $('#examReport');
+  const srLive = $('#srLive');
+  const announce = msg => { srLive.textContent = ''; setTimeout(() => { srLive.textContent = msg; }, 50); };
   let onlyWrong = false;
   let examMode = false;
   let examTimerId = null;
@@ -905,7 +929,7 @@
   }
 
   function submitExam() {
-    const subset = QUIZ.filter(q => q.level === level);
+    const subset = QUIZ.filter(inLevel);
     subset.forEach(q => {
       const pickedIdx = q.id in examPicks ? examPicks[q.id] : -1;
       const ok = pickedIdx === q.correct;
@@ -915,10 +939,44 @@
     save({ answered, wrongIds: Array.from(wrong) });
     stopExam();
     render();
+    showReport(subset);
   }
 
+  // Post-exam breakdown: score per level and per theory card ('ref'), weakest first, with links to review
+  function showReport(subset) {
+    const rows = new Map();
+    const add = (key, label, ok, refId) => {
+      const r = rows.get(key) || { label, ok: 0, total: 0, refId };
+      r.ok += ok ? 1 : 0; r.total += 1; rows.set(key, r);
+    };
+    subset.forEach(q => {
+      const ok = answered[q.id]?.ok === true;
+      add('L' + q.level, UI['level' + q.level], ok);
+      const card = q.ref ? document.getElementById(q.ref) : null;
+      if (card) add('R' + q.ref, (card.querySelector('h2') || card).textContent.trim(), ok, q.ref);
+    });
+    const okAll = subset.filter(q => answered[q.id]?.ok === true).length;
+    const table = el('table');
+    const levels = [...rows.entries()].filter(([k]) => k[0] === 'L').map(([, r]) => r);
+    const topics = [...rows.entries()].filter(([k]) => k[0] === 'R').map(([, r]) => r).sort((a, b) => a.ok / a.total - b.ok / b.total);
+    levels.concat(topics).forEach(r => {
+      const tr = el('tr', { className: r.ok / r.total < 0.6 ? 'weak' : '' }, [
+        el('td', { text: r.label }),
+        el('td', { className: 'num', text: `${r.ok} / ${r.total}` }),
+      ]);
+      table.append(tr);
+    });
+    const weak = topics.filter(r => r.ok / r.total < 0.6).map(r => theoryLink(r.refId, reportEl)).filter(Boolean);
+    const grade = subset.length ? ((okAll / subset.length) * 10).toFixed(1) : '0.0';
+    reportEl.replaceChildren(
+      el('h3', { text: `${UI.breakdown} · ${UI.grade}: ${grade}/10 (${okAll} / ${subset.length})` }), table, ...weak);
+    reportEl.hidden = false;
+    reportEl.focus();
+  }
+  const hideReport = () => { reportEl.hidden = true; reportEl.replaceChildren(); };
+
   function updateScore() {
-    const ids = QUIZ.filter(q => q.level === level).map(q => q.id);
+    const ids = QUIZ.filter(inLevel).map(q => q.id);
     const ok = ids.filter(id => answered[id]?.ok === true).length;
     const done = ids.filter(id => id in answered).length;
     const totalOk = QUIZ.filter(q => answered[q.id]?.ok === true).length;
@@ -933,8 +991,8 @@
   function render() {
     host.replaceChildren();
     const subset = examMode
-      ? QUIZ.filter(q => q.level === level)
-      : QUIZ.filter(q => q.level === level && (!onlyWrong || wrong.has(q.id)));
+      ? QUIZ.filter(inLevel)
+      : QUIZ.filter(q => inLevel(q) && (!onlyWrong || wrong.has(q.id)));
     if (!subset.length) host.append(el('p', { className: 'muted', text: onlyWrong ? UI.noWrong : UI.empty }));
     subset.forEach((q, n) => {
       const retryMode = !examMode && onlyWrong && answered[q.id]?.ok === false;
@@ -974,6 +1032,7 @@
           if (o.isCorrect) wrong.delete(q.id); else wrong.add(q.id);
           save({ answered, wrongIds: Array.from(wrong) });
           why.hidden = false;
+          announce(o.isCorrect ? `✓ ${o.txt}` : `✗ → ${q.options[q.correct]}`);
           updateScore();
         });
         wrap.append(b);
@@ -982,7 +1041,7 @@
         el('div', { className: 'quiz-q', text: `${n + 1}. ${q.q}` }),
         q.src ? el('span', { className: 'src-tag', text: q.src }) : null,
       ]);
-      const card = el('div', { className: 'quiz-card' }, [head, wrap, why]);
+      const card = el('div', { className: 'quiz-card', role: 'group', 'aria-label': `${n + 1}. ${q.q}` }, [head, wrap, why]);
       const refRow = theoryLink(q.ref, card);
       if (refRow) why.append(refRow);
       host.append(card);
@@ -990,12 +1049,25 @@
     updateScore();
   }
 
-  $$('.level-tab').forEach(tab => tab.addEventListener('click', () => {
-    stopExam();
-    $$('.level-tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-    level = Number(tab.dataset.lvl);
-    render();
-  }));
+  const tabs = $$('.level-tab');
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => {
+      stopExam();
+      hideReport();
+      tabs.forEach(t => { t.setAttribute('aria-selected', String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
+      level = Number(tab.dataset.lvl);
+      render();
+    });
+    // WAI-ARIA tabs: arrows / Home / End move between levels
+    tab.addEventListener('keydown', e => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    });
+  });
   btnOnlyWrong.addEventListener('click', () => {
     stopExam();
     onlyWrong = !onlyWrong;
@@ -1004,15 +1076,17 @@
   });
   $('#btnResetQuiz').addEventListener('click', () => {
     stopExam();
-    QUIZ.filter(q => q.level === level).forEach(q => { delete answered[q.id]; wrong.delete(q.id); orderCache.delete(q.id); });
+    hideReport();
+    QUIZ.filter(inLevel).forEach(q => { delete answered[q.id]; wrong.delete(q.id); orderCache.delete(q.id); });
     save({ answered, wrongIds: Array.from(wrong) });
     render();
   });
   btnExamMode.addEventListener('click', () => {
     if (examMode) { stopExam(); render(); return; }
+    hideReport();
     onlyWrong = false;
     btnOnlyWrong.setAttribute('aria-pressed', 'false');
-    const subset = QUIZ.filter(q => q.level === level);
+    const subset = QUIZ.filter(inLevel);
     subset.forEach(q => orderCache.delete(q.id));
     examMode = true;
     examPicks = {};
@@ -1026,6 +1100,7 @@
       // Wall-clock based: background tabs throttle setInterval, so never just decrement
       examSecs = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
       updateExamClock();
+      if (examSecs === 60 || examSecs === 10) announce(examTimerText.textContent);
       if (examSecs <= 0) submitExam();
     }, 1000);
     render();
