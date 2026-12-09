@@ -68,7 +68,7 @@ flowchart LR
     D --> E["Single Offline HTML (~60 ms)"]
 ```
 
-- **6 lightweight slots**: `@meta`, `@hero`, `@teoria`, `@practica`, `@quiz`, and `@xuleta`.
+- **6 lightweight slots**: metadata, hero, theory, practice, quiz, and A4 cheat-sheet.
 - **Single-file output**: zero CDNs, zero external fonts, works straight from `file://`.
 
 ---

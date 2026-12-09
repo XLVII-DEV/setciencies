@@ -528,15 +528,33 @@
       max-width: 48ch;
     }
 
+    .hero-grid > *, .pipeline-grid > *, .install-grid > *, .snippet-box, .prompt-box, .code-panel {
+      min-width: 0;
+    }
+
     /* Install & Prompts */
     .install-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 28px;
       align-items: start;
     }
-    .snippet-stack, .prompt-stack {
+    .snippet-stack {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .prompts-block {
+      display: grid;
+      gap: 14px;
+    }
+    .sub-head {
+      font-size: 20px;
+      margin: 0;
+    }
+    .prompt-stack {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
     .snippet-box, .prompt-box {
@@ -544,6 +562,10 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px 16px;
+    }
+    .prompt-box {
+      display: flex;
+      flex-direction: column;
     }
     .box-top {
       display: flex;
@@ -594,7 +616,7 @@
     }
 
     @media (max-width: 920px) {
-      .hero-grid, .pipeline-grid, .install-grid, .feat-grid {
+      .hero-grid, .pipeline-grid, .install-grid, .feat-grid, .snippet-stack, .prompt-stack {
         grid-template-columns: 1fr;
       }
       .feat-grid { border-left: none; }
@@ -754,7 +776,7 @@
                 <span class="step-num">1</span>
                 <div>
                   <h3>Author 6 lightweight slots</h3>
-                  <p>From PDFs, slides, notes, or codebases, the agent writes only <code>@slot meta</code>, <code>hero</code>, <code>teoria</code>, <code>practica</code>, <code>quiz</code>, and <code>xuleta</code>.</p>
+                  <p>From PDFs, slides, notes, or codebases, the agent writes only six content slots: <strong>metadata</strong>, <strong>hero</strong>, <strong>theory</strong>, <strong>practice</strong>, <strong>quiz</strong>, and <strong>cheat-sheet</strong>.</p>
                 </div>
               </li>
               <li class="step-item">
@@ -895,29 +917,32 @@ python3 -m unittest discover -s tests -v</code></pre>
             </div>
           </div>
 
-          <div class="prompt-stack">
-            <div class="prompt-box">
-              <div class="box-top">
-                <span class="box-title">Prompt · Lecture PDFs to guide</span>
-                <button class="btn small" type="button" data-copy-target="prompt1">Copy</button>
+          <div class="prompts-block">
+            <h3 class="sub-head">Example agent prompts</h3>
+            <div class="prompt-stack">
+              <div class="prompt-box">
+                <div class="box-top">
+                  <span class="box-title">Prompt · Lecture PDFs to guide</span>
+                  <button class="btn small" type="button" data-copy-target="prompt1">Copy</button>
+                </div>
+                <p class="prompt-text" id="prompt1">Use study-guides to turn my Operating Systems PDFs and lab exercises into an interactive study guide (en, undergraduate level).</p>
               </div>
-              <p class="prompt-text" id="prompt1">Use study-guides to turn my Operating Systems PDFs and lab exercises into an interactive study guide (en, undergraduate level).</p>
-            </div>
 
-            <div class="prompt-box">
-              <div class="box-top">
-                <span class="box-title">Prompt · Ink Editorial + Anki prep</span>
-                <button class="btn small" type="button" data-copy-target="prompt2">Copy</button>
+              <div class="prompt-box">
+                <div class="box-top">
+                  <span class="box-title">Prompt · Ink Editorial + Anki prep</span>
+                  <button class="btn small" type="button" data-copy-target="prompt2">Copy</button>
+                </div>
+                <p class="prompt-text" id="prompt2">Use study-guides with the ink-editorial preset to build an exam prep guide and Anki deck from my Cellular Respiration notes.</p>
               </div>
-              <p class="prompt-text" id="prompt2">Use study-guides with the ink-editorial preset to build an exam prep guide and Anki deck from my Cellular Respiration notes.</p>
-            </div>
 
-            <div class="prompt-box">
-              <div class="box-top">
-                <span class="box-title">Prompt · Extract and expand</span>
-                <button class="btn small" type="button" data-copy-target="prompt3">Copy</button>
+              <div class="prompt-box">
+                <div class="box-top">
+                  <span class="box-title">Prompt · Extract and expand</span>
+                  <button class="btn small" type="button" data-copy-target="prompt3">Copy</button>
+                </div>
+                <p class="prompt-text" id="prompt3">Extract the slots from Study_Guide_SQL.html and add 6 harder Level III edge-case questions.</p>
               </div>
-              <p class="prompt-text" id="prompt3">Extract the slots from Study_Guide_SQL.html and add 6 harder Level III edge-case questions.</p>
             </div>
           </div>
         </div>
