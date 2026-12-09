@@ -32,6 +32,13 @@ TEMPLATE = SKILL_DIR / "assets" / "template.html"
 VERIFIER = SKILL_DIR / "scripts" / "verify_html_quiz.py"
 REQUIRED_SLOTS = ("meta", "hero", "teoria", "practica", "quiz", "xuleta")
 HTML_SLOTS = ("hero", "teoria", "practica", "xuleta")
+SLOT_ALIASES = {
+    "theory": "teoria",
+    "practice": "practica",
+    "cheat-sheet": "xuleta",
+    "cheatsheet": "xuleta",
+    "sheet": "xuleta",
+}
 VALID_PRESETS = ("warm-serif", "ink-editorial", "slate-tech")
 
 _TEMPLATE_TOKEN_RE = re.compile(
@@ -195,7 +202,8 @@ def parse_slots(raw: str) -> Dict[str, str]:
     slots: Dict[str, str] = {}
     duplicates: List[str] = []
     for i in range(1, len(parts) - 1, 2):
-        key = parts[i].lower()
+        raw_key = parts[i].lower()
+        key = SLOT_ALIASES.get(raw_key, raw_key)
         if key in slots:
             duplicates.append(key)
         slots[key] = parts[i + 1].strip()
