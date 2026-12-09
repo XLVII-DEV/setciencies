@@ -477,6 +477,10 @@ class Guardrails(unittest.TestCase):  # P4 / M9
         demos = [
             ("examples/cs_acid_transactions.slots.txt", "docs/demos/acid.html"),
             ("examples/biology_cell_respiration.slots.txt", "docs/demos/biology.html"),
+            ("examples/cs_acid_transactions.ca.slots.txt", "docs/demos/acid.ca.html"),
+            ("examples/cs_acid_transactions.es.slots.txt", "docs/demos/acid.es.html"),
+            ("examples/biology_cell_respiration.ca.slots.txt", "docs/demos/biology.ca.html"),
+            ("examples/biology_cell_respiration.es.slots.txt", "docs/demos/biology.es.html"),
         ]
         with tempfile.TemporaryDirectory() as d:
             for src_rel, dst_rel in demos:

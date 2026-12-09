@@ -1,0 +1,106 @@
+<!-- @slot meta -->
+{"lang": "ca", "themePreset": "ink-editorial", "title": "Guia d'estudi · Respiració cel·lular i rendiment d'ATP", "topbarMeta": "Biologia · Energètica cel·lular", "storageKey": "study_bio_respiration_ca_v1", "sidebarFoot": "Introducció universitària · Preset Ink Editorial"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Biologia · Bioquímica <span class="src-tag">Font: Campbell cap. 9</span></div>
+<h1>Respiració cel·lular: com obtenen ATP les cèl·lules</h1>
+<p>La glucosa emmagatzema energia en enllaços C–H rics en energia, però cremar-la tota de cop faria malbé la cèl·lula. La respiració cel·lular recull els electrons de mica en mica amb <code>NADH</code> i <code>FADH₂</code> al llarg de tres etapes per fabricar <code>ATP</code> utilitzable.</p>
+<div class="summary-strip">
+  <div class="pill-box"><span class="pill-label">Equació global</span><code>C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + ~32 ATP</code></div>
+  <div class="pill-box"><span class="pill-label">Acceptor final d'electrons</span><strong>O₂</strong> (forma H₂O)</div>
+  <div class="pill-box"><span class="pill-label">Alternativa anaeròbia</span><strong>La fermentació regenera NAD⁺</strong></div>
+</div>
+
+<!-- @slot theory -->
+<section class="card" id="t-stages">
+  <div class="eyebrow">Bloc 1 · 01 <span class="src-tag">Font: Campbell cap. 9 §1–3</span></div>
+  <h2 id="h-stages">Tres etapes i on té lloc cadascuna</h2>
+  <p>La localització surt a tots els exàmens de biologia: les cèl·lules eucariotes separen la glicòlisi, al citosol, de l'oxidació mitocondrial perquè l'oxigen pugui impulsar el gradient de protons final.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 620 100" width="100%" role="img" aria-label="Tres etapes de la respiració cel·lular">
+      <rect x="4" y="18" width="176" height="64" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="92" y="45" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">1. GLICÒLISI</text>
+      <text x="92" y="65" text-anchor="middle" font-size="11" style="fill:var(--ink-muted)">Citosol · 2 ATP + 2 NADH</text>
+      <line x1="180" y1="50" x2="218" y2="50" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="218" y="18" width="184" height="64" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
+      <text x="310" y="45" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">2. CICLE DE KREBS</text>
+      <text x="310" y="65" text-anchor="middle" font-size="11" style="fill:var(--ink)">Matriu · 2 ATP + NADH/FADH₂</text>
+      <line x1="402" y1="50" x2="438" y2="50" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="438" y="18" width="178" height="64" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
+      <text x="527" y="45" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ok)">3. FOSF. OXIDATIVA</text>
+      <text x="527" y="65" text-anchor="middle" font-size="11" style="fill:var(--ink)">Membrana interna · ~28 ATP</text>
+    </svg>
+    <figcaption>Només la glicòlisi té lloc fora del mitocondri i no necessita gens d'O₂.</figcaption>
+  </figure>
+  <ol class="step-trace">
+    <li><strong>Glicòlisi (citosol)</strong>: inverteix 2 ATP per partir la glucosa de 6 carbonis en dues molècules de <strong>piruvat</strong> de 3 carbonis, amb un guany net de 2 ATP i 2 NADH.</li>
+    <li><strong>Oxidació del piruvat + cicle de Krebs (matriu)</strong>: allibera CO₂ per formar acetil-CoA i genera 2 GTP/ATP, 6 NADH i 2 FADH₂ per glucosa.</li>
+    <li><strong>Fosforilació oxidativa (crestes)</strong>: els electrons bomben H⁺ cap a l'espai intermembrana; l'<strong>ATP sintasa</strong> converteix la força protonmotriu en ~28 ATP mentre l'<strong>O₂</strong> accepta els electrons.</li>
+  </ol>
+  <div class="compare-grid">
+    <div class="compare-box bad">
+      <strong>Error habitual</strong>
+      Pensar que la fermentació existeix perquè el múscul es queda directament sense ATP. Sense O₂, la cadena de transport d'electrons s'embussa i la cèl·lula es queda sense <code>NAD⁺</code> lliure.
+    </div>
+    <div class="compare-box good">
+      <strong>Manera correcta</strong>
+      La fermentació només serveix per oxidar <code>NADH → NAD⁺</code> perquè la glicòlisi continuï donant 2 ATP a nivell de substrat sense oxigen.
+    </div>
+  </div>
+  <details class="oral-check">
+    <summary>Record actiu: què passa amb el rendiment d'ATP i el pH de l'espai intermembrana si el DNP fa forats per als protons a la membrana mitocondrial interna?</summary>
+    <div class="oral-ans">Els protons tornen a la matriu sense passar per l'ATP sintasa, el gradient d'H⁺ s'esfondra (el pH puja cap al de la matriu) i s'atura la síntesi oxidativa d'ATP, mentre el transport d'electrons s'accelera i allibera l'energia en forma de calor.</div>
+  </details>
+  <div class="key-takeaway"><strong>Idea clau:</strong> l'oxigen no entra mai directament a la glicòlisi ni al cicle de Krebs: només buida la cadena de transport d'electrons perquè el <code>NADH</code> pugui descarregar-hi els electrons.</div>
+</section>
+
+<!-- @slot practice -->
+<p>Relaciona cada etapa amb la seva localització cel·lular i l'acceptor final d'electrons.</p>
+
+<div class="exercise" data-ref="t-stages" data-hint="Citosol -> Matriu -> Membrana interna; l'O2 accepta al final" data-ok="Correcte: tens clars tots els compartiments metabòlics i l'acceptor d'electrons.">
+  <strong>1. Compartiments cel·lulars i punts de control de la respiració aeròbia</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="Citosol">Citosol</span>
+    <span class="chip" data-val="Matriu mitocondrial">Matriu mitocondrial</span>
+    <span class="chip" data-val="Membrana interna">Membrana interna</span>
+  </div>
+  <p>La glicòlisi té lloc al <span class="slot" data-ans="Citosol"></span>, el cicle de Krebs a la <span class="slot" data-ans="Matriu mitocondrial"></span> i la cadena de transport d'electrons és a la <span class="slot" data-ans="Membrana interna"></span>.</p>
+  <p>Per què les cèl·lules fan fermentació làctica en hipòxia?
+    <select class="field" data-ans="nad" aria-label="Finalitat de la fermentació">
+      <option value="">—</option>
+      <option value="krebs">Per fer funcionar el cicle de Krebs sense CO2</option>
+      <option value="nad">Per regenerar NAD+ per a la glicòlisi</option>
+      <option value="o2">Per produir O2 gasós dins la cèl·lula</option>
+    </select>
+  </p>
+  <p>Fórmula química de l'acceptor final d'electrons al complex IV: <input class="field" type="text" data-ans="O2" aria-label="Acceptor final d'electrons" placeholder="Fórmula..."></p>
+  <button class="btn primary check" type="button">Comprova</button>
+  <div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+  {"id": "bio1_q1", "level": 1, "src": "Cap. 9 §1", "q": "On té lloc la glicòlisi dins d'una cèl·lula eucariota?", "options": ["Al citosol", "Dins la matriu mitocondrial", "A les crestes de la membrana interna", "A l'espai intermembrana"], "correct": 0, "why": "Els enzims glicolítics són dissolts al citosol, fora del mitocondri. Només l'oxidació del piruvat i el cicle de Krebs entren a la matriu."},
+  {"id": "bio1_q2", "level": 1, "src": "Cap. 9 §2", "q": "Quin producte final de 3 carbonis s'obté per cada glucosa al final de la glicòlisi?", "options": ["Dues molècules d'acetil-CoA", "Dues molècules d'àcid cítric", "Dues molècules de piruvat", "Dues molècules d'oxalacetat"], "correct": 2, "why": "Partir una glucosa de 6 carbonis dona dos piruvats de 3 carbonis. L'acetil-CoA només té 2 carbonis i es forma després, dins del mitocondri."},
+  {"id": "bio1_q3", "level": 1, "src": "Cap. 9 §3", "q": "Quina molècula és l'acceptor final d'electrons al final de la cadena de transport d'electrons?", "options": ["Diòxid de carboni (CO2)", "Oxigen gasós (O2)", "El transportador oxidat NAD+", "Fosfat inorgànic (Pi)"], "correct": 1, "why": "L'oxigen és al complex IV i, per la seva alta electronegativitat, s'uneix als electrons i a l'H+ per formar aigua. El CO2 és un residu alliberat abans."},
+  {"id": "bio1_q4", "level": 1, "src": "Cap. 9 §1", "q": "Quin guany net d'ATP dona directament la glicòlisi per cada molècula de glucosa?", "options": ["32 molècules netes d'ATP", "28 molècules netes d'ATP", "4 molècules netes d'ATP", "2 molècules netes d'ATP"], "correct": 3, "why": "La glicòlisi consumeix 2 ATP a la fase d'inversió i en produeix 4 bruts, de manera que el guany net és de 2 ATP."},
+  {"id": "bio2_q1", "level": 2, "src": "Cap. 9 §4", "q": "En un esprint intens sense prou oxigen, per què les cèl·lules musculars han de convertir el piruvat en lactat?", "options": ["El lactat entra directament a l'ATP sintasa", "Per tornar a oxidar el NADH a NAD+", "Per bombar H+ cap al citosol", "El lactat té el doble d'energia que la glucosa"], "correct": 1, "why": "La glicòlisi s'atura de seguida si no hi ha NAD+ oxidat que accepti electrons. Reduir el piruvat regenera NAD+, tot i que el lactat encara conté energia desaprofitada."},
+  {"id": "bio2_q2", "level": 2, "src": "Cap. 9 §3", "q": "La major part de l'ATP de la respiració aeròbia prové de quina font d'energia directa?", "options": ["Transferències a nivell de substrat al citosol", "Fosforilació directa dins del cicle de Krebs", "La força protonmotriu quimiosmòtica d'H+", "Absorció de llum pels citocroms de membrana"], "correct": 2, "why": "L'ATP sintasa aprofita el gradient electroquímic d'H+ a través de la membrana mitocondrial interna per generar ~28 dels ~32 ATP."},
+  {"id": "bio2_q3", "level": 2, "src": "Cap. 9 §2", "q": "Quan l'oxigen baixa a zero en un cultiu de llevats, quina etapa continua funcionant?", "options": ["Glicòlisi", "Oxidació del piruvat a acetil-CoA", "El cicle de Krebs", "Fosforilació oxidativa"], "correct": 0, "why": "La glicòlisi no necessita oxigen i s'acobla a la fermentació alcohòlica per reciclar NAD+. El cicle de Krebs i el transport d'electrons s'aturen sense O2."},
+  {"id": "bio2_q4", "level": 2, "src": "Cap. 9 §2", "q": "En què es diferencia la fosforilació a nivell de substrat de la fosforilació oxidativa?", "options": ["Necessita una membrana mitocondrial interna intacta", "Consumeix O2 molecular a cada volta", "Només funciona dins dels cloroplasts", "Un enzim passa el fosfat directament a l'ADP"], "correct": 3, "why": "A la glicòlisi i al cicle de Krebs, una cinasa passa el fosfat directament d'un substrat fosforilat a l'ADP, sense cap gradient de protons."},
+  {"id": "bio3_q1", "level": 3, "src": "Cap. 9 §3", "q": "Si el cianur bloqueja de manera irreversible el complex IV (citocrom c oxidasa), què passa immediatament amb el consum d'oxigen i el NADH?", "options": ["El consum d'oxigen es dispara i el NADH baixa", "L'ATP sintasa s'accelera per buidar la cua", "S'atura el consum d'O2 i s'acumula NADH", "La glicòlisi s'atura tot i haver-hi glucosa"], "correct": 2, "why": "Bloquejar el complex IV atura la transferència d'electrons a l'O2 i congela tota la cadena anterior, de manera que els transportadors queden reduïts com a NADH."},
+  {"id": "bio3_q2", "level": 3, "src": "Cap. 9 §3", "q": "Per què cada FADH₂ dona menys ATP que el NADH per fosforilació oxidativa?", "options": ["El FADH2 no passa pel bombament del complex I", "El FADH2 cedeix els electrons directament al citosol", "El FADH2 inhibeix l'ATP sintasa per retroalimentació", "El FADH2 només porta un parell d'electrons energètics"], "correct": 0, "why": "El FADH2 entra pel complex II, que no bomba protons, així que creuen menys H+ la membrana interna que quan el NADH entra pel complex I."},
+  {"id": "bio3_q3", "level": 3, "src": "Cap. 9 §3", "q": "Un verí fa que la membrana mitocondrial interna sigui permeable als ions H⁺. Quin efecte immediat té sobre el consum d'O₂ i la calor corporal?", "options": ["L'ús d'O2 i la calor cauen a zero", "El consum d'O2 s'atura i l'ATP es duplica", "El transport d'electrons s'atura i s'acumula glucosa", "Puja el consum d'O2 i l'energia surt com a calor"], "correct": 3, "why": "El desacoblament treu la contrapressió del gradient de protons, accelera l'oxidació del NADH i la reducció de l'O2, i l'energia del gradient es dissipa com a calor en lloc d'ATP."},
+  {"id": "bio3_q4", "level": 3, "src": "Cap. 9 §5", "q": "La fosfofructocinasa (PFK) catalitza el pas compromès de la glicòlisi. Quin senyal intracel·lular inhibeix al·lostèricament la PFK?", "options": ["Una concentració elevada d'AMP amb poca energia", "Nivells alts d'ATP i de citrat", "Més concentració del substrat fructosa-6-fosfat", "Menys pressió parcial d'oxigen al múscul esquelètic"], "correct": 1, "why": "Molt ATP i citrat indiquen reserves d'energia abundants i frenen la glicòlisi a la PFK; en canvi, molt AMP activa la PFK quan falta ATP."}
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Etapa</th><th>Localització</th><th>Productes clau / Regla d'examen</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Glicòlisi</strong></td><td>Citosol</td><td>2 piruvats + 2 ATP nets + 2 NADH. Funciona amb O<sub>2</sub> o sense.</td></tr>
+    <tr><td><strong>Cicle de Krebs</strong></td><td>Matriu mitocondrial</td><td>Allibera CO<sub>2</sub>; carrega 6 NADH + 2 FADH<sub>2</sub> + 2 ATP.</td></tr>
+    <tr><td><strong>Fosf. oxidativa</strong></td><td>Membrana interna</td><td>~28 ATP pel gradient d'H<sup>+</sup>; l'O<sub>2</sub> és l'acceptor final d'electrons.</td></tr>
+    <tr><td><strong>Fermentació</strong></td><td>Citosol (anaerobi)</td><td>Només recicla NADH → NAD<sup>+</sup>; no dona cap ATP extra a part de la glicòlisi.</td></tr>
+  </tbody>
+</table>

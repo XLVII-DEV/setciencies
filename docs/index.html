@@ -725,7 +725,7 @@
         <div class="section-head">
           <div>
             <h2>Live interactive specimen</h2>
-            <p class="section-sub">Switch between two compiled examples, preview all three visual presets across light and dark mode, or test the quiz and exam engine right inside the frame.</p>
+            <p class="section-sub">Switch between two compiled examples in English, Catalan or Spanish, preview all three visual presets across light and dark mode, or test the quiz and exam engine right inside the frame.</p>
           </div>
           <a class="btn small" id="openFullGuide" href="demos/acid.html" target="_blank" rel="noopener">Open full guide</a>
         </div>
@@ -735,6 +735,12 @@
             <div class="wb-group" role="tablist" aria-label="Compiled examples">
               <button class="tab-btn" type="button" role="tab" aria-selected="true" data-demo="demos/acid.html">Databases · ACID Transactions</button>
               <button class="tab-btn" type="button" role="tab" aria-selected="false" data-demo="demos/biology.html">Biology · Cellular Respiration</button>
+            </div>
+
+            <div class="wb-group" role="group" aria-label="Guide language">
+              <button class="preset-btn" type="button" aria-pressed="true" data-set-lang="en">English</button>
+              <button class="preset-btn" type="button" aria-pressed="false" data-set-lang="ca">Català</button>
+              <button class="preset-btn" type="button" aria-pressed="false" data-set-lang="es">Castellano</button>
             </div>
 
             <div class="wb-group" role="group" aria-label="Visual presets">
@@ -972,6 +978,21 @@ python3 -m unittest discover -s tests -v</code></pre>
       const themeLabel = document.getElementById("themeLabel");
       const demoTabs = Array.from(document.querySelectorAll("[data-demo]"));
       const presetBtns = Array.from(document.querySelectorAll("[data-set-preset]"));
+      const langBtns = Array.from(document.querySelectorAll("[data-set-lang]"));
+      const LANGS = ["en", "ca", "es"];
+      let demoBase = "demos/acid";
+      let lang = "en";
+      try {
+        const savedLang = (JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {}).lang;
+        if (LANGS.includes(savedLang)) lang = savedLang;
+      } catch (_) {}
+      const demoUrl = () => demoBase + (lang === "en" ? "" : "." + lang) + ".html";
+      const loadDemo = () => {
+        const target = demoUrl();
+        if (frame.getAttribute("src") !== target) frame.setAttribute("src", target);
+        openLink.setAttribute("href", target);
+        langBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.setLang === lang ? "true" : "false"));
+      };
 
       let state = { theme: "light", preset: "ink-editorial" };
       try {
@@ -1034,16 +1055,24 @@ python3 -m unittest discover -s tests -v</code></pre>
 
       demoTabs.forEach((tab) => {
         tab.addEventListener("click", () => {
-          const target = tab.dataset.demo;
+          demoBase = tab.dataset.demo.replace(/\.html$/, "");
           demoTabs.forEach((t) => {
             t.setAttribute("aria-selected", t === tab ? "true" : "false");
           });
-          if (frame.getAttribute("src") !== target) {
-            frame.setAttribute("src", target);
-          }
-          openLink.setAttribute("href", target);
+          loadDemo();
         });
       });
+
+      langBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          lang = btn.dataset.setLang;
+          state.lang = lang;
+          saveState();
+          loadDemo();
+        });
+      });
+      state.lang = lang;
+      loadDemo();
 
       frame.addEventListener("load", syncIframeThemeAndPreset);
 

@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-preset="warm-serif">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FCvN0slg473CNJ1tfjOIXNaVC0Yq4GsYFT1KePmU6YU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Guía de estudio · Transacciones y garantías ACID</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fbf7ec; --surface: #fffdf7; --surface-low: #f4eedb; --surface-code: #ede5cf;
+      --border: #dfd6bc; --border-strong: #8a7e63; --ink: #1f2421; --ink-muted: #5a5549;
+      --accent: #8c5214; --accent-soft: #f3e6cf; --on-accent: #ffffff;
+      --ok: #146c53; --ok-bg: #dcf3ea; --err: #b42318; --err-bg: #fee4e2;
+      --font-serif: "Times New Roman", Georgia, "Iowan Old Style", Times, serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      --sidebar-w: 272px; --radius: 8px;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #141310; --surface: #1d1b17; --surface-low: #26231d; --surface-code: #2c2821;
+      --border: #3a342a; --border-strong: #7e7360; --ink: #ede8dc; --ink-muted: #aba392;
+      --accent: #e5a94c; --accent-soft: #2e2414; --on-accent: #1d1b17;
+      --ok: #4ade80; --ok-bg: #132c1f; --err: #fb7185; --err-bg: #33161b;
+    }
+    html[data-preset="ink-editorial"] {
+      --bg: #fcfaf7; --surface: #ffffff; --surface-low: #f3efe8; --surface-code: #ebe5da;
+      --border: #dcd5c7; --border-strong: #857b68; --ink: #18181b; --ink-muted: #52525b;
+      --accent: #881337; --accent-soft: #ffe4e6; --on-accent: #ffffff;
+    }
+    html[data-preset="ink-editorial"][data-theme="dark"] {
+      --bg: #121214; --surface: #1a1a1e; --surface-low: #242429; --surface-code: #2a2a30;
+      --border: #383842; --border-strong: #71717a; --ink: #f4f4f5; --ink-muted: #a1a1aa;
+      --accent: #fb7185; --accent-soft: #3b131d; --on-accent: #18181b;
+    }
+    html[data-preset="slate-tech"] {
+      --bg: #f6f8fa; --surface: #ffffff; --surface-low: #eaeef2; --surface-code: #e2e8f0;
+      --border: #d0d7de; --border-strong: #6e7781; --ink: #1f2328; --ink-muted: #57606a;
+      --accent: #0f5c73; --accent-soft: #ddf4ff; --on-accent: #ffffff;
+      --font-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+    html[data-preset="slate-tech"][data-theme="dark"] {
+      --bg: #0d1117; --surface: #161b22; --surface-low: #21262d; --surface-code: #262c36;
+      --border: #30363d; --border-strong: #6e7681; --ink: #e6edf3; --ink-muted: #8b949e;
+      --accent: #58a6ff; --accent-soft: #13233a; --on-accent: #0d1117;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; transition: background-color 180ms ease, color 180ms ease; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 60; padding: 8px 14px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); font-weight: 600; text-decoration: none; }
+    .skip-link:focus { left: 12px; }
+    h1, h2, h3, h4 { font-family: var(--font-serif); color: var(--ink); margin: 0 0 12px; line-height: 1.2; }
+    h1 { font-size: clamp(30px, 4vw, 42px); }
+    h2 { font-size: 26px; }
+    h3 { font-size: 20px; margin-top: 22px; }
+    p, li { max-width: 72ch; }
+    p { margin: 0 0 12px; }
+    ul, ol { padding-left: 22px; margin: 0 0 12px; }
+    a { color: var(--accent); }
+    code { font-family: var(--font-mono); font-size: 13px; background: var(--surface-code); padding: 2px 6px; border-radius: 5px; }
+    pre { font-family: var(--font-mono); font-size: 13px; background: var(--surface-code); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; line-height: 1.5; margin: 0 0 14px; }
+    pre code { background: none; padding: 0; }
+    .pre-wrap { position: relative; margin: 0 0 14px; }
+    .pre-wrap pre { margin: 0; padding-right: 78px; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; height: 26px; padding: 0 9px; background: var(--surface); color: var(--ink-muted); border: 1px solid var(--border-strong); border-radius: 5px; font-family: var(--font-body); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .copy-btn:hover { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+    .muted { color: var(--ink-muted); }
+    .src-tag { display: inline-block; font-family: var(--font-body); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: var(--ink-muted); background: var(--surface-low); border: 1px solid var(--border); border-radius: 4px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface-low); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: margin-left 200ms ease, opacity 180ms ease; z-index: 40; }
+    body.sidebar-collapsed .content-wrap { margin: 0 auto; }
+    body.sidebar-collapsed .sidebar { margin-left: calc(var(--sidebar-w) * -1); opacity: 0; pointer-events: none; visibility: hidden; }
+    .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 35; }
+    .sidebar-head { padding: 4px 8px 12px; border-bottom: 1px solid var(--border); font-family: var(--font-serif); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .btn.close-sidebar { display: none; height: 30px; padding: 0 8px; }
+    .nav-filter { width: 100%; height: 34px; margin-top: 10px; padding: 0 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 6px; font-family: var(--font-body); font-size: 13px; }
+    .nav-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
+    .nav-empty { font-size: 13px; margin: 10px 8px 0; }
+    .nav-link { display: block; padding: 8px 12px; border-radius: var(--radius); text-decoration: none; color: var(--ink-muted); font-size: 14px; font-weight: 500; border-left: 3px solid transparent; transition: background-color 150ms ease, color 150ms ease; }
+    .nav-link.sub { padding: 5px 12px 5px 24px; font-size: 13px; font-weight: 400; }
+    .nav-link:hover, .nav-link.active { background: var(--surface); color: var(--ink); border-left-color: var(--accent); }
+    .sidebar-foot { padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-muted); }
+
+    .main-col { flex: 1; min-width: 0; }
+    .topbar { position: sticky; top: 0; z-index: 20; height: 58px; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .topbar-left, .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .topbar-meta { font-size: 13px; color: var(--ink-muted); font-weight: 500; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; height: 36px; padding: 0 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+    .btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+    .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    html[data-theme="light"] .ico-sun { display: none; }
+    html[data-theme="dark"] .ico-moon { display: none; }
+
+    .content-wrap { max-width: 980px; margin: 0; padding: 28px 40px 64px; display: grid; gap: 24px; }
+    .block { display: grid; gap: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 16px; }
+    .pill-box { background: var(--surface-low); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; }
+    .pill-label { display: block; font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; border: 1px solid var(--border); }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+    th { background: var(--surface-low); font-family: var(--font-serif); font-size: 15px; }
+    .callout { border-left: 4px solid var(--accent); background: var(--surface-low); border-radius: var(--radius); padding: 14px 18px; margin: 14px 0; }
+    .callout.trap { border-left-color: var(--err); background: var(--err-bg); }
+    .callout.trap strong:first-child { color: var(--err); }
+    .compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 14px 0; }
+    .compare-box { border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius); padding: 12px 14px; background: var(--bg); font-size: 14px; }
+    .compare-box strong:first-child { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+    .compare-box.bad strong:first-child::before,
+    .compare-box.good strong:first-child::before { content: "\00D7"; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; flex-shrink: 0; background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
+    .compare-box.good strong:first-child::before { content: "\2713"; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .compare-box.bad { border-left-color: var(--err); }
+    .compare-box.bad strong:first-child { color: var(--err); }
+    .compare-box.good { border-left-color: var(--ok); }
+    .compare-box.good strong:first-child { color: var(--ok); }
+    ol.step-trace { counter-reset: step; list-style: none; padding-left: 0; margin: 14px 0; display: grid; gap: 10px; }
+    ol.step-trace > li { counter-increment: step; position: relative; padding: 10px 14px 10px 44px; background: var(--surface-low); border: 1px solid var(--border); border-radius: var(--radius); max-width: none; }
+    ol.step-trace > li::before { content: counter(step); position: absolute; left: 12px; top: 11px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .key-takeaway { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius); font-size: 14px; }
+    details.oral-check { border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--surface-low); padding: 12px 16px; margin: 12px 0; }
+    details.oral-check summary { font-weight: 600; cursor: pointer; color: var(--ink); }
+    details.oral-check .oral-ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); font-size: 14px; }
+    figure.diagram { margin: 14px 0; }
+    figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
+    svg text { font-family: var(--font-body); }
+
+    .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
+    .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
+    .exercise > strong:first-child { display: block; margin-bottom: 6px; }
+    .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip { padding: 6px 12px; background: var(--surface-low); border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--font-mono); font-size: 13px; cursor: grab; user-select: none; }
+    .chip.used { opacity: 0.78; border-style: dashed; }
+    .chip:hover, .chip.selected { opacity: 1; background: var(--accent); border-style: solid; border-color: var(--accent); color: var(--on-accent); }
+    .slot { display: inline-flex; align-items: center; min-width: 130px; height: 32px; padding: 0 10px; border: 1.5px dashed var(--accent); border-radius: 6px; background: var(--surface); font-family: var(--font-mono); font-size: 13px; vertical-align: middle; cursor: pointer; }
+    .slot.over { background: var(--accent-soft); }
+    .field { height: 36px; min-width: min(200px, 100%); max-width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; font-family: var(--font-mono); font-size: 14px; color: var(--ink); padding: 0 10px; }
+    .ex-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .ex-ref { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .ex-ref-btn { font-size: .9em; }
+    .card .ref-back { margin-top: 12px; }
+    .ok { border-style: solid !important; border-color: var(--ok) !important; background: var(--ok-bg) !important; color: var(--ok) !important; }
+    .err { border-style: solid !important; border-color: var(--err) !important; background: var(--err-bg) !important; color: var(--err) !important; }
+    .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 20px; }
+    .feedback.good { color: var(--ok); }
+    .feedback.bad { color: var(--err); }
+
+    .quiz-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 14px; }
+    .level-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .level-tab { padding: 8px 15px; background: var(--surface-low); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; font-weight: 600; color: var(--ink-muted); cursor: pointer; }
+    .level-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .quiz-score { font-size: 13px; font-weight: 600; color: var(--ink-muted); margin-bottom: 12px; }
+    .quiz-timer { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .quiz-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .quiz-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 16px; margin-bottom: 14px; }
+    .quiz-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .quiz-q { font-weight: 600; font-size: 15px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .quiz-opt { padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; text-align: left; font-family: var(--font-body); font-size: 14px; color: var(--ink); cursor: pointer; }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .quiz-opt.picked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .quiz-opt:disabled { cursor: default; }
+    .quiz-why { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 13px; color: var(--ink-muted); }
+
+    @media (max-width: 860px) {
+      .sidebar { position: fixed; left: 0; }
+      .btn.close-sidebar { display: inline-flex; }
+      .quiz-opts, .compare-grid { grid-template-columns: 1fr; }
+      .topbar-meta { display: none; }
+      .card { padding: 20px; }
+      .content-wrap { padding: 20px 16px 48px; }
+      table { display: block; overflow-x: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+    @media print {
+      :root, html[data-theme], html[data-preset], html[data-preset][data-theme] {
+        color-scheme: light;
+        --bg: #ffffff; --surface: #ffffff; --surface-low: #f4f4f4; --surface-code: #f4f4f4;
+        --border: #cccccc; --border-strong: #888888; --ink: #111111; --ink-muted: #444444;
+        --accent: #8c5214; --on-accent: #ffffff; --ok: #146c53; --err: #b42318;
+      }
+      html[data-preset="ink-editorial"][data-theme] { --accent: #881337; }
+      html[data-preset="slate-tech"][data-theme] { --accent: #0f5c73; }
+      .sidebar, .sidebar-backdrop, .topbar, .skip-link, #practica, #autoavaluacio, .copy-btn, .ref-back, .no-print { display: none !important; }
+      #teoria, #inici > p { display: none !important; }
+      html, body { background: #ffffff !important; color: #111111 !important; font-size: 13px; line-height: 1.45; }
+      .content-wrap { max-width: 100%; padding: 0; gap: 10px; }
+      .card { border: 1px solid #cccccc !important; background: #ffffff !important; padding: 12px 14px; }
+      tr, .callout, .compare-box, ol.step-trace > li, .key-takeaway, figure.diagram, .quiz-card { break-inside: avoid; }
+      h1 { font-size: 22px; margin-bottom: 6px; }
+      h2 { font-size: 18px; margin-bottom: 6px; }
+      th, td { padding: 6px 9px; font-size: 12px; }
+      pre, code { background: #f4f4f4 !important; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Ir al contenido</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Índice">
+    <div>
+      <div class="sidebar-head">
+        <span>Índice</span>
+        <button class="btn close-sidebar" type="button" id="btnCloseIndex" aria-label="Cerrar índice"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+      <input class="nav-filter" id="navFilter" type="search" placeholder="Filtrar secciones (/)..." aria-label="Filtrar secciones (/)...">
+      <nav aria-label="Índice">
+        <ul class="nav-list" id="navList">
+        <li><a class="nav-link" href="#inici">Inicio</a></li>
+        <li><a class="nav-link" href="#teoria">Explicación del profesor</a></li>
+        <li><a class="nav-link sub" href="#t-lifecycle">Por qué existen las transacciones y cómo se ejecutan</a></li>
+        <li><a class="nav-link sub" href="#t-isolation">Anomalías de concurrencia y niveles de aislamiento</a></li>
+        <li><a class="nav-link" href="#practica">Práctica autocompletable</a></li>
+        <li><a class="nav-link" href="#autoavaluacio">Autoevaluación I · II · III</a></li>
+        <li><a class="nav-link" href="#xuleta">Chuleta A4</a></li>
+        </ul>
+      </nav>
+      <p class="muted nav-empty" id="navEmpty" hidden>Sin coincidencias.</p>
+    </div>
+    <div class="sidebar-foot">Ejemplo canónico · Método Maestro Profesor</div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn" type="button" id="btnToggleIndex" aria-expanded="true" aria-controls="sidebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Índice</span></button>
+        <span class="topbar-meta">Informática · Bases de datos · Unidad 3</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" type="button" id="btnTheme" aria-pressed="false"><svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span id="themeLabel">Modo oscuro</span></button>
+      </div>
+    </header>
+
+    <main class="content-wrap" id="mainContent">
+      <section class="card" id="inici">
+<!-- @slot-begin:hero -->
+<div class="eyebrow">Informática · Bases de datos <span class="src-tag">Fuente: Clase 3 y Práctica 2</span></div>
+<h1>Transacciones y garantías ACID</h1>
+<p>Las consultas concurrentes y las caídas repentinas amenazan constantemente la integridad de los datos. Una transacción agrupa varias sentencias SQL en un único contrato indivisible: o todos los cambios quedan guardados con <code>COMMIT</code>, o cualquier rastro parcial desaparece con <code>ROLLBACK</code>.</p>
+<div class="summary-strip">
+  <div class="pill-box"><span class="pill-label">Contrato</span><strong>Todo o nada (Atomicidad)</strong></div>
+  <div class="pill-box"><span class="pill-label">Persistir</span><code>COMMIT</code> escribe el WAL en disco</div>
+  <div class="pill-box"><span class="pill-label">Deshacer</span><code>ROLLBACK</code> revierte el trabajo parcial</div>
+  <div class="pill-box"><span class="pill-label">Concurrencia</span><strong>4 niveles de aislamiento SQL</strong></div>
+</div>
+<!-- @slot-end:hero -->
+      </section>
+
+      <div class="block" id="teoria">
+<!-- @slot-begin:teoria -->
+<section class="card" id="t-lifecycle">
+  <div class="eyebrow">Bloque 1 · 01 <span class="src-tag">Fuente: Clase 3 p.4</span></div>
+  <h2 id="h-lifecycle">Por qué existen las transacciones y cómo se ejecutan</h2>
+  <p>Imagina que transfieres 100 € de la cuenta A a la cuenta B: sin una transacción, un corte de luz entre el cargo y el abono hace desaparecer dinero en producción.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 560 92" width="100%" role="img" aria-label="Flujo de una transacción desde BEGIN hasta COMMIT o ROLLBACK">
+      <rect x="4" y="20" width="130" height="50" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="69" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">BEGIN TRAN</text>
+      <line x1="134" y1="45" x2="204" y2="45" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="204" y="20" width="150" height="50" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
+      <text x="279" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">CARGO A + ABONO B</text>
+      <line x1="354" y1="45" x2="420" y2="45" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="420" y="20" width="134" height="50" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
+      <text x="487" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ok)">COMMIT / ROLLBACK</text>
+    </svg>
+    <figcaption>Ningún cambio se confirma (en memoria/WAL) hasta que el COMMIT tiene éxito.</figcaption>
+  </figure>
+  <h3>Ejemplo resuelto · Transferencia de 100 € paso a paso</h3>
+  <ol class="step-trace">
+    <li><strong><code>BEGIN TRANSACTION</code></strong>: el motor asigna un identificador de transacción y bloquea para escritura las filas afectadas para que ninguna otra sesión lea saldos a medias.</li>
+    <li><strong><code>UPDATE accounts SET balance = balance - 100 WHERE id = 1</code></strong>: la imagen anterior se registra en el Write-Ahead Log (WAL) antes de modificar las páginas de datos.</li>
+    <li><strong><code>UPDATE accounts SET balance = balance + 100 WHERE id = 2</code></strong>: si aquí falla una restricción o la red, el motor aplica el registro de deshacer hacia atrás.</li>
+    <li><strong><code>COMMIT</code></strong>: los registros del WAL se escriben secuencialmente en disco (Durabilidad) y ambas actualizaciones pasan a ser atómicas y visibles para todos.</li>
+  </ol>
+  <pre><code>BEGIN TRANSACTION;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+SAVEPOINT after_debit;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+-- ROLLBACK TO SAVEPOINT after_debit;  -- solo deshace el abono si hace falta
+COMMIT;</code></pre>
+  <div class="compare-grid">
+    <div class="compare-box bad">
+      <strong>Error habitual</strong>
+      Dejar un <code>BEGIN TRANSACTION</code> abierto dentro de los manejadores de errores de la aplicación sin llamar a <code>ROLLBACK</code> mantiene los bloqueos de fila indefinidamente y detiene a los demás usuarios.
+    </div>
+    <div class="compare-box good">
+      <strong>Forma correcta</strong>
+      Envuelve siempre los bloques transaccionales en <code>try { ... COMMIT; } catch { ROLLBACK; }</code> para que los bloqueos se liberen enseguida si algo falla.
+    </div>
+  </div>
+  <details class="oral-check">
+    <summary>Defensa oral: se va la luz 1 ms después de que el cliente reciba la confirmación del COMMIT. ¿Están a salvo las filas?</summary>
+    <div class="oral-ans">Sí. Gracias a la <strong>Durabilidad</strong> y al <strong>Write-Ahead Logging (WAL)</strong>, el motor garantiza que los registros llegan a disco no volátil <em>antes</em> de confirmar el COMMIT, y la recuperación tras la caída rehace las páginas de datos pendientes al reiniciar.</div>
+  </details>
+  <div class="key-takeaway"><strong>Idea clave:</strong> No confundas la <em>Atomicidad</em> (ejecución todo o nada) con la <em>Durabilidad</em> (sobrevivir a caídas una vez confirmado).</div>
+</section>
+
+<section class="card" id="t-isolation">
+  <div class="eyebrow">Bloque 1 · 02 <span class="src-tag">Fuente: Clase 3 p.9 y Práctica 2</span></div>
+  <h2 id="h-isolation">Anomalías de concurrencia y niveles de aislamiento</h2>
+  <p>Ejecutar cada transacción estrictamente una tras otra es seguro pero hunde el rendimiento. Los niveles de aislamiento SQL permiten ajustar el equilibrio exacto entre velocidad concurrente y anomalías de lectura.</p>
+  <table>
+    <thead><tr><th>Nivel de aislamiento</th><th>Lectura sucia</th><th>Lectura no repetible</th><th>Lectura fantasma</th></tr></thead>
+    <tbody>
+      <tr><td><code>READ UNCOMMITTED</code></td><td>Posible</td><td>Posible</td><td>Posible</td></tr>
+      <tr><td><code>READ COMMITTED</code></td><td>Evitada</td><td>Posible</td><td>Posible</td></tr>
+      <tr><td><code>REPEATABLE READ</code></td><td>Evitada</td><td>Evitada</td><td>Posible (estándar)</td></tr>
+      <tr><td><code>SERIALIZABLE</code></td><td>Evitada</td><td>Evitada</td><td>Evitada</td></tr>
+    </tbody>
+  </table>
+  <div class="callout trap"><strong>Trampa de examen:</strong> se suele confundir la <em>lectura no repetible</em> (el valor de una fila existente cambia entre dos lecturas) con la <em>lectura fantasma</em> (en la segunda ejecución aparece una fila nueva que cumple el <code>WHERE</code>).</div>
+  <div class="key-takeaway"><strong>Idea clave:</strong> <code>READ COMMITTED</code> bloquea las lecturas sucias; solo <code>SERIALIZABLE</code> detiene las tres anomalías según el estándar ANSI SQL.</div>
+</section>
+<!-- @slot-end:teoria -->
+      </div>
+
+      <section class="card" id="practica">
+        <div class="eyebrow">Bloque 2 · Práctica</div>
+        <h2>Actividades autocompletables</h2>
+<!-- @slot-begin:practica -->
+<p>Arrastra o toca las fichas para rellenar los huecos, elige del desplegable o escribe la palabra clave SQL y pulsa <code>Enter</code>.</p>
+
+<div class="exercise" data-ref="t-lifecycle" data-hint="BEGIN abre, ROLLBACK aborta, COMMIT confirma" data-ok="Perfecto: dominas las órdenes de control transaccional y el aislamiento.">
+  <strong>1. Completa el flujo de la transacción y el concepto de aislamiento</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="BEGIN">BEGIN</span>
+    <span class="chip" data-val="COMMIT">COMMIT</span>
+    <span class="chip" data-val="ROLLBACK">ROLLBACK</span>
+  </div>
+  <p>Abre la unidad de trabajo con <span class="slot" data-ans="BEGIN"></span>, deshazla si falla con <span class="slot" data-ans="ROLLBACK"></span> y hazla persistente si va bien con <span class="slot" data-ans="COMMIT"></span>.</p>
+  <p>Propiedad ACID que evita las lecturas sucias entre sesiones concurrentes:
+    <select class="field" data-ans="isolation" aria-label="Propiedad ACID">
+      <option value="">—</option>
+      <option value="atomicity">Atomicidad</option>
+      <option value="isolation">Aislamiento</option>
+      <option value="durability">Durabilidad</option>
+    </select>
+  </p>
+  <p>Orden SQL para crear un punto de control con nombre dentro de la transacción: <input class="field" type="text" data-ans="SAVEPOINT" aria-label="Palabra clave SQL del punto de control" placeholder="Palabra clave SQL..."></p>
+  <button class="btn primary check" type="button">Comprobar</button>
+  <div class="feedback"></div>
+</div>
+<!-- @slot-end:practica -->
+      </section>
+
+      <section class="card" id="autoavaluacio">
+        <div class="eyebrow">Bloque 3 · Autoevaluación progresiva</div>
+        <h2>Test en 3 niveles</h2>
+        <div class="quiz-toolbar">
+          <div class="level-tabs" role="tablist">
+            <button class="level-tab" type="button" role="tab" data-lvl="1" aria-selected="true">Nivel I · Fundamentos</button>
+            <button class="level-tab" type="button" role="tab" data-lvl="2" aria-selected="false">Nivel II · Aplicación</button>
+            <button class="level-tab" type="button" role="tab" data-lvl="3" aria-selected="false">Nivel III · Maestría</button>
+          </div>
+          <div class="quiz-actions">
+            <span class="quiz-timer" id="examTimer" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span id="examTimerText"></span></span>
+            <button class="btn" type="button" id="btnExamMode" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span>Modo examen</span></button>
+            <button class="btn primary" type="button" id="btnSubmitExam" hidden>Corregir examen</button>
+            <button class="btn" type="button" id="btnExportAnki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Anki (.tsv)</span></button>
+            <button class="btn" type="button" id="btnOnlyWrong" aria-pressed="false">Repasar solo errores</button>
+            <button class="btn" type="button" id="btnResetQuiz">Reiniciar nivel</button>
+          </div>
+        </div>
+        <div class="quiz-score" id="quizScore" aria-live="polite"></div>
+        <div id="quizHost"></div>
+      </section>
+
+      <section class="card" id="xuleta">
+        <div class="eyebrow">Bloque 4 · Impresión A4</div>
+        <h2>Chuleta del profesor</h2>
+<!-- @slot-begin:xuleta -->
+<table>
+  <thead><tr><th>Letra</th><th>Propiedad</th><th>Mecanismo clave y trampa de examen</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A</strong></td><td>Atomicidad</td><td>Todo o nada (<code>COMMIT</code> / <code>ROLLBACK</code>). No dejes nunca una transacción abierta en un bloque catch.</td></tr>
+    <tr><td><strong>C</strong></td><td>Consistencia</td><td>Todas las restricciones, disparadores e invariantes se cumplen antes de empezar y después del COMMIT.</td></tr>
+    <tr><td><strong>I</strong></td><td>Aislamiento</td><td><code>READ COMMITTED</code> detiene las lecturas sucias; solo <code>SERIALIZABLE</code> bloquea los fantasmas en ANSI SQL.</td></tr>
+    <tr><td><strong>D</strong></td><td>Durabilidad</td><td>La escritura secuencial del <code>WAL</code> garantiza que los datos confirmados sobreviven a un corte de luz.</td></tr>
+  </tbody>
+</table>
+<!-- @slot-end:xuleta -->
+      </section>
+    </main>
+  </div>
+</div>
+
+<script type="application/json" id="guide-meta">{"lang": "es", "themePreset": "warm-serif", "title": "Guía de estudio · Transacciones y garantías ACID", "topbarMeta": "Informática · Bases de datos · Unidad 3", "storageKey": "study_cs_acid_es_v1", "sidebarFoot": "Ejemplo canónico · Método Maestro Profesor", "ui": {"index": "Índice", "closeIndex": "Cerrar índice", "skipToContent": "Ir al contenido", "filterPlaceholder": "Filtrar secciones (/)...", "noMatches": "Sin coincidencias.", "dark": "Modo oscuro", "light": "Modo claro", "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoría", "backToActivity": "Volver a la actividad", "start": "Inicio", "theory": "Explicación del profesor", "practice": "Práctica autocompletable", "quiz": "Autoevaluación I · II · III", "sheet": "Chuleta A4", "practiceEyebrow": "Bloque 2 · Práctica", "practiceTitle": "Actividades autocompletables", "quizEyebrow": "Bloque 3 · Autoevaluación progresiva", "quizTitle": "Test en 3 niveles", "sheetEyebrow": "Bloque 4 · Impresión A4", "sheetTitle": "Chuleta del profesor", "level1": "Nivel I · Fundamentos", "level2": "Nivel II · Aplicación", "level3": "Nivel III · Maestría", "onlyWrong": "Repasar solo errores", "reset": "Reiniciar nivel", "examMode": "Modo examen", "submitExam": "Corregir examen", "timeLeft": "Tiempo", "exportAnki": "Anki (.tsv)", "score": "Nivel", "grade": "Nota", "globalScore": "Global", "toReview": "Por repasar", "noWrong": "Ningún error pendiente en este nivel.", "empty": "No hay preguntas en este nivel.", "allCorrect": "Todo correcto.", "correctCount": "correctas", "hint": "Pista"}}</script>
+<script type="application/json" id="quiz-data">[
+  {
+    "id": "n1_q1",
+    "level": 1,
+    "src": "Clase 3 p.2",
+    "q": "¿Qué propiedad ACID garantiza que o bien todas las sentencias SQL de una transacción tienen éxito o bien ninguna surte efecto?",
+    "options": [
+      "Atomicidad",
+      "Comprobaciones de consistencia",
+      "Aislamiento entre sesiones",
+      "Durabilidad del registro WAL"
+    ],
+    "correct": 0,
+    "why": "La atomicidad trata la transacción como una unidad indivisible. La consistencia valida restricciones antes y después, no el deshacer parcial."
+  },
+  {
+    "id": "n1_q2",
+    "level": 1,
+    "src": "Clase 3 p.3",
+    "q": "¿Qué orden SQL deshace todos los cambios pendientes desde el inicio de una transacción activa?",
+    "options": [
+      "COMMIT WORK inmediato",
+      "Marcar con SAVEPOINT",
+      "ROLLBACK",
+      "TRUNCATE TABLE en cascada"
+    ],
+    "correct": 2,
+    "why": "ROLLBACK descarta toda modificación no confirmada de la transacción. SAVEPOINT solo marca un punto intermedio; por sí solo no deshace nada."
+  },
+  {
+    "id": "n1_q3",
+    "level": 1,
+    "src": "Clase 3 p.4",
+    "q": "¿Qué propiedad ACID asegura que las actualizaciones confirmadas sobreviven a un corte de luz?",
+    "options": [
+      "Garantías de atomicidad",
+      "Durabilidad",
+      "Aislamiento de lectura optimista",
+      "Integridad referencial de claves"
+    ],
+    "correct": 1,
+    "why": "La durabilidad obliga a escribir el registro del COMMIT en memoria no volátil antes de confirmar. El aislamiento solo regula qué ven las sesiones concurrentes."
+  },
+  {
+    "id": "n1_q4",
+    "level": 1,
+    "src": "Clase 3 p.5",
+    "q": "¿Por qué pondrías un SAVEPOINT dentro de una transacción SQL larga?",
+    "options": [
+      "Para guardar filas intermedias en disco de forma definitiva",
+      "Para desactivar las claves foráneas en una carga masiva",
+      "Para liberar antes de tiempo todos los bloqueos de lectura",
+      "Para deshacer una parte sin perder el trabajo anterior"
+    ],
+    "correct": 3,
+    "why": "SAVEPOINT permite deshacer parcialmente (ROLLBACK TO SAVEPOINT) dentro de una misma transacción. Nada es permanente hasta el COMMIT final."
+  },
+  {
+    "id": "n2_q1",
+    "level": 2,
+    "src": "Práctica 2",
+    "q": "La sesión A lee un sueldo actualizado por la sesión B antes de que B termine o confirme. ¿Qué anomalía se ha producido?",
+    "options": [
+      "Lectura fantasma de rango",
+      "Interbloqueo circular",
+      "Lectura sucia",
+      "Actualización perdida"
+    ],
+    "correct": 2,
+    "why": "Leer datos no confirmados que aún pueden deshacerse es una lectura sucia. Las fantasma ocurren cuando filas nuevas confirmadas alteran un rango."
+  },
+  {
+    "id": "n2_q2",
+    "level": 2,
+    "src": "Práctica 2",
+    "q": "La conexión de un cliente se cae a mitad de transacción sin hacer COMMIT ni ROLLBACK. ¿Qué hace el SGBD?",
+    "options": [
+      "Confirma las escrituras tras un tiempo de espera",
+      "Ejecuta un ROLLBACK automáticamente",
+      "Deja visibles para siempre las escrituras parciales",
+      "Reconstruye los índices de las tablas bloqueadas"
+    ],
+    "correct": 1,
+    "why": "Para mantener la atomicidad y la consistencia, cualquier transacción huérfana no confirmada se deshace automáticamente al desconectarse o caerse."
+  },
+  {
+    "id": "n2_q3",
+    "level": 2,
+    "src": "Clase 3 p.9",
+    "q": "¿Cuál es el nivel de aislamiento ANSI SQL más bajo que permite lecturas sucias?",
+    "options": [
+      "SERIALIZABLE",
+      "READ COMMITTED",
+      "REPEATABLE READ",
+      "READ UNCOMMITTED"
+    ],
+    "correct": 3,
+    "why": "READ UNCOMMITTED no comprueba los bloqueos de escritura al leer. READ COMMITTED es el nivel mínimo que garantiza leer solo versiones confirmadas."
+  },
+  {
+    "id": "n2_q4",
+    "level": 2,
+    "src": "Práctica 2",
+    "q": "¿Qué distingue una lectura fantasma de una lectura no repetible en dos SELECT idénticos?",
+    "options": [
+      "Aparecen o desaparecen filas dentro del rango",
+      "Solo las consultas con SUM() pueden ver diferencias",
+      "El SGBD escala los bloqueos a nivel de tabla",
+      "Cambian valores de filas existentes sin variar el número"
+    ],
+    "correct": 0,
+    "why": "Hay lectura fantasma cuando otra sesión inserta o borra filas que cumplen tu WHERE. En la no repetible se modifica una fila ya leída."
+  },
+  {
+    "id": "n3_q1",
+    "level": 3,
+    "src": "Clase 3 p.11",
+    "q": "T1 tiene la fila 1 y espera la fila 2, mientras T2 tiene la fila 2 y espera la fila 1. ¿Cómo lo resuelve el motor?",
+    "options": [
+      "Espera indefinidamente hasta que un administrador mate el proceso",
+      "Aborta una víctima con ROLLBACK",
+      "Confirma ambas transacciones ignorando los conflictos",
+      "Baja ambas sesiones a READ UNCOMMITTED"
+    ],
+    "correct": 1,
+    "why": "El detector de interbloqueos rompe el ciclo deshaciendo la transacción víctima de menor coste para que la otra termine. Rebajar el aislamiento rompería las garantías ACID."
+  },
+  {
+    "id": "n3_q2",
+    "level": 3,
+    "src": "Clase 3 p.10",
+    "q": "¿Cómo garantizan los motores la durabilidad en el COMMIT sin escribir enseguida páginas aleatorias de 8 KB?",
+    "options": [
+      "Haciendo volcados completos de tablas cada hora",
+      "Manteniendo las páginas sucias solo en RAM volátil",
+      "Manteniendo índices secundarios B+ agrupados",
+      "Write-Ahead Logging (WAL) secuencial"
+    ],
+    "correct": 3,
+    "why": "Escribir entradas secuenciales en el WAL en el COMMIT es mucho más rápido que la E/S aleatoria de páginas y permite rehacer los cambios confirmados tras una caída."
+  },
+  {
+    "id": "n3_q3",
+    "level": 3,
+    "src": "Práctica 2",
+    "q": "Con REPEATABLE READ ANSI estricto, la sesión A lee dos veces las filas WHERE age > 30 mientras la B inserta y confirma un usuario de 35 años. ¿Qué puede pasar?",
+    "options": [
+      "Aparece una fila fantasma en la segunda lectura",
+      "El motor borra la instantánea de lectura de A",
+      "A ve modificada la edad de una fila existente",
+      "A ve un saldo sucio no confirmado"
+    ],
+    "correct": 0,
+    "why": "REPEATABLE READ estándar bloquea las filas que ha leído y evita lecturas sucias y no repetibles, pero no siempre bloquea rangos frente a filas nuevas."
+  },
+  {
+    "id": "n3_q4",
+    "level": 3,
+    "src": "Clase 3 p.6",
+    "q": "Dentro de una transacción haces INSERT A, SAVEPOINT p1, INSERT B, ROLLBACK TO SAVEPOINT p1 y luego COMMIT. ¿Qué queda en la base de datos?",
+    "options": [
+      "Se descartan por completo la fila A y la fila B",
+      "Sobreviven permanentemente la fila A y la B",
+      "Solo sobrevive la fila A",
+      "El COMMIT falla porque SAVEPOINT cierra el bloque"
+    ],
+    "correct": 2,
+    "why": "Volver a p1 deshace solo las operaciones posteriores a p1 (fila B) y mantiene el trabajo anterior (fila A) hasta que el COMMIT lo hace persistente."
+  }
+]</script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const META = JSON.parse($('#guide-meta').textContent);
+  const UI = META.ui;
+  const KEY = META.storageKey;
+  const load = () => {
+    try {
+      const p = JSON.parse(localStorage.getItem(KEY));
+      return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+    } catch (e) { return {}; }
+  };
+  const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
+  const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  function el(tag, props = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === 'className') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+    for (const ch of [].concat(children)) if (ch != null) node.append(ch);
+    return node;
+  }
+
+  // Index sidebar, search filter (/), mobile backdrop & Escape, theme
+  const sidebar = $('#sidebar');
+  const backdrop = $('#sidebarBackdrop');
+  const btnIndex = $('#btnToggleIndex');
+  const mobile = window.matchMedia('(max-width: 860px)');
+  const setCollapsed = c => {
+    document.body.classList.toggle('sidebar-collapsed', c);
+    btnIndex.setAttribute('aria-expanded', String(!c));
+    if ('inert' in sidebar) sidebar.inert = c;
+    backdrop.hidden = c || !mobile.matches;
+  };
+  setCollapsed(mobile.matches);
+  btnIndex.addEventListener('click', () => setCollapsed(!document.body.classList.contains('sidebar-collapsed')));
+  $('#btnCloseIndex').addEventListener('click', () => setCollapsed(true));
+  backdrop.addEventListener('click', () => setCollapsed(true));
+  $$('.nav-link').forEach(a => a.addEventListener('click', () => { if (mobile.matches) setCollapsed(true); }));
+  // Crossing the breakpoint (rotate/resize) must never leave the mobile backdrop blocking the page
+  mobile.addEventListener('change', () => setCollapsed(mobile.matches));
+
+  const navFilter = $('#navFilter');
+  const navEmpty = $('#navEmpty');
+  navFilter.addEventListener('input', () => {
+    const q = norm(navFilter.value);
+    let visible = 0;
+    $$('#navList li').forEach(li => {
+      const show = !q || norm(li.textContent).includes(q);
+      li.hidden = !show;
+      if (show) visible++;
+    });
+    navEmpty.hidden = visible > 0;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mobile.matches && !document.body.classList.contains('sidebar-collapsed')) {
+      setCollapsed(true);
+      btnIndex.focus();
+      return;
+    }
+    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {
+      e.preventDefault();
+      setCollapsed(false);
+      navFilter.focus();
+    }
+  });
+
+  const btnTheme = $('#btnTheme');
+  const themeLabel = $('#themeLabel');
+  const applyTheme = t => {
+    document.documentElement.setAttribute('data-theme', t);
+    themeLabel.textContent = t === 'dark' ? UI.light : UI.dark;
+    btnTheme.setAttribute('aria-pressed', String(t === 'dark'));
+    save({ theme: t });
+  };
+  if (load().theme === 'dark') applyTheme('dark');
+  btnTheme.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+  // 1-click Copy button on theory & cheat-sheet <pre> blocks.
+  // file:// is not a secure context in every browser: fall back to execCommand, then to selecting the code.
+  const copyText = async text => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = el('textarea', { 'aria-hidden': 'true', readonly: '' });
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  };
+  $$('#teoria pre, #xuleta pre').forEach(pre => {
+    const wrap = el('div', { className: 'pre-wrap' });
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.append(pre);
+    const btn = el('button', { type: 'button', className: 'copy-btn', text: UI.copy });
+    btn.addEventListener('click', async () => {
+      if (await copyText(pre.textContent.trim())) {
+        btn.textContent = UI.copied;
+        setTimeout(() => { btn.textContent = UI.copy; }, 1400);
+      } else {
+        window.getSelection()?.selectAllChildren(pre.querySelector('code') || pre);  // ready for Ctrl/Cmd+C
+      }
+    });
+    wrap.append(btn);
+  });
+
+  // Scroll-spy over full target cards/sections
+  const links = $$('.nav-link');
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-18% 0px -65% 0px' });
+  links.forEach(l => { const t = document.getElementById(l.getAttribute('href').slice(1)); if (t) spy.observe(t); });
+
+  // Block 2 · exercises (.chip[data-val] + .slot[data-ans] | input/select[data-ans]) + auto Reset + Enter key
+  let picked = null;
+  let dragged = null;  // chip being dragged: drops only accept chips of their own exercise, never free text
+  // Anti-bias: chips and dropdown options render in random order, never matching the gap order
+  const shuffleChildren = (parent, items, avoid) => {
+    if (items.length < 2) return;
+    const order = items.slice();
+    for (let tries = 0; tries < 10; tries++) {
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      if (!avoid || order.some((el, i) => el !== avoid[i])) break;
+    }
+    order.forEach(el => parent.appendChild(el));
+  };
+  $$('.exercise').forEach(ex => {
+    const slotOrder = $$('.slot', ex).map(s => norm(s.dataset.ans.split('|')[0]));
+    $$('.chip-bank', ex).forEach(bank => {
+      const items = $$('.chip', bank);
+      const byAns = slotOrder.map(a => items.find(c => norm(c.dataset.val) === a)).filter(Boolean);
+      shuffleChildren(bank, items, byAns.length === items.length ? byAns : items);
+    });
+    $$('select', ex).forEach(sel => {
+      const opts = [...sel.options].filter(o => o.value !== '');
+      shuffleChildren(sel, opts, opts);
+      // Never start on an answer: add an empty placeholder when the author left none, and select it
+      if (opts.length === sel.options.length) sel.insertBefore(el('option', { value: '', text: '—' }), sel.firstChild);
+      sel.value = '';
+    });
+  });
+  $$('.exercise').forEach(ex => {
+    const chips = $$('.chip', ex);
+    const slots = $$('.slot', ex);
+    const inputs = $$('input[data-ans], select[data-ans]', ex);
+    const syncUsed = () => {
+      const placed = new Set(slots.map(s => norm(s.textContent)).filter(Boolean));
+      chips.forEach(c => c.classList.toggle('used', placed.has(norm(c.dataset.val))));
+    };
+    chips.forEach(c => {
+      c.draggable = true; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
+      c.addEventListener('dragstart', e => { dragged = c; e.dataTransfer.setData('text/plain', c.dataset.val); });
+      c.addEventListener('dragend', () => { dragged = null; });
+      const pick = () => {
+        const on = picked !== c;
+        $$('.chip.selected').forEach(x => { x.classList.remove('selected'); x.setAttribute('aria-pressed', 'false'); });
+        picked = on ? c : null;
+        if (on) { c.classList.add('selected'); c.setAttribute('aria-pressed', 'true'); }
+      };
+      c.addEventListener('click', pick);
+      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+    slots.forEach((s, idx) => {
+      s.tabIndex = 0; s.setAttribute('role', 'button');
+      if (!s.hasAttribute('aria-label')) s.setAttribute('aria-label', `Slot ${idx + 1}`);
+      const fill = v => { s.classList.remove('ok', 'err'); s.textContent = v; syncUsed(); };
+      const place = () => {
+        if (picked && ex.contains(picked)) {
+          fill(picked.dataset.val);
+          picked.classList.remove('selected');
+          picked.setAttribute('aria-pressed', 'false');
+          picked = null;
+        } else if (s.textContent) fill('');
+      };
+      s.addEventListener('dragover', e => { e.preventDefault(); s.classList.add('over'); });
+      s.addEventListener('dragleave', () => s.classList.remove('over'));
+      s.addEventListener('drop', e => {
+        e.preventDefault(); s.classList.remove('over');
+        const src = dragged;
+        dragged = null;
+        if (!src || !ex.contains(src)) return;
+        if (picked) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
+        fill(src.dataset.val);
+      });
+      s.addEventListener('click', place);
+      s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(); } });
+    });
+    const btn = $('.check', ex);
+    const fb = $('.feedback', ex);
+    if (fb) fb.setAttribute('role', 'status');
+    if (!btn || !fb) return;
+    const validate = () => {
+      const fields = slots.concat(inputs);
+      let ok = 0;
+      fields.forEach(f => {
+        const val = norm(f.classList.contains('slot') ? f.textContent : f.value);
+        const good = Boolean(val) && f.dataset.ans.split('|').some(a => norm(a) === val);
+        f.classList.remove('ok', 'err');
+        f.classList.add(good ? 'ok' : 'err');
+        if (good) ok++;
+      });
+      const all = ok === fields.length;
+      fb.className = 'feedback ' + (all ? 'good' : 'bad');
+      fb.textContent = all
+        ? (ex.dataset.ok || UI.allCorrect)
+        : `${ok} / ${fields.length} ${UI.correctCount}` + (ex.dataset.hint ? ` · ${UI.hint}: ${ex.dataset.hint}` : '');
+    };
+    btn.addEventListener('click', validate);
+    inputs.forEach(inp => {
+      if (inp.tagName === 'INPUT') inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); validate(); } });
+    });
+    const actions = el('div', { className: 'ex-actions' });
+    btn.parentNode.insertBefore(actions, btn);
+    const resetBtn = el('button', { type: 'button', className: 'btn', text: UI.resetEx });
+    resetBtn.addEventListener('click', () => {
+      slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
+      if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
+      inputs.forEach(i => {
+        i.value = '';  // selects fall back to their empty placeholder
+        i.classList.remove('ok', 'err');
+      });
+      fb.className = 'feedback'; fb.textContent = '';
+      syncUsed();
+    });
+    actions.append(btn, resetBtn);
+    // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
+    const refCard = ex.dataset.ref ? document.getElementById(ex.dataset.ref) : null;
+    // Own row below the activity, naming the theory card it links to; the card then offers a way back.
+    if (refCard) {
+      const h2 = refCard.querySelector('h2');
+      const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
+      const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
+      refBtn.addEventListener('click', () => {
+        refCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        refCard.classList.add('ref-flash');
+        setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
+        let back = refCard.querySelector('.ref-back');
+        if (!back) {
+          back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
+          refCard.append(back);
+        }
+        back.onclick = () => { ex.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.remove(); };
+      });
+      ex.append(el('div', { className: 'ex-ref' }, refBtn));
+    }
+  });
+
+  // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export
+  const QUIZ = JSON.parse($('#quiz-data').textContent);
+  const host = $('#quizHost');
+  const scoreEl = $('#quizScore');
+  const btnOnlyWrong = $('#btnOnlyWrong');
+  const btnExamMode = $('#btnExamMode');
+  const btnSubmitExam = $('#btnSubmitExam');
+  const examTimerEl = $('#examTimer');
+  const examTimerText = $('#examTimerText');
+  const initial = load();
+  const wrong = new Set(initial.wrongIds || []);
+  const answered = Object.assign({}, initial.answered || {});
+  const orderCache = new Map();
+  let level = 1;
+  let onlyWrong = false;
+  let examMode = false;
+  let examTimerId = null;
+  let examSecs = 0;
+  let examDeadline = 0;
+  let examPicks = {};
+
+  const getOrder = q => {
+    if (!orderCache.has(q.id)) {
+      const arr = q.options.map((txt, origIdx) => ({ txt, origIdx, isCorrect: origIdx === q.correct }));
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      orderCache.set(q.id, arr);
+    }
+    return orderCache.get(q.id);
+  };
+
+  function stopExam() {
+    if (examTimerId) { clearInterval(examTimerId); examTimerId = null; }
+    examMode = false;
+    examPicks = {};
+    btnExamMode.setAttribute('aria-pressed', 'false');
+    btnSubmitExam.hidden = true;
+    examTimerEl.hidden = true;
+  }
+
+  function updateExamClock() {
+    const mm = String(Math.floor(examSecs / 60)).padStart(2, '0');
+    const ss = String(examSecs % 60).padStart(2, '0');
+    examTimerText.textContent = `${UI.timeLeft}: ${mm}:${ss}`;
+  }
+
+  function submitExam() {
+    const subset = QUIZ.filter(q => q.level === level);
+    subset.forEach(q => {
+      const pickedIdx = q.id in examPicks ? examPicks[q.id] : -1;
+      const ok = pickedIdx === q.correct;
+      answered[q.id] = { pickedIdx, ok };
+      if (ok) wrong.delete(q.id); else wrong.add(q.id);
+    });
+    save({ answered, wrongIds: Array.from(wrong) });
+    stopExam();
+    render();
+  }
+
+  function updateScore() {
+    const ids = QUIZ.filter(q => q.level === level).map(q => q.id);
+    const ok = ids.filter(id => answered[id]?.ok === true).length;
+    const done = ids.filter(id => id in answered).length;
+    const totalOk = QUIZ.filter(q => answered[q.id]?.ok === true).length;
+    const pending = ids.filter(id => wrong.has(id)).length;
+    const grade = ids.length ? ((ok / ids.length) * 10).toFixed(1) : '0.0';
+    scoreEl.textContent = examMode
+      ? `${UI.examMode}: ${Object.keys(examPicks).length} / ${ids.length}`
+      : `${UI.score}: ${ok} / ${done} (${ids.length}) · ${UI.grade}: ${grade}/10 · ${UI.globalScore}: ${totalOk} / ${QUIZ.length} · ${UI.toReview}: ${pending}`;
+  }
+
+  function render() {
+    host.replaceChildren();
+    const subset = examMode
+      ? QUIZ.filter(q => q.level === level)
+      : QUIZ.filter(q => q.level === level && (!onlyWrong || wrong.has(q.id)));
+    if (!subset.length) host.append(el('p', { className: 'muted', text: onlyWrong ? UI.noWrong : UI.empty }));
+    subset.forEach((q, n) => {
+      const retryMode = !examMode && onlyWrong && answered[q.id]?.ok === false;
+      if (retryMode) orderCache.delete(q.id);
+      const opts = getOrder(q);
+      const prev = examMode || retryMode ? null : answered[q.id];
+      const why = el('div', { className: 'quiz-why', text: q.why || '' });
+      why.hidden = !prev;
+      const wrap = el('div', { className: 'quiz-opts' });
+      opts.forEach((o, pos) => {
+        const baseLabel = `${String.fromCharCode(65 + pos)}) ${o.txt}`;
+        const b = el('button', { type: 'button', className: 'quiz-opt', text: baseLabel });
+        if (examMode && examPicks[q.id] === o.origIdx) b.classList.add('picked');
+        if (prev) {
+          b.disabled = true;
+          if (o.isCorrect) { b.classList.add('ok'); b.textContent = `✓ ${baseLabel}`; }
+          else if (prev.pickedIdx === o.origIdx) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
+        }
+        b.addEventListener('click', () => {
+          if (examMode) {
+            examPicks[q.id] = o.origIdx;
+            Array.from(wrap.children).forEach(bb => bb.classList.remove('picked'));
+            b.classList.add('picked');
+            updateScore();
+            return;
+          }
+          Array.from(wrap.children).forEach((bb, i) => {
+            bb.disabled = true;
+            if (opts[i].isCorrect) { bb.classList.add('ok'); if (!bb.textContent.startsWith('✓ ')) bb.textContent = `✓ ${bb.textContent}`; }
+          });
+          if (!o.isCorrect) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
+          answered[q.id] = { pickedIdx: o.origIdx, ok: o.isCorrect };
+          if (o.isCorrect) wrong.delete(q.id); else wrong.add(q.id);
+          save({ answered, wrongIds: Array.from(wrong) });
+          why.hidden = false;
+          updateScore();
+        });
+        wrap.append(b);
+      });
+      const head = el('div', { className: 'quiz-head' }, [
+        el('div', { className: 'quiz-q', text: `${n + 1}. ${q.q}` }),
+        q.src ? el('span', { className: 'src-tag', text: q.src }) : null,
+      ]);
+      host.append(el('div', { className: 'quiz-card' }, [head, wrap, why]));
+    });
+    updateScore();
+  }
+
+  $$('.level-tab').forEach(tab => tab.addEventListener('click', () => {
+    stopExam();
+    $$('.level-tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+    level = Number(tab.dataset.lvl);
+    render();
+  }));
+  btnOnlyWrong.addEventListener('click', () => {
+    stopExam();
+    onlyWrong = !onlyWrong;
+    btnOnlyWrong.setAttribute('aria-pressed', String(onlyWrong));
+    render();
+  });
+  $('#btnResetQuiz').addEventListener('click', () => {
+    stopExam();
+    QUIZ.filter(q => q.level === level).forEach(q => { delete answered[q.id]; wrong.delete(q.id); orderCache.delete(q.id); });
+    save({ answered, wrongIds: Array.from(wrong) });
+    render();
+  });
+  btnExamMode.addEventListener('click', () => {
+    if (examMode) { stopExam(); render(); return; }
+    onlyWrong = false;
+    btnOnlyWrong.setAttribute('aria-pressed', 'false');
+    const subset = QUIZ.filter(q => q.level === level);
+    subset.forEach(q => orderCache.delete(q.id));
+    examMode = true;
+    examPicks = {};
+    examSecs = Math.max(1, subset.length) * 60;
+    examDeadline = Date.now() + examSecs * 1000;
+    btnExamMode.setAttribute('aria-pressed', 'true');
+    btnSubmitExam.hidden = false;
+    examTimerEl.hidden = false;
+    updateExamClock();
+    examTimerId = setInterval(() => {
+      // Wall-clock based: background tabs throttle setInterval, so never just decrement
+      examSecs = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
+      updateExamClock();
+      if (examSecs <= 0) submitExam();
+    }, 1000);
+    render();
+  });
+  btnSubmitExam.addEventListener('click', submitExam);
+
+  $('#btnExportAnki').addEventListener('click', () => {
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();
+    const lines = ['#separator:tab', '#html:true', '#tags column:3'];
+    QUIZ.forEach(q => {
+      const front = `[L${q.level}] ${esc(q.q)}<br><br>` + q.options.map(o => `• ${esc(o)}`).join('<br>');
+      const back = `<strong>${esc(q.options[q.correct])}</strong>` + (q.why ? `<br><br>${esc(q.why)}` : '');
+      const srcSlug = q.src ? '_' + String(q.src).toLowerCase().replace(/[^\w-]+/g, '_') : '';
+      const tags = `study-guide level-${q.level}` + (srcSlug ? ` ${srcSlug}` : '');
+      lines.push(`${front}\t${back}\t${tags}`);
+    });
+    $$('details.oral-check').forEach(d => {
+      const sum = $('summary', d);
+      const ans = $('.oral-ans', d);
+      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
+    });
+    const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = el('a', { href: url, download: `${KEY}_anki.tsv` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

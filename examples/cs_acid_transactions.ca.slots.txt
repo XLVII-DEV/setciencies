@@ -1,0 +1,129 @@
+<!-- @slot meta -->
+{"lang": "ca", "themePreset": "warm-serif", "title": "Guia d'estudi · Transaccions i garanties ACID", "topbarMeta": "Informàtica · Bases de dades · Unitat 3", "storageKey": "study_cs_acid_ca_v1", "sidebarFoot": "Exemple canònic · Mètode Mestre Professor"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Informàtica · Bases de dades <span class="src-tag">Font: Classe 3 i Pràctica 2</span></div>
+<h1>Transaccions i garanties ACID</h1>
+<p>Les consultes concurrents i les caigudes sobtades amenacen constantment la integritat de les dades. Una transacció agrupa diverses sentències SQL en un únic contracte indivisible: o tots els canvis queden desats amb <code>COMMIT</code>, o qualsevol rastre parcial desapareix amb <code>ROLLBACK</code>.</p>
+<div class="summary-strip">
+  <div class="pill-box"><span class="pill-label">Contracte</span><strong>Tot o res (Atomicitat)</strong></div>
+  <div class="pill-box"><span class="pill-label">Persistir</span><code>COMMIT</code> escriu el WAL a disc</div>
+  <div class="pill-box"><span class="pill-label">Desfer</span><code>ROLLBACK</code> reverteix la feina parcial</div>
+  <div class="pill-box"><span class="pill-label">Concurrència</span><strong>4 nivells d'aïllament SQL</strong></div>
+</div>
+
+<!-- @slot theory -->
+<section class="card" id="t-lifecycle">
+  <div class="eyebrow">Bloc 1 · 01 <span class="src-tag">Font: Classe 3 p.4</span></div>
+  <h2 id="h-lifecycle">Per què existeixen les transaccions i com s'executen</h2>
+  <p>Imagina que transfereixes 100 € del compte A al compte B: sense una transacció, un tall de llum entre el càrrec i l'abonament fa desaparèixer diners en producció.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 560 92" width="100%" role="img" aria-label="Flux d'una transacció des de BEGIN fins a COMMIT o ROLLBACK">
+      <rect x="4" y="20" width="130" height="50" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="69" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">BEGIN TRAN</text>
+      <line x1="134" y1="45" x2="204" y2="45" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="204" y="20" width="150" height="50" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
+      <text x="279" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">CÀRREC A + ABONAMENT B</text>
+      <line x1="354" y1="45" x2="420" y2="45" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="420" y="20" width="134" height="50" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
+      <text x="487" y="50" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ok)">COMMIT / ROLLBACK</text>
+    </svg>
+    <figcaption>Cap canvi es confirma (en memòria/WAL) fins que el COMMIT té èxit.</figcaption>
+  </figure>
+  <h3>Exemple resolt · Transferència de 100 € pas a pas</h3>
+  <ol class="step-trace">
+    <li><strong><code>BEGIN TRANSACTION</code></strong>: el motor assigna un identificador de transacció i bloqueja per escriptura les files afectades perquè cap altra sessió llegeixi saldos a mig fer.</li>
+    <li><strong><code>UPDATE accounts SET balance = balance - 100 WHERE id = 1</code></strong>: la imatge anterior es registra al Write-Ahead Log (WAL) abans de modificar les pàgines de dades.</li>
+    <li><strong><code>UPDATE accounts SET balance = balance + 100 WHERE id = 2</code></strong>: si aquí falla una restricció o la xarxa, el motor aplica el registre de desfer cap enrere.</li>
+    <li><strong><code>COMMIT</code></strong>: els registres del WAL s'escriuen seqüencialment a disc (Durabilitat) i les dues actualitzacions esdevenen atòmiques i visibles per a tothom.</li>
+  </ol>
+  <pre><code>BEGIN TRANSACTION;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+SAVEPOINT after_debit;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+-- ROLLBACK TO SAVEPOINT after_debit;  -- només desfà l'abonament si cal
+COMMIT;</code></pre>
+  <div class="compare-grid">
+    <div class="compare-box bad">
+      <strong>Error habitual</strong>
+      Deixar un <code>BEGIN TRANSACTION</code> obert dins dels gestors d'errors de l'aplicació sense cridar <code>ROLLBACK</code> manté els bloquejos de fila indefinidament i atura els altres usuaris.
+    </div>
+    <div class="compare-box good">
+      <strong>Manera correcta</strong>
+      Embolcalla sempre els blocs transaccionals amb <code>try { ... COMMIT; } catch { ROLLBACK; }</code> perquè els bloquejos s'alliberin de seguida en cas d'error.
+    </div>
+  </div>
+  <details class="oral-check">
+    <summary>Defensa oral: es perd la llum 1 ms després que el client rebi la confirmació del COMMIT. Les files estan segures?</summary>
+    <div class="oral-ans">Sí. Gràcies a la <strong>Durabilitat</strong> i al <strong>Write-Ahead Logging (WAL)</strong>, el motor garanteix que els registres arriben a disc no volàtil <em>abans</em> de confirmar el COMMIT, i la recuperació després de la caiguda refà les pàgines de dades pendents en reiniciar.</div>
+  </details>
+  <div class="key-takeaway"><strong>Idea clau:</strong> No confonguis l'<em>Atomicitat</em> (execució tot o res) amb la <em>Durabilitat</em> (sobreviure a caigudes un cop confirmat).</div>
+</section>
+
+<section class="card" id="t-isolation">
+  <div class="eyebrow">Bloc 1 · 02 <span class="src-tag">Font: Classe 3 p.9 i Pràctica 2</span></div>
+  <h2 id="h-isolation">Anomalies de concurrència i nivells d'aïllament</h2>
+  <p>Executar cada transacció estrictament una darrere l'altra és segur però mata el rendiment. Els nivells d'aïllament SQL permeten ajustar el compromís exacte entre velocitat concurrent i anomalies de lectura.</p>
+  <table>
+    <thead><tr><th>Nivell d'aïllament</th><th>Lectura bruta</th><th>Lectura no repetible</th><th>Lectura fantasma</th></tr></thead>
+    <tbody>
+      <tr><td><code>READ UNCOMMITTED</code></td><td>Possible</td><td>Possible</td><td>Possible</td></tr>
+      <tr><td><code>READ COMMITTED</code></td><td>Evitada</td><td>Possible</td><td>Possible</td></tr>
+      <tr><td><code>REPEATABLE READ</code></td><td>Evitada</td><td>Evitada</td><td>Possible (estàndard)</td></tr>
+      <tr><td><code>SERIALIZABLE</code></td><td>Evitada</td><td>Evitada</td><td>Evitada</td></tr>
+    </tbody>
+  </table>
+  <div class="callout trap"><strong>Parany d'examen:</strong> sovint es confon la <em>lectura no repetible</em> (el valor d'una fila existent canvia entre dues lectures) amb la <em>lectura fantasma</em> (a la segona execució apareix una fila nova que compleix el <code>WHERE</code>).</div>
+  <div class="key-takeaway"><strong>Idea clau:</strong> <code>READ COMMITTED</code> bloqueja les lectures brutes; només <code>SERIALIZABLE</code> atura les tres anomalies segons l'estàndard ANSI SQL.</div>
+</section>
+
+<!-- @slot practice -->
+<p>Arrossega o toca les fitxes per omplir els buits, tria del desplegable o escriu la paraula clau SQL i prem <code>Enter</code>.</p>
+
+<div class="exercise" data-ref="t-lifecycle" data-hint="BEGIN obre, ROLLBACK avorta, COMMIT confirma" data-ok="Perfecte: domines les ordres de control transaccional i l'aïllament.">
+  <strong>1. Completa el flux de la transacció i el concepte d'aïllament</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="BEGIN">BEGIN</span>
+    <span class="chip" data-val="COMMIT">COMMIT</span>
+    <span class="chip" data-val="ROLLBACK">ROLLBACK</span>
+  </div>
+  <p>Obre la unitat de treball amb <span class="slot" data-ans="BEGIN"></span>, desfés-la si falla amb <span class="slot" data-ans="ROLLBACK"></span> i fes-la persistent si va bé amb <span class="slot" data-ans="COMMIT"></span>.</p>
+  <p>Propietat ACID que evita les lectures brutes entre sessions concurrents:
+    <select class="field" data-ans="isolation" aria-label="Propietat ACID">
+      <option value="">—</option>
+      <option value="atomicity">Atomicitat</option>
+      <option value="isolation">Aïllament</option>
+      <option value="durability">Durabilitat</option>
+    </select>
+  </p>
+  <p>Ordre SQL per crear un punt de control amb nom dins la transacció: <input class="field" type="text" data-ans="SAVEPOINT" aria-label="Paraula clau SQL del punt de control" placeholder="Paraula clau SQL..."></p>
+  <button class="btn primary check" type="button">Comprova</button>
+  <div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+  {"id": "n1_q1", "level": 1, "src": "Classe 3 p.2", "q": "Quina propietat ACID garanteix que o bé totes les sentències SQL d'una transacció tenen èxit o bé cap no té efecte?", "options": ["Atomicitat", "Comprovacions de consistència", "Aïllament entre sessions", "Durabilitat del registre WAL"], "correct": 0, "why": "L'atomicitat tracta la transacció com una unitat indivisible. La consistència valida restriccions abans i després, no el desfer parcial."},
+  {"id": "n1_q2", "level": 1, "src": "Classe 3 p.3", "q": "Quina ordre SQL desfà tots els canvis pendents des de l'inici d'una transacció activa?", "options": ["COMMIT WORK immediat", "Marcar amb SAVEPOINT", "ROLLBACK", "TRUNCATE TABLE en cascada"], "correct": 2, "why": "ROLLBACK descarta tota modificació no confirmada de la transacció. SAVEPOINT només marca un punt intermedi; per si sol no desfà res."},
+  {"id": "n1_q3", "level": 1, "src": "Classe 3 p.4", "q": "Quina propietat ACID assegura que les actualitzacions confirmades sobreviuen a un tall de llum?", "options": ["Garanties d'atomicitat", "Durabilitat", "Aïllament de lectura optimista", "Integritat referencial de claus"], "correct": 1, "why": "La durabilitat obliga a escriure el registre del COMMIT en memòria no volàtil abans de confirmar. L'aïllament només regula què veuen les sessions concurrents."},
+  {"id": "n1_q4", "level": 1, "src": "Classe 3 p.5", "q": "Per què posaries un SAVEPOINT dins d'una transacció SQL llarga?", "options": ["Per desar files intermèdies a disc de manera definitiva", "Per desactivar les claus foranes durant una càrrega massiva", "Per alliberar abans d'hora tots els bloquejos de lectura", "Per desfer una part sense perdre la feina anterior"], "correct": 3, "why": "SAVEPOINT permet desfer parcialment (ROLLBACK TO SAVEPOINT) dins d'una mateixa transacció. Res no és permanent fins al COMMIT final."},
+  {"id": "n2_q1", "level": 2, "src": "Pràctica 2", "q": "La sessió A llegeix un sou actualitzat per la sessió B abans que B acabi o confirmi. Quina anomalia s'ha produït?", "options": ["Lectura fantasma de rang", "Lectura bruta", "Interbloqueig circular", "Actualització perduda"], "correct": 1, "why": "Llegir dades no confirmades que encara es poden desfer és una lectura bruta. Les fantasmes passen quan files noves confirmades alteren un rang."},
+  {"id": "n2_q2", "level": 2, "src": "Pràctica 2", "q": "La connexió d'un client cau a mitja transacció sense fer COMMIT ni ROLLBACK. Què fa el SGBD?", "options": ["Confirma les escriptures després d'un temps", "Deixa visibles per sempre les escriptures parcials", "Executa un ROLLBACK automàticament", "Reconstrueix els índexs de les taules bloquejades"], "correct": 2, "why": "Per mantenir l'atomicitat i la consistència, qualsevol transacció òrfena no confirmada es desfà automàticament en desconnectar o caure."},
+  {"id": "n2_q3", "level": 2, "src": "Classe 3 p.9", "q": "Quin és el nivell d'aïllament ANSI SQL més baix que permet lectures brutes?", "options": ["READ UNCOMMITTED", "READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE"], "correct": 0, "why": "READ UNCOMMITTED no comprova els bloquejos d'escriptura en llegir. READ COMMITTED és el nivell mínim que garanteix llegir només versions confirmades."},
+  {"id": "n2_q4", "level": 2, "src": "Pràctica 2", "q": "Què distingeix una lectura fantasma d'una lectura no repetible en dos SELECT idèntics?", "options": ["Canvien valors de files existents sense variar el nombre", "Només les consultes amb SUM() poden veure-hi diferències", "El SGBD escala els bloquejos a nivell de taula", "Apareixen o desapareixen files dins del rang"], "correct": 3, "why": "Hi ha lectura fantasma quan una altra sessió insereix o esborra files que compleixen el teu WHERE. En la no repetible es modifica una fila ja llegida."},
+  {"id": "n3_q1", "level": 3, "src": "Classe 3 p.11", "q": "T1 té la fila 1 i espera la fila 2, mentre T2 té la fila 2 i espera la fila 1. Com ho resol el motor?", "options": ["Espera indefinidament fins que un administrador mati el procés", "Confirma totes dues transaccions ignorant els conflictes", "Avorta una víctima amb ROLLBACK", "Baixa totes dues sessions a READ UNCOMMITTED"], "correct": 2, "why": "El detector d'interbloquejos trenca el cicle desfent la transacció víctima de menor cost perquè l'altra acabi. Rebaixar l'aïllament trencaria les garanties ACID."},
+  {"id": "n3_q2", "level": 3, "src": "Classe 3 p.10", "q": "Com garanteixen els motors la durabilitat en el COMMIT sense escriure de seguida pàgines aleatòries de 8 KB?", "options": ["Write-Ahead Logging (WAL) seqüencial", "Mantenint les pàgines brutes només a la RAM volàtil", "Mantenint índexs secundaris B+ agrupats", "Fent bolcats complets de taules cada hora"], "correct": 0, "why": "Escriure entrades seqüencials al WAL en el COMMIT és molt més ràpid que l'E/S aleatòria de pàgines i permet refer els canvis confirmats després d'una caiguda."},
+  {"id": "n3_q3", "level": 3, "src": "Pràctica 2", "q": "Amb REPEATABLE READ ANSI estricte, la sessió A llegeix dues vegades les files WHERE age > 30 mentre la B insereix i confirma un usuari de 35 anys. Què pot passar?", "options": ["A veu un saldo brut no confirmat", "El motor esborra la instantània de lectura d'A", "A veu modificada l'edat d'una fila existent", "Apareix una fila fantasma a la segona lectura"], "correct": 3, "why": "REPEATABLE READ estàndard bloqueja les files que ha llegit i evita lectures brutes i no repetibles, però no sempre bloqueja rangs davant de files noves."},
+  {"id": "n3_q4", "level": 3, "src": "Classe 3 p.6", "q": "Dins d'una transacció fas INSERT A, SAVEPOINT p1, INSERT B, ROLLBACK TO SAVEPOINT p1 i després COMMIT. Què queda a la base de dades?", "options": ["Es descarten completament la fila A i la fila B", "Només sobreviu la fila A", "Sobreviuen permanentment la fila A i la B", "El COMMIT falla perquè SAVEPOINT tanca el bloc"], "correct": 1, "why": "Tornar a p1 desfà només les operacions posteriors a p1 (fila B) i manté la feina anterior (fila A) fins que el COMMIT la fa persistent."}
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Lletra</th><th>Propietat</th><th>Mecanisme clau i parany d'examen</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A</strong></td><td>Atomicitat</td><td>Tot o res (<code>COMMIT</code> / <code>ROLLBACK</code>). No deixis mai una transacció oberta en un bloc catch.</td></tr>
+    <tr><td><strong>C</strong></td><td>Consistència</td><td>Totes les restriccions, disparadors i invariants es compleixen abans de començar i després del COMMIT.</td></tr>
+    <tr><td><strong>I</strong></td><td>Aïllament</td><td><code>READ COMMITTED</code> atura les lectures brutes; només <code>SERIALIZABLE</code> bloqueja els fantasmes en ANSI SQL.</td></tr>
+    <tr><td><strong>D</strong></td><td>Durabilitat</td><td>L'escriptura seqüencial del <code>WAL</code> garanteix que les dades confirmades sobreviuen a un tall de llum.</td></tr>
+  </tbody>
+</table>
