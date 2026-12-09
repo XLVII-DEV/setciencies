@@ -319,6 +319,11 @@ class _StructureSecurityParser(HTMLParser):
             elif kl in _SRCSET_ATTRS:
                 for url in _srcset_urls(val):
                     self._check_url(t, kl, url)
+                    # Browsers read "a.png,https://x" as one relative URL; still reject anything that
+                    # would become external if a parser split on the comma (defence in depth, N6).
+                    for piece in url.split(",")[1:]:
+                        if piece.strip():
+                            self._check_url(t, kl, piece.strip())
 
     def _check_url(self, t: str, kl: str, raw: str) -> None:
         url = _normalize_url(raw)

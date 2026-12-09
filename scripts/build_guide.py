@@ -713,6 +713,14 @@ def main() -> None:
             tmp_path.unlink(missing_ok=True)
             print(f"[NOT SAVED] Verification failed; {args.out} was not written. Fix the slots and re-run.")
             sys.exit(res.returncode)
+        # mkstemp creates 0600 files: keep the old guide's mode, or use the normal umask-based one
+        if args.out.exists():
+            mode = args.out.stat().st_mode & 0o777
+        else:
+            umask = os.umask(0)
+            os.umask(umask)
+            mode = 0o666 & ~umask
+        os.chmod(tmp_path, mode)
         tmp_path.replace(args.out)
         print(f"Verified and saved guide: {args.out}")
     except BaseException:

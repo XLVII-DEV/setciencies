@@ -25,6 +25,8 @@
 <img src="https:evil.example/l.png">
 <img srcset="https://evil.example/a.png 2x">
 <picture><source srcset="data:image/png;base64,AA 1x, https://evil.example/b.png 2x"></picture>
+<img srcset="a.png,https://evil.example/x.png 2x">
+<img srcset="data:image/png;base64,AA,https://evil.example/x.png 2x">
 <svg><image href="https://evil.example/c.png"/></svg>
 <svg><image xlink:href="//evil.example/c.png"/></svg>
 <svg><use href="https://evil.example/s.svg#x"/></svg>

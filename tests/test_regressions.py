@@ -574,3 +574,25 @@ class CompressedPdfPages(unittest.TestCase):  # R7
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(sys.platform == "win32", "POSIX file modes")
+class SavedGuidePermissions(unittest.TestCase):  # H3
+    def _build(self, out: Path) -> None:
+        res = subprocess.run([sys.executable, str(SKILL_DIR / "scripts" / "build_guide.py"), str(EXAMPLE), "-o", str(out)],
+                             capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+    def test_new_guide_is_not_private_0600(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "g.html"
+            self._build(out)
+            self.assertTrue(out.stat().st_mode & 0o044, oct(out.stat().st_mode))
+
+    def test_rebuild_keeps_existing_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "g.html"
+            out.write_text("old", encoding="utf-8")
+            out.chmod(0o640)
+            self._build(out)
+            self.assertEqual(out.stat().st_mode & 0o777, 0o640)
