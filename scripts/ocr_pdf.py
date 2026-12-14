@@ -18,7 +18,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import platform
 import re
 import shutil
@@ -27,7 +26,7 @@ import sys
 import tempfile
 import zlib
 from pathlib import Path
-from typing import Callable, List, Optional, Sequence, Tuple
+from typing import Callable, List, NamedTuple, Optional, Sequence, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SWIFT_OCR = SCRIPT_DIR / "ocr_macos.swift"
@@ -276,16 +275,16 @@ def convert(pdf: Path, lang: str, force_ocr: bool, min_words: int) -> Tuple[str,
 _HEADING_RE = re.compile(r"^\s{0,3}(#{1,3})[ \t]+(.+?)(?:[ \t]+#+[ \t]*)?$")
 
 
-@dataclass(frozen=True)
-class Section:
+# NamedTuple, not @dataclass: with `from __future__ import annotations`, Python 3.13/3.14 dataclasses crash
+# when this script is loaded by path without a sys.modules entry (as the tests and agents do)
+class Section(NamedTuple):
     heading: str
     start_line: int
     end_line: int
     words: int
 
 
-@dataclass(frozen=True)
-class PdfEntry:
+class PdfEntry(NamedTuple):
     pdf: str
     md: Optional[str] = None
     backend: Optional[str] = None
