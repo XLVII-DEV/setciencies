@@ -131,8 +131,13 @@ def _extract_div_blocks_by_class(raw_html: str, cls_name: str) -> List[str]:
 
 
 def _attr_val(tag: str, attr: str) -> Optional[str]:
-    m = re.search(rf'\b{re.escape(attr)}=(["\'])(.*?)\1', tag, flags=re.DOTALL | re.IGNORECASE)
-    return m.group(2) if m else None
+    """Value of an attribute in an opening tag, as the browser reads it: spaces around '=', single, double or no
+    quotes. The name must stand alone, so 'class' never matches 'my-class' or 'data-class'."""
+    m = re.search(rf'(?<![\w-]){re.escape(attr)}\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))',
+                  tag, flags=re.IGNORECASE)
+    if not m:
+        return None
+    return next(g for g in m.groups() if g is not None)
 
 
 # Elements that load/embed active content, or that browsers parse as raw text while

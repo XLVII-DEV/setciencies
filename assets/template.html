@@ -653,6 +653,7 @@
   let examSecs = 0;
   let examDeadline = 0;
   let examPicks = {};
+  let examWarned = new Set();  // C9: thresholds (s) already announced, so a skipped tick never loses a warning
 
   const getOrder = q => {
     if (!orderCache.has(q.id)) {
@@ -842,6 +843,7 @@
     examPicks = {};
     examSecs = Math.max(1, subset.length) * 60;
     examDeadline = Date.now() + examSecs * 1000;
+    examWarned = new Set([60, 10].filter(s => examSecs <= s));  // a 1-minute exam starts without "1 min left"
     btnExamMode.setAttribute('aria-pressed', 'true');
     btnSubmitExam.hidden = false;
     examTimerEl.hidden = false;
@@ -850,7 +852,8 @@
       // Wall-clock based: background tabs throttle setInterval, so never just decrement
       examSecs = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
       updateExamClock();
-      if (examSecs === 60 || examSecs === 10) announce(examTimerText.textContent);
+      const due = [10, 60].find(s => examSecs <= s && !examWarned.has(s));
+      if (due) { examWarned.add(60); examWarned.add(due); announce(examTimerText.textContent); }
       if (examSecs <= 0) submitExam();
     }, 1000);
     render();

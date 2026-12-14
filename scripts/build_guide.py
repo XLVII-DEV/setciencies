@@ -370,6 +370,14 @@ def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str
             else:
                 seen[el_id] = name
 
+    # Cards are matched non-greedily up to </section>: a nested <section> would silently cut the card short
+    depth = 0
+    for m in re.finditer(r"<(/?)section\b", slots["teoria"], flags=re.IGNORECASE):
+        depth += -1 if m.group(1) else 1
+        if depth > 1:
+            errors.append("@slot theory: a <section> is nested inside another one, which cuts the card short in the "
+                          "index and the audits. → AI Fix: use <div> for parts inside a card.")
+            break
     for m in re.finditer(r"<section\b[^>]*\bclass=[\"'][^\"']*\bcard\b[^>]*>(.*?)</section>", slots["teoria"], flags=re.DOTALL | re.IGNORECASE):
         if "src-tag" not in m.group(1):
             sid = _ID_RE.search(m.group(0))
@@ -774,10 +782,16 @@ def main() -> None:
     if not args.out:
         parser.error("-o/--out is required.")
 
-    if args.no_verify:
-        build(args.content, args.out, balance=not args.no_balance, sources=args.sources)
-        return
+    try:
+        _build_and_save(args)
+    finally:
+        if patch_dir:
+            patch_dir.cleanup()
 
+
+def _build_and_save(args: argparse.Namespace) -> None:
+    """Build into a temp file next to the output, verify it (unless --no-verify) and only then
+    replace the output, so a failed or interrupted build never leaves a half-written guide."""
     min_lvl: int = args.min_per_level if args.min_per_level is not None else max(1, args.min_questions // 3)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=args.out.parent, prefix=".tmp_guide_", suffix=".html")
@@ -785,22 +799,23 @@ def main() -> None:
     tmp_path = Path(tmp_name)
     try:
         build(args.content, tmp_path, quiet=True, balance=not args.no_balance, sources=args.sources)
-        res = subprocess.run([
-            sys.executable,
-            str(VERIFIER),
-            str(tmp_path),
-            "--min-questions",
-            str(args.min_questions),
-            "--min-per-level",
-            str(min_lvl),
-            "--strict-guide",
-            "--display-name",
-            args.out.name,
-        ])
-        if res.returncode != 0:
-            tmp_path.unlink(missing_ok=True)
-            print(f"[NOT SAVED] Verification failed; {args.out} was not written. Fix the slots and re-run.")
-            sys.exit(res.returncode)
+        if not args.no_verify:
+            res = subprocess.run([
+                sys.executable,
+                str(VERIFIER),
+                str(tmp_path),
+                "--min-questions",
+                str(args.min_questions),
+                "--min-per-level",
+                str(min_lvl),
+                "--strict-guide",
+                "--display-name",
+                args.out.name,
+            ])
+            if res.returncode != 0:
+                tmp_path.unlink(missing_ok=True)
+                print(f"[NOT SAVED] Verification failed; {args.out} was not written. Fix the slots and re-run.")
+                sys.exit(res.returncode)
         # mkstemp creates 0600 files: keep the old guide's mode, or use the normal umask-based one
         if args.out.exists():
             mode = args.out.stat().st_mode & 0o777
@@ -810,7 +825,7 @@ def main() -> None:
             mode = 0o666 & ~umask
         os.chmod(tmp_path, mode)
         tmp_path.replace(args.out)
-        print(f"Verified and saved guide: {args.out}")
+        print(f"{'Saved guide (not verified)' if args.no_verify else 'Verified and saved guide'}: {args.out}")
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise

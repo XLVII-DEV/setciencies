@@ -141,6 +141,16 @@
     btns[0].click();
     await tick(60);
     out.copyFallbackSelectsCode = window.getSelection().toString().trim().length > 0;
+
+    // C9 · the 10 s warning is announced even if the clock jumps past exactly 10 (throttled background tab)
+    const realNow = Date.now;
+    $('#btnExamMode').click();  // examSecs = questions × 60
+    const examMs = $$('#quizHost .quiz-card').length * 60000;
+    Date.now = () => realNow.call(Date) + examMs - 8500;  // ~8.5 s left: ceil -> 9, never exactly 10
+    await tick(1300);
+    Date.now = realNow;
+    out.examWarningNotMissed = $('#srLive').textContent.startsWith(UI.timeLeft);
+    $('#btnExamMode').click();  // stop the exam
   } catch (e) {
     out.error = `${e} @ ${e && e.stack}`;
   }

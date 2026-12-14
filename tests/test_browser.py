@@ -84,7 +84,7 @@ def _dump_dom(engine: str, page: Path, workdir: Path) -> str:
             "--virtual-time-budget=5000", "--dump-dom", page.as_uri(),
         ]
     else:
-        cmd = ["swift", str(SKILL_DIR / "tests" / "webkit_dump.swift"), str(page), "1.5"]
+        cmd = ["swift", str(SKILL_DIR / "tests" / "webkit_dump.swift"), str(page), "3"]  # C9 check waits a timer tick
     res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=180)
     if res.returncode != 0:
         raise AssertionError(f"{engine} failed ({res.returncode}): {res.stderr[-800:]}")
@@ -179,6 +179,9 @@ class BrowserRuntime(unittest.TestCase):
 
     def test_global_reset_clears_blocks_2_and_3(self) -> None:  # F2
         self._check("resetAllClearsBlocks2And3")
+
+    def test_exam_warning_survives_a_skipped_tick(self) -> None:  # C9
+        self._check("examWarningNotMissed")
 
     def test_copy_without_clipboard_api(self) -> None:  # R4
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")

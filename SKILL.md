@@ -59,7 +59,7 @@ description: >-
   <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…","ref":"t-x","quote":"exact sentence from the source"}]
   <!-- @slot cheat-sheet --> <table>…</table>  (pure HTML, 1–2 A4 pages)
   ```
-  Rules: SVG colours only via `var(--ink|--accent|--border-strong)`; escape code as `&lt;`; no external URLs, `<script>`, `on*=`, `<iframe>`; never reuse template ids (`teoria`, `practica`, `xuleta`, `sidebar`, `quiz-data`…).
+  Rules: SVG colours only via `var(--ink|--accent|--border-strong)`; escape code as `&lt;`; no external URLs, `<script>`, `on*=`, `<iframe>`; never reuse template ids (`teoria`, `practica`, `xuleta`, `sidebar`, `quiz-data`…); never nest `<section>` inside a card (use `<div>`).
 
 ### Step 2 · Author the 6 Slots ("Master Professor" Pedagogy)
 Teach like an extraordinary classroom professor, not a dry encyclopedia. Never dump lists of isolated definitions.
@@ -82,7 +82,7 @@ Teach like an extraordinary classroom professor, not a dry encyclopedia. Never d
 6. **`cheat-sheet`** (HTML — **Block 4**, alias `xuleta`): ultra-dense pure-HTML tables and rules designed to fit cleanly on **1–2 A4 pages** when printing via `Cmd/Ctrl + P` (`@media print`).
 
 ### Step 3 · Compile & Strictly Verify (Single Command)
-Run `build_guide.py` (writes atomically via temp file, injects round-trip markers, and runs `verify_html_quiz.py --strict-guide` — do **not** run `verify_html_quiz.py` separately):
+Run `build_guide.py` (always writes atomically via a temp file, also with `--no-verify`; injects round-trip markers, and runs `verify_html_quiz.py --strict-guide` — do **not** run `verify_html_quiz.py` separately):
 
 ```bash
 python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/Study_Guide_<Topic>.html" --min-questions 18 --sources "<scratch>/sources"
@@ -92,7 +92,7 @@ python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/Study_Guide_<T
 - `--min-questions 18` matches the recommended full guide; drop it (default `12`) for short guides like the bundled examples.
 
 - **Grounding**: give every question a `"quote"` (and each card's `src-tag` a `data-quote`) copied **literally** from the converted sources (≥ 20 chars; mark omissions with `…`), and add `--sources <scratch>/sources` to the build. It fails if a quote is not in the sources (case, accents, punctuation and OCR line breaks are ignored). This proves the content comes from the material, not that the question interprets it correctly: still re-read each `why` against its quote.
-- The build also fails on unbalanced HTML in a slot, ids reserved by the template or repeated across slots, `@slot` text inside content and unsafe `storageKey`; it warns on near-duplicate questions.
+- The build also fails on unbalanced HTML in a slot, ids reserved by the template or repeated across slots, `<!-- @slot` marker comments inside content (the word `@slot` in prose or `<code>` is fine), a `<section>` nested in a card and unsafe `storageKey`; it warns on near-duplicate questions.
 - If verification exits non-zero, follow each `→ AI Fix:` hint, edit `.slots.txt`, and re-run until `[PASS]` (`exit 0`).
 
 ### Step 4 · Deliver

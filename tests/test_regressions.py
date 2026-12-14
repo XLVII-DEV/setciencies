@@ -44,6 +44,26 @@ class CleanTextKeepsCode(unittest.TestCase):
         self.assertIn("def f(x):\n    if x:\n        return 1\n\nSegon paràgraf.", out)  # 3 blanks -> 1
         self.assertIn("```\nfor i in  range(3):\n\tprint(i)\n```", out)  # fenced block verbatim
 
+    def test_tilde_and_long_fences_are_verbatim(self) -> None:  # C11
+        noisy = "Pàgina 1\n" * 3
+        src = (f"~~~\n  x  =  1\n{noisy}~~~\n"
+               f"````md\n```\n{noisy}```\n````\n"
+               f"Text amb ```inline``` codi.\n{noisy}")
+        out = ocr.clean_text(src)
+        self.assertIn(f"~~~\n  x  =  1\n{noisy}~~~", out)              # ~~~ block untouched (spaces, repeats)
+        self.assertIn(f"````md\n```\n{noisy}```\n````", out)          # inner ``` does not close a ```` fence
+        self.assertEqual(out.split("Text amb ```inline``` codi.")[1].count("Pàgina 1"), 1)  # inline ``` is no fence
+
+    def test_repeated_code_lines_are_not_deduplicated(self) -> None:  # C11
+        src = ("for x in xs:\n    if x:\n        pass\n    else:\n        pass\n" * 3) + "try:\n    f()\nfinally:\n    g()\n" * 3
+        out = ocr.clean_text(src)
+        self.assertEqual(out.count("        pass"), 6)
+        self.assertEqual(out.count("    else:"), 3)
+        self.assertEqual(out.count("finally:"), 3)
+        self.assertEqual(ocr.clean_text("Capçalera del tema\nA\nCapçalera del tema\nB\nCapçalera del tema\n").count("Capçalera"), 1)
+        centred = " " * 30 + "Tema 3 · Fils\n"
+        self.assertEqual(ocr.clean_text(f"{centred}A\n{centred}B\n{centred}C\n").count("Tema 3"), 1)  # centred header
+
     def test_markdown_tables_are_flattened(self) -> None:
         out = ocr.clean_text("| Nom | Edat |\n|---|:--:|\n| Anna | 20 |\n")
         self.assertIn("Nom Edat", out)
@@ -218,6 +238,9 @@ class SlotAudit(unittest.TestCase):
     def test_slot_marker_in_content_fails(self) -> None:
         self._fails(self.XULETA, self.XULETA + "<p><!-- @slot-end:xuleta --></p>\n", "@slot")
         self._fails(self.XULETA, self.XULETA + "<p><!--@SLOT-begin:teoria--></p>\n", "@slot")
+
+    def test_nested_section_in_theory_fails(self) -> None:  # C12
+        self._fails('id="t-isolation"', 'id="t-isolation"><section><p>part</p></section><div hidden', "nested")
 
     def test_slot_word_in_prose_and_code_passes(self) -> None:  # C4 (O1): Vue / Web Components guides
         prose = "<p>Vue uses <code>@slot name</code> and the @slot-scope attribute.</p>\n"
@@ -492,6 +515,15 @@ class CspHashPinning(unittest.TestCase):  # P1
 
 
 class Guardrails(unittest.TestCase):  # P4 / M9
+    def test_references_document_every_ui_key_and_reserved_id(self) -> None:  # mejora 6 (C13 never again)
+        doc = (SKILL_DIR / "references" / "html-study-architecture.md").read_text(encoding="utf-8")
+        keys_line = next(l for l in doc.splitlines() if "Any label can be overridden" in l)
+        self.assertEqual(sorted(set(builder.UI_DEFAULTS["en"]) - set(re.findall(r"`(\w+)`", keys_line))), [],
+                         "ui keys missing from references/html-study-architecture.md")
+        ids_part = doc.split("### Reserved Template IDs")[1].split("---")[0]
+        self.assertEqual(sorted(builder.template_ids() - set(re.findall(r"`([\w-]+)`", ids_part))), [],
+                         "template ids missing from references/html-study-architecture.md")
+
     def test_docs_demo_matches_fresh_build(self) -> None:
         demos = [
             ("examples/cs_acid_transactions.slots.txt", "docs/demos/acid.html"),
@@ -595,8 +627,8 @@ class CompressedPdfPages(unittest.TestCase):  # R7
 
 @unittest.skipIf(sys.platform == "win32", "POSIX file modes")
 class SavedGuidePermissions(unittest.TestCase):  # H3
-    def _build(self, out: Path) -> None:
-        res = subprocess.run([sys.executable, str(SKILL_DIR / "scripts" / "build_guide.py"), str(EXAMPLE), "-o", str(out)],
+    def _build(self, out: Path, *extra: str) -> None:
+        res = subprocess.run([sys.executable, str(SKILL_DIR / "scripts" / "build_guide.py"), str(EXAMPLE), "-o", str(out), *extra],
                              capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
@@ -613,6 +645,16 @@ class SavedGuidePermissions(unittest.TestCase):  # H3
             out.chmod(0o640)
             self._build(out)
             self.assertEqual(out.stat().st_mode & 0o777, 0o640)
+
+    def test_no_verify_is_also_atomic(self) -> None:  # C13: SKILL.md promises a temp file + replace in every mode
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "g.html"
+            out.write_text("old", encoding="utf-8")
+            out.chmod(0o640)
+            self._build(out, "--no-verify")
+            self.assertIn("quiz-data", out.read_text(encoding="utf-8"))
+            self.assertEqual(out.stat().st_mode & 0o777, 0o640)  # same mode handling as the verified path
+            self.assertEqual(sorted(x.name for x in Path(d).iterdir()), ["g.html"])  # no temp file left behind
 
 
 class ShowcaseLanding(unittest.TestCase):  # H5
@@ -708,6 +750,24 @@ class NonUtf8Input(unittest.TestCase):  # C3 (O2)
                 builder.load_sources([src])
             self.assertIn("not valid UTF-8", str(cm.exception))
             self.assertIn("apunts.md", str(cm.exception))
+
+
+class AttrValueParsing(unittest.TestCase):  # C8: read attributes the way the browser does
+    def test_spacing_quotes_and_name_boundaries(self) -> None:
+        f = verifier._attr_val
+        self.assertEqual(f('<span class="slot" data-ans = "a|b">', "data-ans"), "a|b")
+        self.assertEqual(f("<input data-ans=omega>", "data-ans"), "omega")
+        self.assertEqual(f("<span data-val='it&#39;s' class='chip'>", "class"), "chip")
+        self.assertIsNone(f('<div my-class="x">', "class"))
+        self.assertEqual(f('<div data-class="x" class="card">', "class"), "card")
+        self.assertEqual(f('<option value="">', "value"), "")
+
+    def test_unquoted_slot_without_chip_is_caught(self) -> None:
+        html = (SKILL_DIR / "docs" / "demos" / "acid.html").read_text(encoding="utf-8")
+        bad = '<div class="exercise" data-ref="t-isolation"><span class=slot data-ans=zzz></span>' \
+              '<button class="btn primary check" type="button">x</button><div class="feedback"></div></div>'
+        html = html.replace("<!-- @slot-end:practica -->", bad + "\n<!-- @slot-end:practica -->", 1)
+        self.assertTrue(any("data-ans='zzz'" in e for e in verifier.audit_guide_structure(html)[0]))
 
 
 if __name__ == "__main__":

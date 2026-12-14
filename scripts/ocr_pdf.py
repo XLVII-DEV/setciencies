@@ -115,6 +115,9 @@ _NOISE_RE = re.compile(r"^[\s\W_]{0,6}$")  # lines with only punctuation / OCR c
 _CODE_CHARS_RE = re.compile(r"[{}()\[\];=<>]")  # code lines (`}`, `);`, `x = 1;`) are body content
 _TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")  # |---|:--:| or ---
 _TABLE_ROW_RE = re.compile(r"^\|.*\|$")
+_FENCE_RE = re.compile(r"^(`{3,}|~{3,})(.*)$")  # CommonMark fence: ``` / ~~~ (3+), closed by the same char, >= length
+# Short control lines (Python/YAML/shell) repeat legitimately in code: never deduplicate them as headers
+_CONTROL_RE = re.compile(r"^(?:else|elif\b.*|try|except\b.*|finally|pass|break|continue|return\b.*|fi|done|end)\s*:?$")
 
 
 def clean_text(text: str) -> str:
@@ -122,20 +125,24 @@ def clean_text(text: str) -> str:
 
     Removes: Markdown table separators/rules (rows are flattened, code pipes kept), standalone page numbers, figure-caption
     lines (they repeat the body text), punctuation-only crumbs, short headers/footers
-    repeated >= 3 times (code-like lines with {}();=<> are always kept) (first occurrence kept), and runs of blank
-    lines (collapsed to one, so paragraphs stay separate). Leading indentation is kept, and ``` fenced blocks are
-    left untouched, so code keeps its structure.
+    repeated >= 3 times (first occurrence kept; never code-like lines with {}();=<>, indented lines or short
+    control lines such as else:/pass/break), and runs of blank lines (collapsed to one, so paragraphs stay
+    separate). Leading indentation is kept, and fenced blocks (``` or ~~~, 3+ chars, closed by the same char
+    and at least the same length) are left untouched, so code keeps its structure.
     """
-    lines: List[tuple] = []  # (line to emit, comparison key, inside a code fence)
-    in_fence = False
+    lines: List[tuple] = []  # (line to emit, comparison key, inside a code fence, indented)
+    fence = ""  # opening fence of the current code block ("" = outside)
     for ln in text.splitlines():
         s = ln.strip()
-        if s.startswith("```"):
-            in_fence = not in_fence
-            lines.append((ln.rstrip(), s, True))
+        m = _FENCE_RE.match(s)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                fence = ""  # closing fence
+            lines.append((ln.rstrip(), s, True, False))
             continue
-        if in_fence:
-            lines.append((ln.rstrip(), s, True))
+        if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):  # ```inline``` on one line is not a fence
+            fence = m.group(1)
+            lines.append((ln.rstrip(), s, True, False))
             continue
         if _TABLE_SEP_RE.match(s):
             continue  # Markdown table separator / horizontal rule
@@ -145,14 +152,15 @@ def clean_text(text: str) -> str:
             s = " ".join(c for c in cells if not re.fullmatch(r":?-{3,}:?", c))  # flatten only real table rows
             indent = ""
         s = re.sub(r"[ \t]+", " ", s).strip()
-        lines.append((indent + s if s else "", s, False))
+        # Code indentation (<= 16 columns) marks a code line; a deep indent is a centred header/footer instead
+        lines.append((indent + s if s else "", s, False, 0 < len(indent.expandtabs(4)) <= 16))
     counts: dict = {}
-    for _, key, fenced in lines:
+    for _, key, fenced, _ind in lines:
         if not fenced and 0 < len(key) <= 40:
             counts[key] = counts.get(key, 0) + 1
     seen: set = set()
     out: List[str] = []
-    for ln, key, fenced in lines:
+    for ln, key, fenced, indented in lines:
         if fenced:
             out.append(ln)
             continue
@@ -162,7 +170,7 @@ def clean_text(text: str) -> str:
             continue
         if key.startswith("<!-- page"):
             continue
-        is_code = bool(_CODE_CHARS_RE.search(key))
+        is_code = bool(_CODE_CHARS_RE.search(key)) or indented or bool(_CONTROL_RE.match(key))
         if _PAGE_NUM_RE.match(key) or _CAPTION_RE.match(key) or (_NOISE_RE.match(key) and not is_code):
             continue
         if counts.get(key, 0) >= 3 and not is_code:
