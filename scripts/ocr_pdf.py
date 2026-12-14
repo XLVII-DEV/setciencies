@@ -12,11 +12,13 @@ Order:
 
 Usage:
     python3 ocr_pdf.py input.pdf -o output.md [--lang es] [--force-ocr] [--min-words 50]
+    python3 ocr_pdf.py folder/   -o out_dir/  [--lang es] [--force-ocr] [--min-words 50]
     (Windows: py -3 ocr_pdf.py ...)
 """
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import platform
 import re
 import shutil
@@ -25,7 +27,7 @@ import sys
 import tempfile
 import zlib
 from pathlib import Path
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, List, Optional, Sequence, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SWIFT_OCR = SCRIPT_DIR / "ocr_macos.swift"
@@ -271,23 +273,200 @@ def convert(pdf: Path, lang: str, force_ocr: bool, min_words: int) -> Tuple[str,
     raise SystemExit(2)
 
 
+_HEADING_RE = re.compile(r"^\s{0,3}(#{1,3})[ \t]+(.+?)(?:[ \t]+#+[ \t]*)?$")
+
+
+@dataclass(frozen=True)
+class Section:
+    heading: str
+    start_line: int
+    end_line: int
+    words: int
+
+
+@dataclass(frozen=True)
+class PdfEntry:
+    pdf: str
+    md: Optional[str] = None
+    backend: Optional[str] = None
+    words: int = 0
+    lines: int = 0
+    sections: Tuple[Section, ...] = ()
+    error: Optional[str] = None
+
+
+def file_lines(text: str) -> List[str]:
+    """Split like grep/editors do: only on \n (str.splitlines also breaks on \f, \v, \u2028..., which
+    OCR/pdfminer output keeps with --raw, and would shift every line number in index.md)."""
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return [ln[:-1] if ln.endswith("\r") else ln for ln in lines]
+
+
+def extract_sections(text: str) -> List[Section]:
+    """Return #..### headings outside ```/~~~ fences with 1-based line ranges and word counts."""
+    lines = file_lines(text)
+    total_lines = len(lines)
+    headings: List[Tuple[int, str]] = []
+    fence = ""
+    for idx, ln in enumerate(lines, 1):
+        s = ln.strip()
+        m = _FENCE_RE.match(s)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                fence = ""
+            continue
+        if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+            fence = m.group(1)
+            continue
+        hm = _HEADING_RE.match(ln)
+        if hm:
+            headings.append((idx, f"{hm.group(1)} {hm.group(2).strip()}"))
+    if not headings:
+        start = 1 if total_lines else 0
+        return [Section("(no headings)", start, total_lines, word_count(text))]
+    sections: List[Section] = []
+    for i, (start, heading) in enumerate(headings):
+        end = headings[i + 1][0] - 1 if i + 1 < len(headings) else total_lines
+        words = word_count("\n".join(lines[start - 1 : end]))
+        sections.append(Section(heading, start, end, words))
+    return sections
+
+
+def list_pdfs(src: Path) -> List[Path]:
+    """Return top-level *.pdf files (case-insensitive extension) sorted deterministically by casefold."""
+    return sorted(
+        (p for p in src.iterdir() if p.is_file() and p.suffix.casefold() == ".pdf"),
+        key=lambda p: (p.name.casefold(), p.name),
+    )
+
+
+def _unique_md_name(stem: str, used: set[str]) -> str:
+    name = f"{stem}.md"
+    n = 2
+    while name.casefold() in used:
+        name = f"{stem}-{n}.md"
+        n += 1
+    used.add(name.casefold())
+    return name
+
+
+def _short_error(exc: BaseException) -> str:
+    if isinstance(exc, SystemExit):
+        if exc.code == 2:
+            return "no OCR backend available (exit 2)"
+        if isinstance(exc.code, str) and exc.code.strip():
+            msg = exc.code.strip()
+        else:
+            return f"exit {exc.code}"
+    else:
+        msg = str(exc).strip()
+        name = type(exc).__name__
+        msg = f"{name}: {msg}" if msg and not msg.startswith(name) else (msg or name)
+    return re.sub(r"\s+", " ", msg)[:160]
+
+
+def build_index(entries: Sequence[PdfEntry]) -> str:
+    """Build a deterministic Markdown index (no dates or absolute paths) for converted PDFs."""
+    total = len(entries)
+    failed = sum(1 for e in entries if e.error is not None)
+    converted = total - failed
+    total_words = sum(e.words for e in entries if e.error is None)
+    out: List[str] = [
+        "# Sources Index",
+        "",
+        f"Total PDFs: {total} | Converted: {converted} | Failed: {failed} | Total words: {total_words}",
+    ]
+    for e in entries:
+        out.extend(["", f"## {e.pdf}", ""])
+        if e.error is not None:
+            reason = e.error.replace("`", "'")
+            out.append(f"- Status: FAILED (`{reason}`)")
+            continue
+        out.append(f"- File: `{e.md}`")
+        out.append(f"- Backend: `{e.backend}`")
+        out.append(f"- Words: {e.words} | Lines: {e.lines}")
+        out.extend(["", "| Section | Lines | Words |", "| --- | --- | --- |"])
+        for sec in e.sections:
+            heading = sec.heading.replace("|", "\\|")
+            out.append(f"| {heading} | {sec.start_line}\u2013{sec.end_line} | {sec.words} |")
+    return "\n".join(out) + "\n"
+
+
+def convert_folder(
+    src: Path,
+    out: Path,
+    lang: str = "es",
+    force_ocr: bool = False,
+    min_words: int = 50,
+    raw: bool = False,
+) -> int:
+    """Convert all top-level PDFs in src into out/ plus index.md.
+
+    Returns 0 if all succeeded, 1 if some failed, 2 if all failed.
+    """
+    pdfs = sorted(list_pdfs(src), key=lambda p: (p.name.casefold(), p.name))
+    if not pdfs:
+        raise ValueError(f"no PDF files found in: {src}")
+    out.mkdir(parents=True, exist_ok=True)
+    used: set[str] = {"index.md"}
+    entries: List[PdfEntry] = []
+    for pdf in pdfs:
+        try:
+            backend, text = convert(pdf, lang, force_ocr, min_words)
+            if not raw:
+                text = clean_text(text)
+            md_name = _unique_md_name(pdf.stem, used)
+            (out / md_name).write_text(text, encoding="utf-8", newline="\n")
+        except (SystemExit, Exception) as exc:
+            reason = _short_error(exc)
+            entries.append(PdfEntry(pdf=pdf.name, error=reason))
+            print(f"[FAIL] {pdf.name}: {reason}", file=sys.stderr)
+            continue
+        words = word_count(text)
+        line_count = len(file_lines(text))
+        sections = tuple(extract_sections(text))
+        entries.append(PdfEntry(pdf=pdf.name, md=md_name, backend=backend, words=words, lines=line_count,
+                                sections=sections))
+        print(f"[OK] {pdf.name} -> {md_name} ({words} words, {line_count} lines, backend={backend})")
+    index_path = out / "index.md"
+    index_path.write_text(build_index(entries), encoding="utf-8", newline="\n")
+    failed = sum(1 for e in entries if e.error is not None)
+    converted = len(entries) - failed
+    total_words = sum(e.words for e in entries if e.error is None)
+    print(f"[DONE] {converted}/{len(entries)} PDFs converted ({failed} failed, {total_words} words) -> {index_path}")
+    if failed == 0:
+        return 0
+    return 2 if converted == 0 else 1
+
+
 def main() -> None:
     _force_utf8_stdio()
-    ap = argparse.ArgumentParser(description="PDF -> text with automatic OCR fallback.")
-    ap.add_argument("pdf", type=Path)
-    ap.add_argument("-o", "--out", type=Path, required=True)
+    ap = argparse.ArgumentParser(description="PDF (or folder of PDFs) -> text with automatic OCR fallback.")
+    ap.add_argument("pdf", type=Path, help="input PDF file or folder of PDFs")
+    ap.add_argument("-o", "--out", type=Path, required=True, help="output .md file or output folder")
     ap.add_argument("--lang", default="es", help="es, ca, en, fr, de, pt, it (default: es)")
     ap.add_argument("--force-ocr", action="store_true", help="skip MarkItDown and OCR directly")
     ap.add_argument("--min-words", type=int, default=50, help="words per page below which a PDF counts as scanned")
     ap.add_argument("--raw", action="store_true", help="skip token-saving cleanup (captions, page numbers, table noise)")
     args = ap.parse_args()
+    if args.pdf.is_dir():
+        if not list_pdfs(args.pdf):
+            ap.error(f"no PDF files found in: {args.pdf}")
+        if args.out.exists() and not args.out.is_dir():
+            ap.error(f"output path is not a folder: {args.out}")
+        rc = convert_folder(args.pdf, args.out, args.lang, args.force_ocr, args.min_words, args.raw)
+        if rc:
+            raise SystemExit(rc)
+        return
     if not args.pdf.is_file():
         ap.error(f"file not found: {args.pdf}")
     backend, text = convert(args.pdf, args.lang, args.force_ocr, args.min_words)
     if not args.raw:
         text = clean_text(text)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(text, encoding="utf-8")
+    args.out.write_text(text, encoding="utf-8", newline="\n")
     print(f"[OK] {args.out} ({word_count(text)} words, backend={backend})")
 
 

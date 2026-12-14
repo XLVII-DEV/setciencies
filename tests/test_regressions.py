@@ -921,5 +921,181 @@ class ActivitiesSecurityAndPatch(unittest.TestCase):
         self.assertNotEqual(self._run("--append-quiz", str(q)).returncode, 0)
 
 
+class MultiPdfIngest(unittest.TestCase):  # F6
+    ALPHA = (
+        "# Overview\n"
+        "Database transactions guarantee reliable state changes.\n"
+        "\n"
+        "## Isolation Levels\n"
+        "```python\n"
+        "# fake heading inside backtick fence\n"
+        "def read():\n"
+        "    return True\n"
+        "```\n"
+        "Read committed avoids dirty reads.\n"
+        "\n"
+        "### Tilde Fence Note\n"
+        "~~~\n"
+        "## fake heading inside tilde fence\n"
+        "~~~\n"
+        "#### Ignored level four\n"
+        "Snapshot isolation prevents lost updates.\n"
+    )
+    BETA = (
+        "Plain notes without any markdown headings.\n"
+        "Second line carries three more words.\n"
+    )
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = Path(self._tmp.name)
+        orig_convert = ocr.convert
+        orig_list = ocr.list_pdfs
+        self.addCleanup(setattr, ocr, "convert", orig_convert)
+        self.addCleanup(setattr, ocr, "list_pdfs", orig_list)
+
+    def _pdf(self, folder: Path, name: str) -> Path:
+        p = folder / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"%PDF-1.4\n")
+        return p
+
+    def test_folder_sections_word_counts_and_casefold_order(self) -> None:
+        src, out = self.tmp / "pdfs", self.tmp / "out"
+        self._pdf(src, "Beta.PDF")
+        self._pdf(src, "alpha.pdf")
+        self._pdf(src / "sub", "nested.pdf")  # non-recursive: must be ignored
+        (src / "notes.txt").write_text("ignored", encoding="utf-8")
+
+        fake = {"alpha.pdf": ("markitdown", self.ALPHA), "Beta.PDF": ("macos-vision", self.BETA)}
+        ocr.convert = lambda pdf, lang, force_ocr, min_words: fake[pdf.name]
+
+        rc = ocr.convert_folder(src, out, "es", False, 50, False)
+        self.assertEqual(rc, 0)
+        self.assertEqual(sorted(p.name for p in out.iterdir()), ["Beta.md", "alpha.md", "index.md"])
+
+        idx = (out / "index.md").read_text(encoding="utf-8")
+        self.assertIn("Total PDFs: 2 | Converted: 2 | Failed: 0 | Total words: 52", idx)
+        # casefold puts alpha.pdf before Beta.PDF (ASCII sort would put Beta.PDF first)
+        self.assertLess(idx.index("## alpha.pdf"), idx.index("## Beta.PDF"))
+
+        # Hand-calculated exact line ranges and word counts for alpha.md (17 lines, 40 words)
+        self.assertIn("- File: `alpha.md`", idx)
+        self.assertIn("- Backend: `markitdown`", idx)
+        self.assertIn("- Words: 40 | Lines: 17", idx)
+        self.assertIn("| # Overview | 1\u20133 | 7 |", idx)
+        self.assertIn("| ## Isolation Levels | 4\u201311 | 17 |", idx)
+        self.assertIn("| ### Tilde Fence Note | 12\u201317 | 16 |", idx)
+        self.assertNotIn("fake heading inside backtick fence", idx)
+        self.assertNotIn("fake heading inside tilde fence", idx)
+        self.assertNotIn("Ignored level four", idx)
+
+        # Beta.md has no headings: single (no headings) row covering lines 1–2 (12 words)
+        self.assertIn("- File: `Beta.md`", idx)
+        self.assertIn("- Backend: `macos-vision`", idx)
+        self.assertIn("- Words: 12 | Lines: 2", idx)
+        self.assertIn("| (no headings) | 1\u20132 | 12 |", idx)
+
+        # Deterministic: no absolute paths and LF-only output
+        self.assertNotIn(str(src), idx)
+        self.assertNotIn(str(out), idx)
+        for name in ("alpha.md", "Beta.md", "index.md"):
+            self.assertNotIn(b"\r", (out / name).read_bytes())
+
+    def test_idempotent_two_runs_are_byte_identical(self) -> None:
+        src, out = self.tmp / "pdfs", self.tmp / "out"
+        self._pdf(src, "alpha.pdf")
+        self._pdf(src, "Beta.PDF")
+        fake = {"alpha.pdf": ("markitdown", self.ALPHA), "Beta.PDF": ("macos-vision", self.BETA)}
+        ocr.convert = lambda pdf, lang, force_ocr, min_words: fake[pdf.name]
+
+        self.assertEqual(ocr.convert_folder(src, out, "es", False, 50, False), 0)
+        first = {p.name: p.read_bytes() for p in out.iterdir()}
+        self.assertEqual(ocr.convert_folder(src, out, "es", False, 50, False), 0)
+        second = {p.name: p.read_bytes() for p in out.iterdir()}
+        self.assertEqual(first, second)
+
+    def test_partial_and_total_failures(self) -> None:
+        src, out = self.tmp / "pdfs", self.tmp / "out"
+        self._pdf(src, "good.pdf")
+        self._pdf(src, "no_ocr.pdf")
+        self._pdf(src, "corrupt.pdf")
+
+        def partial(pdf, lang, force_ocr, min_words):
+            if pdf.name == "no_ocr.pdf":
+                raise SystemExit(2)
+            if pdf.name == "corrupt.pdf":
+                raise RuntimeError("corrupt xref table")
+            return ("markitdown", self.BETA)
+
+        ocr.convert = partial
+        self.assertEqual(ocr.convert_folder(src, out, "es", False, 50, False), 1)
+        self.assertEqual(sorted(p.name for p in out.iterdir()), ["good.md", "index.md"])
+        idx = (out / "index.md").read_text(encoding="utf-8")
+        self.assertIn("Total PDFs: 3 | Converted: 1 | Failed: 2 | Total words: 12", idx)
+        self.assertIn("## no_ocr.pdf\n\n- Status: FAILED (`no OCR backend available (exit 2)`)", idx)
+        self.assertIn("## corrupt.pdf\n\n- Status: FAILED (`RuntimeError: corrupt xref table`)", idx)
+
+        def all_fail(pdf, lang, force_ocr, min_words):
+            raise SystemExit(2)
+
+        out_all = self.tmp / "out_all"
+        ocr.convert = all_fail
+        self.assertEqual(ocr.convert_folder(src, out_all, "es", False, 50, False), 2)
+        idx_all = (out_all / "index.md").read_text(encoding="utf-8")
+        self.assertIn("Total PDFs: 3 | Converted: 0 | Failed: 3 | Total words: 0", idx_all)
+
+    def test_case_insensitive_name_collision_and_index_collision(self) -> None:
+        src, out = self.tmp / "pdfs", self.tmp / "out"
+        self._pdf(src, "Tema.pdf")
+        self._pdf(src, "tema.PDF")
+        self._pdf(src, "index.pdf")
+        if len(ocr.list_pdfs(src)) < 3:
+            # Case-insensitive FS (macOS/Windows) merges Tema.pdf and tema.PDF on disk; simulate both entries
+            ocr.list_pdfs = lambda d: [d / "index.pdf", d / "Tema.pdf", d / "tema.PDF"]
+
+        payloads = {
+            "Tema.pdf": ("markitdown", "# First Tema\nUpper case stem content.\n"),
+            "tema.PDF": ("markitdown", "# Second Tema\nLower case stem content.\n"),
+            "index.pdf": ("markitdown", "# Source Named Index\nMust not clobber generated index.\n"),
+        }
+        ocr.convert = lambda pdf, lang, force_ocr, min_words: payloads[pdf.name]
+
+        self.assertEqual(ocr.convert_folder(src, out, "es", False, 50, False), 0)
+        self.assertEqual(sorted(p.name for p in out.iterdir()), ["Tema.md", "index-2.md", "index.md", "tema-2.md"])
+        self.assertIn("Upper case stem content.", (out / "Tema.md").read_text(encoding="utf-8"))
+        self.assertIn("Lower case stem content.", (out / "tema-2.md").read_text(encoding="utf-8"))
+        self.assertIn("Must not clobber generated index.", (out / "index-2.md").read_text(encoding="utf-8"))
+        idx = (out / "index.md").read_text(encoding="utf-8")
+        self.assertIn("- File: `Tema.md`", idx)
+        self.assertIn("- File: `tema-2.md`", idx)
+        self.assertIn("- File: `index-2.md`", idx)
+
+    def test_raw_form_feeds_do_not_shift_line_numbers(self) -> None:
+        # --raw keeps OCR/pdfminer page breaks (\f): str.splitlines counts them as lines, grep/editors do not
+        src, out = self.tmp / "pdfs", self.tmp / "out"
+        self._pdf(src, "x.pdf")
+        ocr.convert = lambda pdf, lang, force_ocr, min_words: ("markitdown", "# A\nuno\x0cdos\r\n## B\ntres\n")
+        self.assertEqual(ocr.convert_folder(src, out, "es", False, 50, True), 0)
+        md_lines = (out / "x.md").read_text(encoding="utf-8").split("\n")
+        self.assertEqual(md_lines.index("## B") + 1, 3)
+        idx = (out / "index.md").read_text(encoding="utf-8")
+        self.assertIn("| # A | 1–2 | 2 |", idx)  # word_count skips the heading markup
+        self.assertIn("| ## B | 3–4 | 1 |", idx)
+        self.assertIn("Lines: 4", idx)
+
+    def test_empty_folder_errors_cleanly(self) -> None:
+        empty = self.tmp / "empty"
+        empty.mkdir()
+        self._pdf(empty / "sub", "only_nested.pdf")
+        res = subprocess.run(
+            [sys.executable, str(SKILL_DIR / "scripts" / "ocr_pdf.py"), str(empty), "-o", str(self.tmp / "out")],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("no PDF files found", res.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

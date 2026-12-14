@@ -23,6 +23,13 @@ Flags: `--lang es|ca|en|fr|de|pt|it`, `--force-ocr` (skip MarkItDown), `--min-wo
 - **Windows**: `winget install UB-Mannheim.TesseractOCR` (+ poppler for `pdftoppm`), then the Linux tesseract loop in PowerShell. Without installs: the agent's native PDF reading (needs page rendering; more tokens).
 Use the language code of the source (`spa`/`cat`/`eng` for tesseract; `es-ES`/`ca-ES`/`en-US` for Vision).
 
+## Multiple PDFs (folder mode + `index.md`)
+Pass a folder instead of a single file to convert every top-level `*.pdf` (case-insensitive, non-recursive, sorted with `casefold`) into one output directory:
+```bash
+python3 scripts/ocr_pdf.py "<folder>/" -o "$SCRATCH/sources" --lang es   # Windows: py -3 scripts\ocr_pdf.py ...
+```
+Each PDF is written as `<stem>.md` (case-insensitive collisions become `<stem>-2.md`, `-3`…; `--raw` skips cleanup), alongside a deterministic **`index.md`** containing totals (PDFs, converted, failed, total words) and, per PDF, its `.md` filename, backend, word/line counts, and a table of `#`–`###` headings (outside code fences) with exact line ranges (`start–end`) and word counts — read `index.md` first to open only the ranges needed. Exit codes: `0` all converted, `1` some failed (the rest still convert and failures are recorded in `index.md`), `2` all failed (or empty folder). Leaving `index.md` inside `$SCRATCH/sources` when passing `--sources "$SCRATCH/sources"` to `build_guide.py` is harmless.
+
 ## Clean noisy tables before reading
 `ocr_pdf.py` already cleans its output (use `--raw` to disable). For other converted files (DOCX/PPTX via MarkItDown), textbooks laid out in columns convert into fake tables (`| --- |`, empty cells). Strip them, cross-platform:
 ```bash
