@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OnPBBXpTsZ9l4NC3qSyt4f2R9QtGfWwTuYUzBxJ0NA0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qHoQQM3DJ3NmgL4PmBTgi99R6/duAfN6c/lUAdhksiU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia de prova · Fils (threads) en Java</title>
   <style>
     :root {
@@ -154,6 +154,12 @@
     .feedback.good { color: var(--ok); }
     .feedback.bad { color: var(--err); }
 
+    .block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .reset-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .reset-ask { font-size: 13px; font-weight: 600; color: var(--err); }
+    .btn.danger { background: var(--err); border-color: var(--err); color: var(--surface); }
+    .btn.danger:hover { filter: brightness(1.08); background: var(--err); }
+    .sidebar-reset { margin-bottom: 10px; }
     .quiz-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 14px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     .level-tab.mock { border-style: dashed; }
@@ -240,7 +246,7 @@
       </nav>
       <p class="muted nav-empty" id="navEmpty" hidden>Cap coincidència.</p>
     </div>
-    <div class="sidebar-foot">Guia de prova Setciències · v1 (F1)</div>
+    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">Reiniciar tot el progrés</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">Reiniciar? No es pot desfer.</span><button class="btn danger" type="button" data-confirm>Confirmar el reinici</button><button class="btn" type="button" data-cancel>Cancel·lar</button></span></div></div>Guia de prova Setciències · v2 (F2)</div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
@@ -262,7 +268,7 @@
 <h1>Fils en Java: crear-los, controlar-los i sincronitzar-los</h1>
 <p>Un programa amb un sol fil fa les coses una darrere l'altra: si una tasca espera la xarxa, tot s'atura. Els fils permeten fer diverses tasques alhora dins del mateix procés, compartint memòria. Aquesta guia cobreix com es creen, el seu cicle de vida i com evitar que es trepitgin les dades.</p>
 <div class="summary-strip">
-  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v1 · F1</strong></div>
+  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v2 · F2</strong></div>
   <div class="pill-box"><span class="pill-label">Crear</span><code>Runnable</code> + <code>new Thread(r)</code></div>
   <div class="pill-box"><span class="pill-label">Arrencar</span><code>start()</code>, mai <code>run()</code></div>
   <div class="pill-box"><span class="pill-label">Esperar</span><code>join()</code></div>
@@ -361,7 +367,10 @@ System.out.println("Fi");</code></pre>
 
       <section class="card" id="practica">
         <div class="eyebrow">Bloc 2 · Pràctica</div>
-        <h2>Activitats autocompletables</h2>
+        <div class="block-head">
+          <h2>Activitats autocompletables</h2>
+          <div class="reset-group no-print"><button class="btn" type="button" id="btnResetPractice">Reiniciar activitats</button><span class="reset-group" id="resetPracticeConfirm" role="group" aria-labelledby="resetPracticeAsk" hidden><span class="reset-ask" id="resetPracticeAsk">Reiniciar? No es pot desfer.</span><button class="btn danger" type="button" data-confirm>Confirmar el reinici</button><button class="btn" type="button" data-cancel>Cancel·lar</button></span></div>
+        </div>
 <!-- @slot-begin:practica -->
 <p>Arrossega o toca les fitxes, tria del desplegable o escriu la paraula clau i prem <code>Enter</code>.</p>
 
@@ -450,7 +459,7 @@ System.out.println("Fi");</code></pre>
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v1 (F1)", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v2 (F2)", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "n1_q1",
@@ -830,6 +839,7 @@ System.out.println("Fi");</code></pre>
   const exercises = $$('.exercise');
   const savePractice = () => save({ practice: practiceState });
   const practiceProgress = () => navBadge('practica', exercises.filter((_, i) => practiceState[i]?.done).length, exercises.length);
+  const practiceResets = [];  // one clear-the-DOM function per exercise; callers save once
   exercises.forEach((ex, exIdx) => {
     const chips = $$('.chip', ex);
     const slots = $$('.slot', ex);
@@ -883,6 +893,18 @@ System.out.println("Fi");</code></pre>
     }
     const btn = $('.check', ex);
     const fb = $('.feedback', ex);
+    const clearEx = () => {
+      slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
+      if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
+      inputs.forEach(i => {
+        i.value = '';  // selects fall back to their empty placeholder
+        i.classList.remove('ok', 'err');
+      });
+      if (fb) { fb.className = 'feedback'; fb.textContent = ''; }
+      syncUsed();
+      delete practiceState[exIdx];
+    };
+    practiceResets.push(clearEx);
     if (fb) fb.setAttribute('role', 'status');
     if (!btn || !fb) return;
     const validate = () => {
@@ -905,7 +927,9 @@ System.out.println("Fi");</code></pre>
     btn.addEventListener('click', validate);
     inputs.forEach(inp => {
       if (inp.tagName === 'INPUT') inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); validate(); } });
-      inp.addEventListener('change', () => { inp.classList.remove('ok', 'err'); remember(false); });
+      const keep = () => { inp.classList.remove('ok', 'err'); remember(false); };
+      inp.addEventListener('input', keep);  // C10: typing is saved even if the page reloads before blur
+      inp.addEventListener('change', keep);
     });
     // Restore saved answers (ignored if the exercise changed shape since they were saved)
     const prevState = practiceState[exIdx];
@@ -921,19 +945,7 @@ System.out.println("Fi");</code></pre>
     const actions = el('div', { className: 'ex-actions' });
     btn.parentNode.insertBefore(actions, btn);
     const resetBtn = el('button', { type: 'button', className: 'btn reset-ex', text: UI.resetEx });
-    resetBtn.addEventListener('click', () => {
-      slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
-      if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
-      inputs.forEach(i => {
-        i.value = '';  // selects fall back to their empty placeholder
-        i.classList.remove('ok', 'err');
-      });
-      fb.className = 'feedback'; fb.textContent = '';
-      syncUsed();
-      delete practiceState[exIdx];
-      savePractice();
-      practiceProgress();
-    });
+    resetBtn.addEventListener('click', () => { clearEx(); savePractice(); practiceProgress(); });
     actions.append(btn, resetBtn);
     // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
     const refRow = theoryLink(ex.dataset.ref, ex);
@@ -1169,6 +1181,49 @@ System.out.println("Fi");</code></pre>
     render();
   });
   btnSubmitExam.addEventListener('click', submitExam);
+
+  // Reset buttons: Block 2 only, or every activity (Blocks 2 and 3). The theme is kept.
+  const resetPractice = () => {
+    practiceResets.forEach(fn => fn());
+    Object.keys(practiceState).forEach(k => delete practiceState[k]);  // also stale entries
+    if (picked) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
+    savePractice();
+    practiceProgress();
+  };
+  const resetQuizAll = () => {
+    stopExam();
+    hideReport();
+    Object.keys(answered).forEach(k => delete answered[k]);
+    wrong.clear();
+    orderCache.clear();
+    save({ answered, wrongIds: [] });
+    render();
+  };
+  const practiceDirty = () => Object.keys(practiceState).length > 0
+    || exercises.some(ex => $$('.slot', ex).some(s => s.textContent) || $$('input[data-ans], select[data-ans]', ex).some(i => i.value));
+  const quizDirty = () => Object.keys(answered).length > 0 || wrong.size > 0 || examMode;
+  function wireReset(name, isDirty, run) {
+    const trigger = $('#btnReset' + name);
+    const box = $('#reset' + name + 'Confirm');
+    const cancel = $('[data-cancel]', box);
+    const close = () => { box.hidden = true; trigger.hidden = false; trigger.focus(); };
+    trigger.addEventListener('click', () => {
+      if (!isDirty()) { announce(UI.nothingToReset); return; }
+      trigger.hidden = true;
+      box.hidden = false;
+      cancel.focus();  // the safe choice is the default
+    });
+    cancel.addEventListener('click', close);
+    box.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();  // do not also close the mobile index
+      close();
+    });
+    $('[data-confirm]', box).addEventListener('click', () => { run(); close(); announce(UI.resetDone); });
+  }
+  wireReset('Practice', practiceDirty, resetPractice);
+  wireReset('All', () => practiceDirty() || quizDirty(), () => { resetPractice(); resetQuizAll(); });
 
   $('#btnExportAnki').addEventListener('click', () => {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();

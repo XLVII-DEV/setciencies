@@ -38,7 +38,7 @@ verifier = _load("verify_html_quiz_b", "scripts/verify_html_quiz.py")
 # Two extra activities: exA/exB test cross-exercise drops; exB's <select> has no empty option.
 FIXTURE_EXERCISES = """
 <div class="exercise" id="exA" data-ref="t-lifecycle">
-  <p>A: <span class="slot" data-ans="alpha"></span></p>
+  <p>A: <span class="slot" data-ans="alpha"></span> <input class="field" type="text" data-ans="omega" aria-label="A2"></p>
   <div class="chip-bank"><span class="chip" data-val="alpha">alpha</span><span class="chip" data-val="beta">beta</span></div>
   <button class="btn primary check" type="button">Check</button><div class="feedback"></div>
 </div>
@@ -168,6 +168,17 @@ class BrowserRuntime(unittest.TestCase):
 
     def test_saved_correct_answer_shows_no_cross(self) -> None:  # C1
         self._check("savedCorrectShowsNoCross")
+
+    def test_typing_is_saved_without_blur(self) -> None:  # C10
+        self._check("typingSavedWithoutBlur")
+
+    def test_block2_reset_confirms_inline_and_keeps_quiz(self) -> None:  # F2
+        self._check("resetPracticeAsksFirst", "resetPracticeEscapeKeeps", "resetPracticeCancelKeeps",
+                    "resetPracticeClearsAll", "resetPracticeKeepsQuizAndTheme", "resetPracticeBadgeAndFocus",
+                    "resetNothingAnnounced")
+
+    def test_global_reset_clears_blocks_2_and_3(self) -> None:  # F2
+        self._check("resetAllClearsBlocks2And3")
 
     def test_copy_without_clipboard_api(self) -> None:  # R4
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")

@@ -68,6 +68,63 @@
     const report = $('#examReport');
     out.mockReportShown = !report.hidden && $$('#examReport tr').length >= 3 && document.activeElement === report;
 
+    // C10 · typing is saved without leaving the field
+    const data = () => JSON.parse(localStorage.getItem(KEY) || '{}');
+    const practice = () => data().practice || {};
+    const inA = $('input.field', exA);
+    const idxA = $$('.exercise').indexOf(exA);
+    inA.value = 'omega';
+    inA.dispatchEvent(new Event('input', { bubbles: true }));
+    out.typingSavedWithoutBlur = (practice()[idxA]?.inputs || [])[0] === 'omega';
+
+    // F2 · Block 2 reset: inline confirmation, Escape/Cancel keep everything, Confirm clears Block 2 only
+    $('.chip', exA).click();
+    $('.slot', exA).click();
+    $('.check', exA).click();
+    const selB = $('select', exB);
+    selB.value = 'y';
+    selB.dispatchEvent(new Event('change', { bubbles: true }));
+    $('.chip[data-val="gamma"]', exB).click();  // leave a picked chip
+    $('#btnTheme').click();  // store a theme: resets must keep it
+    const before = data();
+    const trig = $('#btnResetPractice'), box = $('#resetPracticeConfirm');
+    trig.click();
+    out.resetPracticeAsksFirst = !box.hidden && trig.hidden && document.activeElement === $('[data-cancel]', box)
+      && Object.keys(practice()).length > 0;
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    out.resetPracticeEscapeKeeps = box.hidden && !trig.hidden && document.activeElement === trig
+      && Object.keys(practice()).length > 0 && $('.slot', exA).textContent !== '';
+    trig.click();
+    $('[data-cancel]', box).click();
+    out.resetPracticeCancelKeeps = box.hidden && Object.keys(practice()).length > 0 && inA.value === 'omega';
+    trig.click();
+    $('[data-confirm]', box).click();
+    const after = data();
+    out.resetPracticeClearsAll = $$('.exercise .slot').every(s => s.textContent === '')
+      && $$('.exercise input[data-ans], .exercise select[data-ans]').every(i => i.value === '')
+      && $$('.exercise .feedback').every(f => f.textContent === '')
+      && $$('.chip.selected, .chip.used').length === 0 && Object.keys(after.practice || {}).length === 0;
+    out.resetPracticeKeepsQuizAndTheme = Object.keys(before.answered || {}).length > 0
+      && JSON.stringify(after.answered) === JSON.stringify(before.answered) && after.theme === before.theme;
+    out.resetPracticeBadgeAndFocus = /^0\/\d+$/.test($('.nav-link[href="#practica"] .nav-badge')?.textContent || '')
+      && document.activeElement === trig;
+    trig.click();  // nothing left: no confirmation, just an announcement
+    await tick(120);
+    out.resetNothingAnnounced = box.hidden && $('#srLive').textContent === UI.nothingToReset;
+
+    // F2 · global reset clears Blocks 2 and 3, keeps the theme
+    if (document.body.classList.contains('sidebar-collapsed')) $('#btnToggleIndex').click();  // narrow viewport
+    inA.value = 'omega';
+    inA.dispatchEvent(new Event('input', { bubbles: true }));
+    const trigAll = $('#btnResetAll');
+    trigAll.click();
+    $('[data-confirm]', $('#resetAllConfirm')).click();
+    const all = data();
+    out.resetAllClearsBlocks2And3 = Object.keys(all.practice || {}).length === 0
+      && Object.keys(all.answered || {}).length === 0 && (all.wrongIds || []).length === 0
+      && all.theme === before.theme && inA.value === ''
+      && $$('#quizHost .quiz-opt.ok, #quizHost .quiz-opt.err').length === 0 && document.activeElement === trigAll;
+
     // R4 · Copy works without the async Clipboard API (file://), else selects the code
     try {
       Object.defineProperty(navigator, 'clipboard', {

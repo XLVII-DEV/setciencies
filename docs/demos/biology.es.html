@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OnPBBXpTsZ9l4NC3qSyt4f2R9QtGfWwTuYUzBxJ0NA0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qHoQQM3DJ3NmgL4PmBTgi99R6/duAfN6c/lUAdhksiU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guía de estudio · Respiración celular y rendimiento de ATP</title>
   <style>
     :root {
@@ -154,6 +154,12 @@
     .feedback.good { color: var(--ok); }
     .feedback.bad { color: var(--err); }
 
+    .block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .reset-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .reset-ask { font-size: 13px; font-weight: 600; color: var(--err); }
+    .btn.danger { background: var(--err); border-color: var(--err); color: var(--surface); }
+    .btn.danger:hover { filter: brightness(1.08); background: var(--err); }
+    .sidebar-reset { margin-bottom: 10px; }
     .quiz-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 14px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     .level-tab.mock { border-style: dashed; }
@@ -239,7 +245,7 @@
       </nav>
       <p class="muted nav-empty" id="navEmpty" hidden>Sin coincidencias.</p>
     </div>
-    <div class="sidebar-foot">Introducción universitaria · Preset Ink Editorial</div>
+    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">Reiniciar todo el progreso</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">¿Reiniciar? No se puede deshacer.</span><button class="btn danger" type="button" data-confirm>Confirmar reinicio</button><button class="btn" type="button" data-cancel>Cancelar</button></span></div></div>Introducción universitaria · Preset Ink Editorial</div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
@@ -316,7 +322,10 @@
 
       <section class="card" id="practica">
         <div class="eyebrow">Bloque 2 · Práctica</div>
-        <h2>Actividades autocompletables</h2>
+        <div class="block-head">
+          <h2>Actividades autocompletables</h2>
+          <div class="reset-group no-print"><button class="btn" type="button" id="btnResetPractice">Reiniciar actividades</button><span class="reset-group" id="resetPracticeConfirm" role="group" aria-labelledby="resetPracticeAsk" hidden><span class="reset-ask" id="resetPracticeAsk">¿Reiniciar? No se puede deshacer.</span><button class="btn danger" type="button" data-confirm>Confirmar reinicio</button><button class="btn" type="button" data-cancel>Cancelar</button></span></div>
+        </div>
 <!-- @slot-begin:practica -->
 <p>Relaciona cada etapa con su localización celular y el aceptor final de electrones.</p>
 
@@ -387,7 +396,7 @@
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "es", "themePreset": "ink-editorial", "title": "Guía de estudio · Respiración celular y rendimiento de ATP", "topbarMeta": "Biología · Energética celular", "storageKey": "study_bio_respiration_es_v1", "sidebarFoot": "Introducción universitaria · Preset Ink Editorial", "ui": {"index": "Índice", "closeIndex": "Cerrar índice", "skipToContent": "Ir al contenido", "filterPlaceholder": "Filtrar secciones (/)...", "noMatches": "Sin coincidencias.", "dark": "Modo oscuro", "light": "Modo claro", "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoría", "backToActivity": "Volver a la actividad", "start": "Inicio", "theory": "Explicación del profesor", "practice": "Práctica autocompletable", "quiz": "Autoevaluación I · II · III", "sheet": "Chuleta A4", "practiceEyebrow": "Bloque 2 · Práctica", "practiceTitle": "Actividades autocompletables", "quizEyebrow": "Bloque 3 · Autoevaluación progresiva", "quizTitle": "Test en 3 niveles", "sheetEyebrow": "Bloque 4 · Impresión A4", "sheetTitle": "Chuleta del profesor", "level1": "Nivel I · Fundamentos", "level2": "Nivel II · Aplicación", "level3": "Nivel III · Maestría", "onlyWrong": "Repasar solo errores", "reset": "Reiniciar nivel", "examMode": "Modo examen", "submitExam": "Corregir examen", "timeLeft": "Tiempo", "mockExam": "Simulacro completo", "breakdown": "Resultados por nivel y tema", "exportAnki": "Anki (.tsv)", "score": "Nivel", "grade": "Nota", "globalScore": "Global", "toReview": "Por repasar", "noWrong": "Ningún error pendiente en este nivel.", "empty": "No hay preguntas en este nivel.", "allCorrect": "Todo correcto.", "correctCount": "correctas", "hint": "Pista"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "es", "themePreset": "ink-editorial", "title": "Guía de estudio · Respiración celular y rendimiento de ATP", "topbarMeta": "Biología · Energética celular", "storageKey": "study_bio_respiration_es_v1", "sidebarFoot": "Introducción universitaria · Preset Ink Editorial", "ui": {"index": "Índice", "closeIndex": "Cerrar índice", "skipToContent": "Ir al contenido", "filterPlaceholder": "Filtrar secciones (/)...", "noMatches": "Sin coincidencias.", "dark": "Modo oscuro", "light": "Modo claro", "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoría", "backToActivity": "Volver a la actividad", "resetPractice": "Reiniciar actividades", "resetAll": "Reiniciar todo el progreso", "resetAsk": "¿Reiniciar? No se puede deshacer.", "confirmReset": "Confirmar reinicio", "cancel": "Cancelar", "resetDone": "Progreso reiniciado.", "nothingToReset": "No hay nada que reiniciar.", "start": "Inicio", "theory": "Explicación del profesor", "practice": "Práctica autocompletable", "quiz": "Autoevaluación I · II · III", "sheet": "Chuleta A4", "practiceEyebrow": "Bloque 2 · Práctica", "practiceTitle": "Actividades autocompletables", "quizEyebrow": "Bloque 3 · Autoevaluación progresiva", "quizTitle": "Test en 3 niveles", "sheetEyebrow": "Bloque 4 · Impresión A4", "sheetTitle": "Chuleta del profesor", "level1": "Nivel I · Fundamentos", "level2": "Nivel II · Aplicación", "level3": "Nivel III · Maestría", "onlyWrong": "Repasar solo errores", "reset": "Reiniciar nivel", "examMode": "Modo examen", "submitExam": "Corregir examen", "timeLeft": "Tiempo", "mockExam": "Simulacro completo", "breakdown": "Resultados por nivel y tema", "exportAnki": "Anki (.tsv)", "score": "Nivel", "grade": "Nota", "globalScore": "Global", "toReview": "Por repasar", "noWrong": "Ningún error pendiente en este nivel.", "empty": "No hay preguntas en este nivel.", "allCorrect": "Todo correcto.", "correctCount": "correctas", "hint": "Pista"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "bio1_q1",
@@ -767,6 +776,7 @@
   const exercises = $$('.exercise');
   const savePractice = () => save({ practice: practiceState });
   const practiceProgress = () => navBadge('practica', exercises.filter((_, i) => practiceState[i]?.done).length, exercises.length);
+  const practiceResets = [];  // one clear-the-DOM function per exercise; callers save once
   exercises.forEach((ex, exIdx) => {
     const chips = $$('.chip', ex);
     const slots = $$('.slot', ex);
@@ -820,6 +830,18 @@
     }
     const btn = $('.check', ex);
     const fb = $('.feedback', ex);
+    const clearEx = () => {
+      slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
+      if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
+      inputs.forEach(i => {
+        i.value = '';  // selects fall back to their empty placeholder
+        i.classList.remove('ok', 'err');
+      });
+      if (fb) { fb.className = 'feedback'; fb.textContent = ''; }
+      syncUsed();
+      delete practiceState[exIdx];
+    };
+    practiceResets.push(clearEx);
     if (fb) fb.setAttribute('role', 'status');
     if (!btn || !fb) return;
     const validate = () => {
@@ -842,7 +864,9 @@
     btn.addEventListener('click', validate);
     inputs.forEach(inp => {
       if (inp.tagName === 'INPUT') inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); validate(); } });
-      inp.addEventListener('change', () => { inp.classList.remove('ok', 'err'); remember(false); });
+      const keep = () => { inp.classList.remove('ok', 'err'); remember(false); };
+      inp.addEventListener('input', keep);  // C10: typing is saved even if the page reloads before blur
+      inp.addEventListener('change', keep);
     });
     // Restore saved answers (ignored if the exercise changed shape since they were saved)
     const prevState = practiceState[exIdx];
@@ -858,19 +882,7 @@
     const actions = el('div', { className: 'ex-actions' });
     btn.parentNode.insertBefore(actions, btn);
     const resetBtn = el('button', { type: 'button', className: 'btn reset-ex', text: UI.resetEx });
-    resetBtn.addEventListener('click', () => {
-      slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
-      if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
-      inputs.forEach(i => {
-        i.value = '';  // selects fall back to their empty placeholder
-        i.classList.remove('ok', 'err');
-      });
-      fb.className = 'feedback'; fb.textContent = '';
-      syncUsed();
-      delete practiceState[exIdx];
-      savePractice();
-      practiceProgress();
-    });
+    resetBtn.addEventListener('click', () => { clearEx(); savePractice(); practiceProgress(); });
     actions.append(btn, resetBtn);
     // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
     const refRow = theoryLink(ex.dataset.ref, ex);
@@ -1106,6 +1118,49 @@
     render();
   });
   btnSubmitExam.addEventListener('click', submitExam);
+
+  // Reset buttons: Block 2 only, or every activity (Blocks 2 and 3). The theme is kept.
+  const resetPractice = () => {
+    practiceResets.forEach(fn => fn());
+    Object.keys(practiceState).forEach(k => delete practiceState[k]);  // also stale entries
+    if (picked) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
+    savePractice();
+    practiceProgress();
+  };
+  const resetQuizAll = () => {
+    stopExam();
+    hideReport();
+    Object.keys(answered).forEach(k => delete answered[k]);
+    wrong.clear();
+    orderCache.clear();
+    save({ answered, wrongIds: [] });
+    render();
+  };
+  const practiceDirty = () => Object.keys(practiceState).length > 0
+    || exercises.some(ex => $$('.slot', ex).some(s => s.textContent) || $$('input[data-ans], select[data-ans]', ex).some(i => i.value));
+  const quizDirty = () => Object.keys(answered).length > 0 || wrong.size > 0 || examMode;
+  function wireReset(name, isDirty, run) {
+    const trigger = $('#btnReset' + name);
+    const box = $('#reset' + name + 'Confirm');
+    const cancel = $('[data-cancel]', box);
+    const close = () => { box.hidden = true; trigger.hidden = false; trigger.focus(); };
+    trigger.addEventListener('click', () => {
+      if (!isDirty()) { announce(UI.nothingToReset); return; }
+      trigger.hidden = true;
+      box.hidden = false;
+      cancel.focus();  // the safe choice is the default
+    });
+    cancel.addEventListener('click', close);
+    box.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();  // do not also close the mobile index
+      close();
+    });
+    $('[data-confirm]', box).addEventListener('click', () => { run(); close(); announce(UI.resetDone); });
+  }
+  wireReset('Practice', practiceDirty, resetPractice);
+  wireReset('All', () => practiceDirty() || quizDirty(), () => { resetPractice(); resetQuizAll(); });
 
   $('#btnExportAnki').addEventListener('click', () => {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();
