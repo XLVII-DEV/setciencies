@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -685,6 +686,73 @@ class ShowcaseLanding(unittest.TestCase):  # H5
         name = re.search(r"^name:\s*(\S+)", (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"), re.M).group(1)
         self.assertIn(f"npx skills add XLVII-DEV/{name}", self.html)
         self.assertIn(f"~/.agents/skills/{name}", self.html)
+
+    def test_i18n_keys_and_defaults(self) -> None:
+        m = re.search(r'^      const I18N = (\{.*\});$', self.html, re.M)
+        self.assertIsNotNone(m)
+        i18n = json.loads(m.group(1))
+        self.assertEqual(set(i18n.keys()), {"en", "ca", "es"})
+        en_keys = set(i18n["en"].keys())
+        self.assertEqual(set(i18n["ca"].keys()), en_keys)
+        self.assertEqual(set(i18n["es"].keys()), en_keys)
+
+        void_tags = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+        used_keys: set[str] = set()
+        text_items: list[tuple[str, str]] = []
+
+        class I18nParser(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__(convert_charrefs=False)
+                self.depth = 0
+                self.frames: list[tuple[str, int, list[str]]] = []
+
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                attr_map = dict(attrs)
+                if self.frames:
+                    rendered = "".join(f' {k}' if v is None else f' {k}="{v}"' for k, v in attrs)
+                    for _, _, buf in self.frames:
+                        buf.append(f"<{tag}{rendered}>")
+                if "data-i18n-attr" in attr_map and attr_map["data-i18n-attr"]:
+                    for pair in attr_map["data-i18n-attr"].split(";"):
+                        if ":" in pair:
+                            _, key = pair.split(":", 1)
+                            used_keys.add(key.strip())
+                if tag in void_tags:
+                    return
+                self.depth += 1
+                if "data-i18n" in attr_map and attr_map["data-i18n"]:
+                    key = attr_map["data-i18n"].strip()
+                    used_keys.add(key)
+                    self.frames.append((key, self.depth, []))
+
+            def handle_endtag(self, tag: str) -> None:
+                if tag in void_tags:
+                    return
+                if self.frames and self.frames[-1][1] == self.depth:
+                    key, _, buf = self.frames.pop()
+                    norm = re.sub(r"\s+", " ", "".join(buf)).strip()
+                    text_items.append((key, norm))
+                self.depth -= 1
+                for _, _, buf in self.frames:
+                    buf.append(f"</{tag}>")
+
+            def handle_data(self, data: str) -> None:
+                for _, _, buf in self.frames:
+                    buf.append(data)
+
+            def handle_entityref(self, name: str) -> None:
+                for _, _, buf in self.frames:
+                    buf.append(f"&{name};")
+
+            def handle_charref(self, name: str) -> None:
+                for _, _, buf in self.frames:
+                    buf.append(f"&#{name};")
+
+        I18nParser().feed(self.html)
+        self.assertEqual(used_keys - en_keys, set())
+        self.assertEqual(en_keys - used_keys, set())
+        for key, default_html in text_items:
+            self.assertEqual(i18n["en"][key], default_html, key)
 
 
 class PatchAndAppend(unittest.TestCase):  # M3
