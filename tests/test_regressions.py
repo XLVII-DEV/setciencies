@@ -565,6 +565,27 @@ class Guardrails(unittest.TestCase):  # P4 / M9
         for lang, labels in builder.UI_DEFAULTS.items():
             self.assertEqual(set(labels), keys, f"UI_DEFAULTS[{lang!r}] key set differs from 'en'")
 
+    def test_activities_ui_defaults_and_references(self) -> None:
+        act_tpl = (SKILL_DIR / "assets" / "activities_template.html").read_text(encoding="utf-8")
+        used = set(re.findall(r"\{\{ui\.(\w+)\}\}", act_tpl)) | set(re.findall(r"\bUI\.(\w+)", act_tpl))
+        nav_src = re.search(
+            r"def build_activities_nav\(.*?\n(?=\n\n)",
+            (SKILL_DIR / "scripts" / "build_guide.py").read_text(encoding="utf-8"),
+            re.DOTALL,
+        ).group(0)
+        used |= set(re.findall(r'ui\["(\w+)"\]', nav_src))
+        act_keys = set(builder.ACTIVITIES_UI_DEFAULTS["en"])
+        all_act_keys = set(builder.SHARED_SHELL_UI_KEYS) | act_keys
+        self.assertEqual(sorted(all_act_keys - used), [], "Activities UI keys unused by activities_template.html")
+        self.assertEqual(sorted(used - all_act_keys), [], "activities_template.html labels missing from UI defaults")
+        for lang, labels in builder.ACTIVITIES_UI_DEFAULTS.items():
+            self.assertEqual(set(labels), act_keys, f"ACTIVITIES_UI_DEFAULTS[{lang!r}] key set differs from 'en'")
+        doc = (SKILL_DIR / "references" / "activities-architecture.md").read_text(encoding="utf-8")
+        for key in act_keys:
+            self.assertIn(f"`{key}`", doc, f"Activity UI key {key} missing from activities-architecture.md")
+        for tid in builder.template_ids(builder.ACTIVITIES_TEMPLATE):
+            self.assertIn(f"`{tid}`", doc, f"Activities template id {tid} missing from activities-architecture.md")
+
     def test_anki_export_escapes_double_quotes(self) -> None:  # R5
         template = (SKILL_DIR / "assets" / "template.html").read_text(encoding="utf-8")
         esc = re.search(r"const esc = s => (.*?);\n", template).group(1)
@@ -844,6 +865,59 @@ class AttrValueParsing(unittest.TestCase):  # C8: read attributes the way the br
               '<button class="btn primary check" type="button">x</button><div class="feedback"></div></div>'
         html = html.replace("<!-- @slot-end:practica -->", bad + "\n<!-- @slot-end:practica -->", 1)
         self.assertTrue(any("data-ans='zzz'" in e for e in verifier.audit_guide_structure(html)[0]))
+
+
+class ActivitiesSecurityAndPatch(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.act_html = self.tmp / "activities.html"
+        act_example = SKILL_DIR / "examples" / "cs_acid_activities.slots.txt"
+        builder.build(act_example, self.act_html, quiet=True)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _run(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(SKILL_DIR / "scripts" / "build_guide.py"), "--guide", str(self.act_html), *args],
+            capture_output=True, text=True,
+        )
+
+    def test_strict_activities_rejects_external_url_rogue_script_and_dark_svg(self) -> None:
+        base = self.act_html.read_text(encoding="utf-8")
+        self.assertEqual(verifier.audit_activities_structure(base)[0], [])
+
+        ext = base.replace("<!-- @slot-end:activities -->", '<img src="https://evil.example/a.png">\n<!-- @slot-end:activities -->')
+        self.assertTrue(verifier.audit_activities_structure(ext)[0])
+
+        rogue = base.replace("</body>", "<script>alert(1)</script></body>")
+        self.assertTrue(verifier.audit_activities_structure(rogue)[0])
+
+        dark_svg = base.replace("<!-- @slot-end:activities -->", '<svg><rect fill="#000" width="5" height="5"/></svg>\n<!-- @slot-end:activities -->')
+        self.assertTrue(any("hardcoded dark color" in e for e in verifier.audit_activities_structure(dark_svg)[0]))
+
+    def test_patch_slot_activities_and_reject_append_quiz(self) -> None:
+        patch = self.tmp / "acts.html"
+        patch.write_text(
+            '<section class="card activity" id="act-9" data-id="act-9">'
+            '<h2 id="h-act-9">09 · Patched Challenge</h2>'
+            '<p>Explain phantom reads.</p>'
+            '<details class="approach-hint"><summary>How to approach it</summary><p>Compare range locks.</p></details>'
+            '<div class="sol-controls"><button class="btn primary sol-toggle" type="button">Possible solutions</button></div>'
+            '<div class="solutions-panel" hidden><ol class="sol-rank"><li class="sol-item"><strong>Serializable</strong></li></ol></div>'
+            '</section>',
+            encoding="utf-8",
+        )
+        res = self._run("--patch-slot", "activities", str(patch))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        updated = self.act_html.read_text(encoding="utf-8")
+        self.assertIn("Patched Challenge", updated)
+        self.assertEqual(verifier.audit_activities_structure(updated)[0], [])
+
+        q = self.tmp / "q.json"
+        q.write_text('[{"id":"x","level":1,"q":"Q","options":["A","B"],"correct":0,"why":"W"}]', encoding="utf-8")
+        self.assertNotEqual(self._run("--append-quiz", str(q)).returncode, 0)
 
 
 if __name__ == "__main__":

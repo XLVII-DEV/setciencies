@@ -1,0 +1,145 @@
+<!-- @slot meta -->
+{"lang":"en","themePreset":"slate-tech","title":"Activities · ACID Transactions & Concurrency","topbarMeta":"Databases · Complementary Practice","storageKey":"act_acid_en_v1","sidebarFoot":"Databases · Exam Challenge Set"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Complementary Practice · High Effort</div>
+<h1>ACID Transactions &amp; Concurrency Challenges</h1>
+<p>Work through each problem on paper or in a SQL console before opening <strong>How to approach it</strong>. Only click <strong>Possible solutions</strong> once you have a full answer to compare against the ranked trade-offs.</p>
+<div class="summary-strip">
+  <div class="pill-box"><span class="pill-label">Activities</span><strong>3 deep problems</strong></div>
+  <div class="pill-box"><span class="pill-label">Focus</span><strong>Diagnosis, design, edge cases</strong></div>
+  <div class="pill-box"><span class="pill-label">Format</span><strong>Ranked solutions (best to worst)</strong></div>
+</div>
+
+<!-- @slot activities -->
+<section class="card activity" id="act-1" data-id="act-1">
+  <div class="act-head">
+    <h2 id="h-act-1">01 · Diagnose a Hidden Balance Corruption Under READ COMMITTED</h2>
+    <div class="act-tags">
+      <span class="act-badge">Diagnosis</span>
+      <span class="src-tag">Source: Isolation &amp; Concurrency</span>
+    </div>
+  </div>
+  <p>A payment service runs inside a transaction under PostgreSQL's default <code>READ COMMITTED</code> isolation level. Each withdrawal executes the following two statements inside a single transaction:</p>
+  <pre><code>-- Step 1: check current balance in application memory
+SELECT balance FROM accounts WHERE id = 42;
+-- Application checks: if (balance &gt;= amount) proceed
+-- Step 2: compute newBalance = balance - amount in Java, then persist
+UPDATE accounts SET balance = :newBalance WHERE id = 42;</code></pre>
+  <p>Two concurrent requests of <code>80 €</code> arrive at the same millisecond when account <code>42</code> has <code>100 €</code>. Explain the exact interleaving that corrupts the ledger, why wrapping both statements in <code>BEGIN ... COMMIT</code> did <strong>not</strong> prevent it, and propose a fix ranked against weaker alternatives.</p>
+
+  <details class="approach-hint">
+    <summary>How to approach it</summary>
+    <div class="approach-body">
+      <ol>
+        <li>Trace what snapshot each <code>SELECT</code> sees in <code>READ COMMITTED</code> before any <code>COMMIT</code> happens.</li>
+        <li>Notice where the arithmetic happens: in application memory using a stale read, not inside an atomic row modification.</li>
+        <li>Compare pessimistic row locking, atomic conditional updates, optimistic locking, and serializable retries.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Possible solutions</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Optimal</span> <strong>Atomic conditional UPDATE (or SELECT ... FOR UPDATE)</strong></div>
+        <p>Perform the balance check and subtraction atomically in SQL so the row lock serializes writers and re-evaluates the predicate against the latest committed row:</p>
+        <pre><code>UPDATE accounts
+SET balance = balance - :amount
+WHERE id = 42 AND balance &gt;= :amount
+RETURNING balance;</code></pre>
+        <p>If 0 rows return, reject with insufficient funds. One round-trip, zero lost updates, no stale application calculation. Use <code>SELECT ... FOR UPDATE</code> when multiple dependent tables must be inspected before updating.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier ok">#2 · Acceptable with retry</span> <strong>REPEATABLE READ / Optimistic version column</strong></div>
+        <p>Switching to <code>REPEATABLE READ</code> (or adding <code>WHERE version = :v</code>) catches the concurrent write by throwing a serialization failure or updating 0 rows, preventing overdraft. However, the application must implement bounded retry logic for legitimate concurrent requests.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#3 · Common trap</span> <strong>Wrapping SELECT + app math + UPDATE in BEGIN/COMMIT</strong></div>
+        <p>Under <code>READ COMMITTED</code>, both transactions read <code>100 €</code> simultaneously because plain <code>SELECT</code> takes no write lock. T1 commits <code>20 €</code>, then T2 overwrites <code>balance</code> with its stale computation <code>20 €</code> — causing both a lost update and an unrecorded 80 € payout.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="card activity" id="act-2" data-id="act-2">
+  <div class="act-head">
+    <h2 id="h-act-2">02 · Design an Idempotent Multi-Step Transfer Under Crash Failure</h2>
+    <div class="act-tags">
+      <span class="act-badge">Design</span>
+      <span class="src-tag">Source: Atomicity &amp; Durability</span>
+    </div>
+  </div>
+  <p>You must implement a <code>transfer(fromId, toId, amount, requestId)</code> operation that: <strong>(a)</strong> never leaves money debited without crediting the destination, <strong>(b)</strong> stays durable even if power fails right after returning <code>200 OK</code>, and <strong>(c)</strong> safely handles a client retrying the exact same <code>requestId</code> after a network timeout. Sketch the transaction boundary and schema constraints, and evaluate deadlocks if two users transfer to each other concurrently.</p>
+
+  <details class="approach-hint">
+    <summary>How to approach it</summary>
+    <div class="approach-body">
+      <ul>
+        <li>Separate database crash recovery (WAL/commit ordering) from client retry idempotency (unique key inside the same transaction).</li>
+        <li>Think about lock acquisition order when T1 locks <code>(A, B)</code> and T2 locks <code>(B, A)</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Possible solutions</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Optimal</span> <strong>Single ACID transaction + idempotency key + deterministic lock order</strong></div>
+        <p>Keep the idempotency ledger insert (<code>UNIQUE(request_id)</code>), debit, and credit inside one transaction. Always lock accounts in ascending ID order (<code>MIN(fromId, toId)</code> then <code>MAX(fromId, toId)</code>) to make opposite-direction deadlocks impossible. Return <code>200 OK</code> only after <code>COMMIT</code> flushes the WAL.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier ok">#2 · Acceptable</span> <strong>Single transaction with deadlock retry, no lock ordering</strong></div>
+        <p>Atomicity, durability, and idempotency still hold, so data never corrupts. Under heavy bidirectional traffic between the same pair of accounts, cycles cause aborted transactions and latency spikes from retries.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#3 · Flawed</span> <strong>Two separate commits (debit first, credit second)</strong></div>
+        <p>A crash or validation error between the two transactions violates atomicity (money vanishes) and cannot be repaired safely by a simple client retry.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="card activity" id="act-3" data-id="act-3">
+  <div class="act-head">
+    <h2 id="h-act-3">03 · Edge-Case Analysis: SAVEPOINT Recovery vs. Full ROLLBACK</h2>
+    <div class="act-tags">
+      <span class="act-badge">Edge cases</span>
+      <span class="src-tag">Source: Transaction Control</span>
+    </div>
+  </div>
+  <p>An order checkout transaction inserts the order header, reserves warehouse items A and B, and then tries to apply an optional loyalty coupon. If the coupon check fails with an expired-code error, the order must still succeed without the discount. Compare what happens if the code uses <code>ROLLBACK</code>, a <code>SAVEPOINT</code>, or ignores the SQL error inside a PostgreSQL transaction.</p>
+
+  <details class="approach-hint">
+    <summary>How to approach it</summary>
+    <div class="approach-body">
+      <p>Consider how a failed statement puts a transaction into an aborted state in PostgreSQL, and what a <code>SAVEPOINT</code> actually rolls back versus what locks it preserves.</p>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Possible solutions</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Optimal</span> <strong>Wrap optional step in SAVEPOINT + ROLLBACK TO SAVEPOINT</strong></div>
+        <p>Create <code>SAVEPOINT apply_coupon</code> before the coupon query. On failure, execute <code>ROLLBACK TO SAVEPOINT apply_coupon</code> (then <code>RELEASE SAVEPOINT</code>), which clears the aborted transaction state and undoes only the coupon step while preserving the order header, inventory reservations, and atomicity of the overall <code>COMMIT</code>.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier ok">#2 · Acceptable</span> <strong>Pre-validate coupon in read-only query before starting write TX</strong></div>
+        <p>Avoids savepoint overhead, though a race could still expire the coupon between the pre-check and the checkout transaction unless handled cleanly.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#3 · Common trap</span> <strong>Catching the exception in app code without ROLLBACK TO SAVEPOINT</strong></div>
+        <p>In PostgreSQL, any unhandled SQL error inside a transaction poisons the entire transaction block; subsequent <code>COMMIT</code> silently becomes a full rollback, losing the valid order.</p>
+      </li>
+    </ol>
+  </div>
+</section>

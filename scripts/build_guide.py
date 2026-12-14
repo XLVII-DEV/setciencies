@@ -29,20 +29,25 @@ from typing import Any, Dict, List, Tuple
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE = SKILL_DIR / "assets" / "template.html"
+ACTIVITIES_TEMPLATE = SKILL_DIR / "assets" / "activities_template.html"
 VERIFIER = SKILL_DIR / "scripts" / "verify_html_quiz.py"
 REQUIRED_SLOTS = ("meta", "hero", "teoria", "practica", "quiz", "xuleta")
 HTML_SLOTS = ("hero", "teoria", "practica", "xuleta")
+ACTIVITIES_REQUIRED_SLOTS = ("meta", "hero", "activities")
+ACTIVITIES_HTML_SLOTS = ("hero", "activities")
 SLOT_ALIASES = {
     "theory": "teoria",
     "practice": "practica",
     "cheat-sheet": "xuleta",
     "cheatsheet": "xuleta",
     "sheet": "xuleta",
+    "actividades": "activities",
+    "activitats": "activities",
 }
 VALID_PRESETS = ("warm-serif", "ink-editorial", "slate-tech")
 
 _TEMPLATE_TOKEN_RE = re.compile(
-    r"\{\{(ui\.\w+|LANG|PRESET|TITLE|TOPBAR_META|SIDEBAR_FOOT|NAV|META_JSON|QUIZ_JSON|slot\.(?:hero|teoria|practica|xuleta))\}\}"
+    r"\{\{(ui\.\w+|LANG|PRESET|TITLE|TOPBAR_META|SIDEBAR_FOOT|NAV|META_JSON|QUIZ_JSON|slot\.(?:hero|teoria|practica|xuleta|activities))\}\}"
 )
 
 UI_DEFAULTS: Dict[str, Dict[str, str]] = {
@@ -174,11 +179,87 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
     },
 }
 
+SHARED_SHELL_UI_KEYS = (
+    "index", "closeIndex", "skipToContent", "filterPlaceholder", "noMatches",
+    "dark", "light", "copy", "copied", "resetAll", "resetAsk", "confirmReset",
+    "cancel", "resetDone", "nothingToReset", "start",
+)
 
-def ui_defaults_for(lang: str) -> Dict[str, str]:
+ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {
+    "en": {
+        "activities": "Activities", "activitiesEyebrow": "Complementary practice · High effort",
+        "activitiesTitle": "Challenge activities", "approachHint": "How to approach it",
+        "showSolutions": "Possible solutions", "hideSolutions": "Hide solutions",
+        "markDone": "Mark as solved", "markReview": "Needs review",
+        "statusPending": "Pending", "statusDone": "Solved", "statusReview": "To review",
+        "filterAll": "All", "filterPending": "Pending / Review",
+        "noPendingActivities": "No pending or review activities.",
+    },
+    "es": {
+        "activities": "Actividades", "activitiesEyebrow": "Práctica complementaria · Esfuerzo real",
+        "activitiesTitle": "Actividades de profundización", "approachHint": "Cómo plantearlo",
+        "showSolutions": "Posibles soluciones", "hideSolutions": "Ocultar soluciones",
+        "markDone": "Marcar como hecho", "markReview": "Para repasar",
+        "statusPending": "Pendientes", "statusDone": "Hechas", "statusReview": "Para repasar",
+        "filterAll": "Todas", "filterPending": "Pendientes / Repasar",
+        "noPendingActivities": "No hay actividades pendientes ni marcadas para repasar.",
+    },
+    "ca": {
+        "activities": "Activitats", "activitiesEyebrow": "Pràctica complementària · Esforç real",
+        "activitiesTitle": "Activitats d'aprofundiment", "approachHint": "Com plantejar-ho",
+        "showSolutions": "Possibles solucions", "hideSolutions": "Amagar solucions",
+        "markDone": "Marcar com a fet", "markReview": "Per repassar",
+        "statusPending": "Pendents", "statusDone": "Fetes", "statusReview": "Per repassar",
+        "filterAll": "Totes", "filterPending": "Pendents / Repassar",
+        "noPendingActivities": "No hi ha activitats pendents ni marcades per repassar.",
+    },
+    "fr": {
+        "activities": "Activités", "activitiesEyebrow": "Pratique complémentaire · Effort réel",
+        "activitiesTitle": "Activités d'approfondissement", "approachHint": "Comment l'aborder",
+        "showSolutions": "Solutions possibles", "hideSolutions": "Masquer les solutions",
+        "markDone": "Marquer comme fait", "markReview": "À revoir",
+        "statusPending": "En attente", "statusDone": "Faites", "statusReview": "À revoir",
+        "filterAll": "Toutes", "filterPending": "En attente / À revoir",
+        "noPendingActivities": "Aucune activité en attente ou à revoir.",
+    },
+    "de": {
+        "activities": "Aufgaben", "activitiesEyebrow": "Ergänzende Praxis · Echter Transfer",
+        "activitiesTitle": "Vertiefungsaufgaben", "approachHint": "Herangehensweise",
+        "showSolutions": "Mögliche Lösungen", "hideSolutions": "Lösungen ausblenden",
+        "markDone": "Als gelöst markieren", "markReview": "Wiederholen",
+        "statusPending": "Offen", "statusDone": "Gelöst", "statusReview": "Wiederholen",
+        "filterAll": "Alle", "filterPending": "Offen / Wiederholen",
+        "noPendingActivities": "Keine offenen oder zu wiederholenden Aufgaben.",
+    },
+    "pt": {
+        "activities": "Atividades", "activitiesEyebrow": "Prática complementar · Esforço real",
+        "activitiesTitle": "Atividades de aprofundamento", "approachHint": "Como abordar",
+        "showSolutions": "Possíveis soluções", "hideSolutions": "Ocultar soluções",
+        "markDone": "Marcar como feito", "markReview": "Para rever",
+        "statusPending": "Pendentes", "statusDone": "Feitas", "statusReview": "Para rever",
+        "filterAll": "Todas", "filterPending": "Pendentes / Rever",
+        "noPendingActivities": "Nenhuma atividade pendente ou para rever.",
+    },
+    "it": {
+        "activities": "Attività", "activitiesEyebrow": "Pratica complementare · Sforzo reale",
+        "activitiesTitle": "Attività di approfondimento", "approachHint": "Come impostarlo",
+        "showSolutions": "Possibili soluzioni", "hideSolutions": "Nascondi soluzioni",
+        "markDone": "Segna come risolto", "markReview": "Da ripassare",
+        "statusPending": "In sospeso", "statusDone": "Risolte", "statusReview": "Da ripassare",
+        "filterAll": "Tutte", "filterPending": "In sospeso / Ripassare",
+        "noPendingActivities": "Nessuna attività in sospeso o da ripassare.",
+    },
+}
+
+
+def ui_defaults_for(lang: str, mode: str = "guide") -> Dict[str, str]:
     """BCP-47 aware: 'es-ES', 'ca_ES' or 'PT-br' fall back to their base language before English."""
     base = re.split(r"[-_]", lang.strip().lower(), maxsplit=1)[0]
-    return UI_DEFAULTS.get(lang, UI_DEFAULTS.get(base, UI_DEFAULTS["en"]))
+    guide_ui = UI_DEFAULTS.get(lang, UI_DEFAULTS.get(base, UI_DEFAULTS["en"]))
+    if mode != "activities":
+        return guide_ui
+    act_ui = ACTIVITIES_UI_DEFAULTS.get(lang, ACTIVITIES_UI_DEFAULTS.get(base, ACTIVITIES_UI_DEFAULTS["en"]))
+    return {**{k: guide_ui[k] for k in SHARED_SHELL_UI_KEYS}, **act_ui}
 
 
 def _strip_llm_wrappers(raw: str) -> str:
@@ -204,6 +285,11 @@ def _parse_json_slot(raw: str, slot_name: str) -> Any:
         )
 
 
+def detect_slots_mode(slots: Dict[str, str]) -> str:
+    """Return 'activities' for 3-slot activity sheets, 'guide' for 6-slot study guides."""
+    return "activities" if "activities" in slots else "guide"
+
+
 def parse_slots(raw: str) -> Dict[str, str]:
     parts = re.split(r"<!--\s*@slot\s+([\w-]+)\s*-->", raw)
     slots: Dict[str, str] = {}
@@ -215,16 +301,39 @@ def parse_slots(raw: str) -> Dict[str, str]:
             duplicates.append(key)
         slots[key] = parts[i + 1].strip()
     ENGLISH_SLOT_NAMES = ("meta", "hero", "theory", "practice", "quiz", "cheat-sheet")
+    ACTIVITIES_SLOT_NAMES = ("meta", "hero", "activities")
     if duplicates:
         raise SystemExit(
             f"Duplicate slots found: {', '.join(sorted(set(duplicates)))}. "
             f"→ AI Fix: each <!-- @slot NAME --> marker may appear only once."
         )
+    guide_only = {"teoria", "practica", "quiz", "xuleta"}
+    if "activities" in slots and (set(slots) & guide_only):
+        mixed = sorted(set(slots) & guide_only)
+        raise SystemExit(
+            f"Cannot mix 'activities' slot with study-guide slots ({', '.join(mixed)}). "
+            "→ AI Fix: use (meta, hero, activities) for an Activities HTML or (meta, hero, theory, practice, quiz, cheat-sheet) for a Study Guide."
+        )
+    if "activities" in slots:
+        unknown = sorted(set(slots) - set(ACTIVITIES_REQUIRED_SLOTS))
+        if unknown:
+            raise SystemExit(
+                f"Unknown slots found: {', '.join(unknown)}. "
+                f"→ AI Fix: for Activities mode use only {', '.join(ACTIVITIES_SLOT_NAMES)}."
+            )
+        missing = [s for s in ACTIVITIES_REQUIRED_SLOTS if s not in slots]
+        if missing:
+            raise SystemExit(
+                f"Missing required slots: {', '.join(missing)}. "
+                f"→ AI Fix: include all <!-- @slot NAME --> markers ({', '.join(ACTIVITIES_SLOT_NAMES)})."
+            )
+        return slots
+
     unknown = sorted(set(slots) - set(REQUIRED_SLOTS))
     if unknown:
         raise SystemExit(
             f"Unknown slots found: {', '.join(unknown)}. "
-            f"→ AI Fix: use only {', '.join(ENGLISH_SLOT_NAMES)}."
+            f"→ AI Fix: use only {', '.join(ENGLISH_SLOT_NAMES)} (or meta, hero, activities)."
         )
     missing = [s for s in REQUIRED_SLOTS if s not in slots]
     if missing:
@@ -235,28 +344,36 @@ def parse_slots(raw: str) -> Dict[str, str]:
     return slots
 
 
-def build_nav(teoria: str, ui: Dict[str, str]) -> str:
-    items: List[str] = [f'        <li><a class="nav-link" href="#inici">{html.escape(ui["start"])}</a></li>']
-    items.append(f'        <li><a class="nav-link" href="#teoria">{html.escape(ui["theory"])}</a></li>')
-
-    sub_entries: List[Tuple[str, str]] = []
-    for sec_m in re.finditer(r'<section\b[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)</section>', teoria, flags=re.DOTALL | re.IGNORECASE):
+def _section_entries(html_body: str) -> List[Tuple[str, str]]:
+    entries: List[Tuple[str, str]] = []
+    for sec_m in re.finditer(r'<section\b[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)</section>', html_body, flags=re.DOTALL | re.IGNORECASE):
         sec_id, sec_body = sec_m.group(1), sec_m.group(2)
         h2_m = re.search(r"<h2\b[^>]*>(.*?)</h2>", sec_body, flags=re.DOTALL | re.IGNORECASE)
         if h2_m:
             raw_title = re.sub(r"<[^>]+>", "", h2_m.group(1))
-            sub_entries.append((sec_id, html.unescape(raw_title).strip()))
-
-    if not sub_entries:
-        for h2_id, h2_label in re.findall(r'<h2[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)</h2>', teoria, flags=re.DOTALL):
+            entries.append((sec_id, html.unescape(raw_title).strip()))
+    if not entries:
+        for h2_id, h2_label in re.findall(r'<h2[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)</h2>', html_body, flags=re.DOTALL):
             raw_title = re.sub(r"<[^>]+>", "", h2_label)
-            sub_entries.append((h2_id, html.unescape(raw_title).strip()))
+            entries.append((h2_id, html.unescape(raw_title).strip()))
+    return entries
 
-    for anchor, label in sub_entries:
+
+def build_nav(teoria: str, ui: Dict[str, str]) -> str:
+    items: List[str] = [f'        <li><a class="nav-link" href="#inici">{html.escape(ui["start"])}</a></li>']
+    items.append(f'        <li><a class="nav-link" href="#teoria">{html.escape(ui["theory"])}</a></li>')
+    for anchor, label in _section_entries(teoria):
         items.append(f'        <li><a class="nav-link sub" href="#{html.escape(anchor)}">{html.escape(label)}</a></li>')
-
     for anchor, key in (("practica", "practice"), ("autoavaluacio", "quiz"), ("xuleta", "sheet")):
         items.append(f'        <li><a class="nav-link" href="#{anchor}">{html.escape(ui[key])}</a></li>')
+    return "\n".join(items)
+
+
+def build_activities_nav(activities_html: str, ui: Dict[str, str]) -> str:
+    items: List[str] = [f'        <li><a class="nav-link" href="#inici">{html.escape(ui["start"])}</a></li>']
+    items.append(f'        <li><a class="nav-link" href="#activitats">{html.escape(ui["activities"])}</a></li>')
+    for anchor, label in _section_entries(activities_html):
+        items.append(f'        <li><a class="nav-link sub" href="#{html.escape(anchor)}">{html.escape(label)}</a></li>')
     return "\n".join(items)
 
 
@@ -303,12 +420,12 @@ _VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link"
 # HTML lets these close implicitly (</li>, </p>, </td>...), so leaving them open is not an error.
 _OPTIONAL_END_TAGS = {"li", "p", "td", "th", "tr", "thead", "tbody", "tfoot", "option", "optgroup", "dt", "dd", "colgroup"}
 _STORAGE_KEY_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
-_ID_RE = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
+_ID_RE = re.compile(r"""(?<![\w-])\bid\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 
 
-def template_ids() -> set:
+def template_ids(template_path: Path = TEMPLATE) -> set:
     """Ids the template already uses (read from the template, so the list never drifts)."""
-    return {i for i in _ID_RE.findall(_read_text_or_exit(TEMPLATE)) if "{{" not in i}
+    return {i for i in _ID_RE.findall(_read_text_or_exit(template_path)) if "{{" not in i}
 
 
 class _TagBalance(HTMLParser):
@@ -341,9 +458,12 @@ class _TagBalance(HTMLParser):
         return self.problems
 
 
-def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str, Any]]) -> Tuple[List[str], List[str]]:
-    """Checks the compiled HTML cannot catch reliably: per-slot tag balance, id collisions,
-    round-trip marker injection, storageKey safety, source traceability and near-duplicate questions."""
+def _audit_html_slots_common(
+    slots: Dict[str, str],
+    html_slots: Tuple[str, ...],
+    meta: Dict[str, Any],
+    reserved: set,
+) -> Tuple[List[str], List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
 
@@ -351,9 +471,8 @@ def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str
     if key is not None and not _STORAGE_KEY_RE.match(str(key)):
         errors.append(f"meta.storageKey '{key}' is unsafe. → AI Fix: use 1–64 chars of [A-Za-z0-9_.-].")
 
-    reserved = template_ids()
     seen: Dict[str, str] = {}
-    for name in HTML_SLOTS:
+    for name in html_slots:
         body = slots[name]
         # Only HTML comments are parsed as markers; '@slot' in prose or <code> (Vue, Web Components) is fine
         if re.search(r"<!--\s*@slot(?:\s|-(?:begin|end):)", body, flags=re.IGNORECASE):
@@ -369,6 +488,22 @@ def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str
                 errors.append(f"@slot {name}: duplicate id '{el_id}' (also in @slot {seen[el_id]}). → AI Fix: make ids unique.")
             else:
                 seen[el_id] = name
+    return errors, warnings
+
+
+def _has_nested_section(html_body: str) -> bool:
+    depth = 0
+    for m in re.finditer(r"<(/?)section\b", html_body, flags=re.IGNORECASE):
+        depth += -1 if m.group(1) else 1
+        if depth > 1:
+            return True
+    return False
+
+
+def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str, Any]]) -> Tuple[List[str], List[str]]:
+    """Checks the compiled HTML cannot catch reliably: per-slot tag balance, id collisions,
+    round-trip marker injection, storageKey safety, source traceability and near-duplicate questions."""
+    errors, warnings = _audit_html_slots_common(slots, HTML_SLOTS, meta, template_ids())
 
     # Block 2 progress is saved under data-id when set: it must be unique and safe as a storage key
     ex_ids: Dict[str, int] = {}
@@ -383,13 +518,9 @@ def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str
             errors.append(f"@slot practice: exercise data-id '{ex_id}' is used {n} times. → AI Fix: give each exercise its own data-id.")
 
     # Cards are matched non-greedily up to </section>: a nested <section> would silently cut the card short
-    depth = 0
-    for m in re.finditer(r"<(/?)section\b", slots["teoria"], flags=re.IGNORECASE):
-        depth += -1 if m.group(1) else 1
-        if depth > 1:
-            errors.append("@slot theory: a <section> is nested inside another one, which cuts the card short in the "
-                          "index and the audits. → AI Fix: use <div> for parts inside a card.")
-            break
+    if _has_nested_section(slots["teoria"]):
+        errors.append("@slot theory: a <section> is nested inside another one, which cuts the card short in the "
+                      "index and the audits. → AI Fix: use <div> for parts inside a card.")
     for m in re.finditer(r"<section\b[^>]*\bclass=[\"'][^\"']*\bcard\b[^>]*>(.*?)</section>", slots["teoria"], flags=re.DOTALL | re.IGNORECASE):
         if "src-tag" not in m.group(1):
             sid = _ID_RE.search(m.group(0))
@@ -414,6 +545,73 @@ def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str
         for j in range(i + 1, len(quiz)):
             if norm[i] and difflib.SequenceMatcher(None, norm[i], norm[j]).ratio() >= 0.9:
                 warnings.append(f"Quiz: questions '{quiz[i].get('id')}' and '{quiz[j].get('id')}' are near-duplicates.")
+    return errors, warnings
+
+
+def audit_activity_slots(slots: Dict[str, str], meta: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    """Checks for 3-slot Activities HTML: balance, collisions, unique data-id, and required card structure."""
+    errors, warnings = _audit_html_slots_common(
+        slots, ACTIVITIES_HTML_SLOTS, meta, template_ids(ACTIVITIES_TEMPLATE)
+    )
+    body = slots["activities"]
+    if _has_nested_section(body):
+        errors.append(
+            "@slot activities: a <section> is nested inside another one. "
+            "→ AI Fix: use <div> inside each <section class=\"card activity\">."
+        )
+
+    act_ids: Dict[str, int] = {}
+    cards = list(re.finditer(
+        r"""<section\b[^>]*\bclass\s*=\s*["'][^"']*\bactivity\b[^"']*["'][^>]*>(.*?)</section>""",
+        body,
+        flags=re.DOTALL | re.IGNORECASE,
+    ))
+    if not cards:
+        errors.append(
+            '@slot activities: no <section class="card activity" id="act-..."> found. '
+            "→ AI Fix: wrap each activity in <section class=\"card activity\" id=\"act-1\">."
+        )
+        return errors, warnings
+
+    for idx, m in enumerate(cards, start=1):
+        open_tag = m.group(0).split(">", 1)[0] + ">"
+        card_body = m.group(1)
+        sid = _ID_RE.search(open_tag)
+        if not sid:
+            errors.append(f"@slot activities: Activity #{idx} has no id attribute. → AI Fix: add id=\"act-{idx}\".")
+        did = re.search(r"(?<![\w-])data-id\s*=\s*[\"']([^\"']*)[\"']", open_tag, flags=re.IGNORECASE)
+        if did:
+            act_ids[did.group(1)] = act_ids.get(did.group(1), 0) + 1
+        if not re.search(r"<h2\b", card_body, flags=re.IGNORECASE):
+            errors.append(f"@slot activities: Activity #{idx} is missing an <h2> heading.")
+        if not re.search(r"<details\b[^>]*\bclass\s*=\s*[\"'][^\"']*\bapproach-hint\b", card_body, flags=re.IGNORECASE):
+            errors.append(
+                f"@slot activities: Activity #{idx} is missing <details class=\"approach-hint\">. "
+                "→ AI Fix: add a collapsible 'Cómo plantearlo' framing guide."
+            )
+        if not re.search(r"\bsol-toggle\b", card_body):
+            errors.append(
+                f"@slot activities: Activity #{idx} is missing a .sol-toggle button. "
+                "→ AI Fix: add <button class=\"btn primary sol-toggle\" type=\"button\">."
+            )
+        if not re.search(r"\bsolutions-panel\b", card_body):
+            errors.append(
+                f"@slot activities: Activity #{idx} is missing .solutions-panel. "
+                "→ AI Fix: wrap solutions in <div class=\"solutions-panel\" hidden>."
+            )
+        elif not re.search(r"\bsol-item\b", card_body):
+            errors.append(
+                f"@slot activities: Activity #{idx} has .solutions-panel without any .sol-item. "
+                "→ AI Fix: add ranked <li class=\"sol-item\"> entries inside <ol class=\"sol-rank\">."
+            )
+        if "src-tag" not in card_body:
+            warnings.append(f"Traceability: Activity #{idx} has no <span class=\"src-tag\">.")
+
+    for aid, n in act_ids.items():
+        if not _STORAGE_KEY_RE.match(aid):
+            errors.append(f"@slot activities: data-id '{aid}' is unsafe. → AI Fix: use 1–64 chars of [A-Za-z0-9_.-].")
+        elif n > 1:
+            errors.append(f"@slot activities: data-id '{aid}' is used {n} times. → AI Fix: keep data-id unique.")
     return errors, warnings
 
 
@@ -468,10 +666,11 @@ def audit_quotes(slots: Dict[str, str], quiz: List[Dict[str, Any]], corpus: str 
     for q in quiz:
         if q.get("quote") is not None:
             items.append((f"question '{q.get('id')}'", str(q["quote"])))
-    for tag in _QUOTE_ATTR_RE.findall(slots["teoria"]):
-        m = re.search(r"""\bdata-quote\s*=\s*(["'])(.*?)\1""", tag, flags=re.DOTALL)
-        if m:
-            items.append(("theory src-tag", html.unescape(m.group(2))))
+    for slot_key, label in (("teoria", "theory src-tag"), ("activities", "activity src-tag")):
+        for tag in _QUOTE_ATTR_RE.findall(slots.get(slot_key, "")):
+            m = re.search(r"""\bdata-quote\s*=\s*(["'])(.*?)\1""", tag, flags=re.DOTALL)
+            if m:
+                items.append((label, html.unescape(m.group(2))))
 
     if corpus is None:
         if items:
@@ -589,8 +788,9 @@ def _force_utf8_stdio() -> None:
 
 
 def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool = True,
-          sources: List[Path] | None = None) -> None:
+          sources: List[Path] | None = None) -> str:
     slots = parse_slots(_read_text_or_exit(content_path))
+    mode = detect_slots_mode(slots)
     meta = _parse_json_slot(slots["meta"], "meta")
     if not isinstance(meta, dict):
         raise SystemExit("Error in @slot meta: must be a JSON object.")
@@ -604,7 +804,7 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
             f"→ AI Fix: use one of {', '.join(VALID_PRESETS)}."
         )
 
-    defaults = ui_defaults_for(lang)
+    defaults = ui_defaults_for(lang, mode=mode)
     raw_ui = meta.get("ui")
     if raw_ui is not None:
         if not isinstance(raw_ui, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw_ui.items()):
@@ -615,7 +815,8 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
     if not full_meta.get("storageKey"):
         ascii_title = unicodedata.normalize("NFKD", str(meta.get("title", "guide"))).encode("ascii", "ignore").decode()
         slug = re.sub(r"[^a-z0-9]+", "_", ascii_title.lower()).strip("_")[:36] or "guide"
-        full_meta["storageKey"] = f"study_{slug}_v1"
+        prefix = "act" if mode == "activities" else "study"
+        full_meta["storageKey"] = f"{prefix}_{slug}_v1"
         print(
             f"[WARN] meta.storageKey not set: using '{full_meta['storageKey']}' derived from the title. "
             "Editing the title later would reset the student's saved progress. "
@@ -623,10 +824,50 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
             file=sys.stderr,
         )
 
+    corpus = load_sources(sources) if sources else None
+    if mode == "activities":
+        slot_errors, slot_warnings = audit_activity_slots(slots, full_meta)
+        q_err, q_warn = audit_quotes(slots, [], corpus)
+        slot_errors += q_err
+        slot_warnings += q_warn
+        if slot_errors:
+            raise SystemExit("\n".join(f"[FAIL] {e}" for e in slot_errors))
+        for w in slot_warnings:
+            print(f"[WARN] {w}", file=sys.stderr)
+
+        template_text = pin_engine_script(_read_text_or_exit(ACTIVITIES_TEMPLATE))
+        token_values: Dict[str, str] = {
+            "LANG": html.escape(lang),
+            "PRESET": html.escape(preset),
+            "TITLE": html.escape(str(meta.get("title", ""))),
+            "TOPBAR_META": html.escape(str(meta.get("topbarMeta", ""))),
+            "SIDEBAR_FOOT": html.escape(str(meta.get("sidebarFoot", "Activities"))),
+            "NAV": build_activities_nav(slots["activities"], ui),
+            "META_JSON": json_for_script(full_meta),
+        }
+        for k, v in ui.items():
+            token_values[f"ui.{k}"] = html.escape(v)
+        for key in ACTIVITIES_HTML_SLOTS:
+            token_values[f"slot.{key}"] = slots[key]
+
+        missing_keys = sorted(
+            {m.group(1) for m in _TEMPLATE_TOKEN_RE.finditer(template_text) if m.group(1) not in token_values}
+        )
+        if missing_keys:
+            raise SystemExit(f"Template tokens without mapped value: {missing_keys}")
+
+        out = _TEMPLATE_TOKEN_RE.sub(lambda m: token_values[m.group(1)], template_text)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(out, encoding="utf-8", newline="\n")
+        if not quiet:
+            n_acts = len(re.findall(r'<section\b[^>]*\bclass=["\'][^"\']*\bactivity\b', slots["activities"], re.IGNORECASE))
+            print(f"Built activities: {out_path} ({len(out.encode('utf-8'))} bytes, {n_acts} activities, preset={preset})")
+        return mode
+
     quiz = _parse_json_slot(slots["quiz"], "quiz")
     validate_quiz(quiz)
     slot_errors, slot_warnings = audit_slots(slots, full_meta, quiz)
-    q_err, q_warn = audit_quotes(slots, quiz, load_sources(sources) if sources else None)
+    q_err, q_warn = audit_quotes(slots, quiz, corpus)
     slot_errors += q_err
     slot_warnings += q_warn
     if slot_errors:
@@ -637,7 +878,7 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
         balance_correct_positions(quiz)
 
     template_text = pin_engine_script(_read_text_or_exit(TEMPLATE))
-    token_values: Dict[str, str] = {
+    token_values = {
         "LANG": html.escape(lang),
         "PRESET": html.escape(preset),
         "TITLE": html.escape(str(meta.get("title", ""))),
@@ -664,23 +905,25 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
     out_path.write_text(out, encoding="utf-8", newline="\n")  # LF on every OS: stable bytes and CSP hash
     if not quiet:
         print(f"Built guide: {out_path} ({len(out.encode('utf-8'))} bytes, {len(quiz)} questions, preset={preset})")
+    return mode
 
 
 def extract_slots_from_html(html_path: Path, out_path: Path, quiet: bool = False) -> None:
     raw = _read_text_or_exit(html_path)
     meta_m = re.search(r'<script[^>]+id=["\']guide-meta["\'][^>]*>(.*?)</script>', raw, flags=re.DOTALL | re.IGNORECASE)
+    is_activities = bool(re.search(r"<!--\s*@slot-begin:activities\s*-->", raw))
     quiz_m = re.search(r'<script[^>]+id=["\']quiz-data["\'][^>]*>(.*?)</script>', raw, flags=re.DOTALL | re.IGNORECASE)
-    if not meta_m or not quiz_m:
-        raise SystemExit(f"Missing #guide-meta or #quiz-data in {html_path}. Only guides built with template.html can be extracted.")
+    if not meta_m or (not is_activities and not quiz_m):
+        raise SystemExit(f"Missing #guide-meta or #quiz-data in {html_path}. Only files built with setciencies templates can be extracted.")
 
     try:
         meta = json.loads(meta_m.group(1))
-        quiz = json.loads(quiz_m.group(1))
+        quiz = json.loads(quiz_m.group(1)) if quiz_m else None
     except json.JSONDecodeError as exc:
         raise SystemExit(f"Malformed JSON inside {html_path}: {exc}")
 
     lang = meta.get("lang", "en")
-    defaults = ui_defaults_for(str(lang))
+    defaults = ui_defaults_for(str(lang), mode="activities" if is_activities else "guide")
     if isinstance(meta.get("ui"), dict):
         overrides = {k: v for k, v in meta["ui"].items() if defaults.get(k) != v}
         if overrides:
@@ -688,12 +931,26 @@ def extract_slots_from_html(html_path: Path, out_path: Path, quiet: bool = False
         else:
             meta.pop("ui", None)
 
+    slot_keys = ACTIVITIES_HTML_SLOTS if is_activities else HTML_SLOTS
     html_parts: Dict[str, str] = {}
-    for key in HTML_SLOTS:
+    for key in slot_keys:
         m = re.search(rf"<!--\s*@slot-begin:{key}\s*-->\n?(.*?)\n?<!--\s*@slot-end:{key}\s*-->", raw, flags=re.DOTALL)
         if not m:
             raise SystemExit(f"Missing round-trip marker <!-- @slot-begin:{key} --> in {html_path}.")
         html_parts[key] = m.group(1).strip()
+
+    if is_activities:
+        blocks = [
+            f"<!-- @slot meta -->\n{json.dumps(meta, ensure_ascii=False)}",
+            f"<!-- @slot hero -->\n{html_parts['hero']}",
+            f"<!-- @slot activities -->\n{html_parts['activities']}\n",
+        ]
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text("\n\n".join(blocks), encoding="utf-8", newline="\n")
+        if not quiet:
+            n_acts = len(re.findall(r'<section\b[^>]*\bclass=["\'][^"\']*\bactivity\b', html_parts["activities"], re.IGNORECASE))
+            print(f"Extracted activity slots to: {out_path} ({n_acts} activities)")
+        return
 
     blocks = [
         f"<!-- @slot meta -->\n{json.dumps(meta, ensure_ascii=False)}",
@@ -710,22 +967,25 @@ def extract_slots_from_html(html_path: Path, out_path: Path, quiet: bool = False
 
 
 def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[Path], out_slots: Path) -> str:
-    """Edit a compiled guide without rewriting all 6 slots: replace whole slots and/or append quiz questions.
-
-    Writes the resulting .slots.txt to out_slots and returns a one-line summary."""
+    """Edit a compiled guide or activities HTML without rewriting all slots."""
     extract_slots_from_html(guide, out_slots, quiet=True)
     slots = parse_slots(_read_text_or_exit(out_slots))
+    mode = detect_slots_mode(slots)
+    allowed = ACTIVITIES_REQUIRED_SLOTS if mode == "activities" else REQUIRED_SLOTS
     done: List[str] = []
     for name, file in patches or []:
         key = SLOT_ALIASES.get(name.lower(), name.lower())
-        if key not in REQUIRED_SLOTS:
-            raise SystemExit(f"--patch-slot: unknown slot '{name}'. → AI Fix: use meta, hero, theory, practice, quiz or cheat-sheet.")
+        if key not in allowed:
+            valid_names = "meta, hero, activities" if mode == "activities" else "meta, hero, theory, practice, quiz or cheat-sheet"
+            raise SystemExit(f"--patch-slot: unknown slot '{name}' for {mode} mode. → AI Fix: use {valid_names}.")
         new = _read_text_or_exit(Path(file)).strip()
         if re.search(r"<!--\s*@slot\b", new):
             raise SystemExit(f"--patch-slot: {file} contains an @slot marker. → AI Fix: give only the slot body.")
         slots[key] = new
         done.append(f"{name} replaced")
     if append_quiz:
+        if mode == "activities":
+            raise SystemExit("--append-quiz cannot be used on an Activities HTML file.")
         quiz = _parse_json_slot(slots["quiz"], "quiz")
         if not isinstance(quiz, list):
             raise SystemExit("Error in @slot quiz: must be a JSON array.")
@@ -742,6 +1002,11 @@ def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[P
             added += len(extra)
         slots["quiz"] = json.dumps(quiz, ensure_ascii=False, indent=2)
         done.append(f"{added} questions appended ({len(quiz)} total)")
+    if mode == "activities":
+        order = ["meta", "hero", "activities"]
+        out_slots.write_text("\n\n".join(f"<!-- @slot {k} -->\n{slots[k]}" for k in order) + "\n",
+                             encoding="utf-8", newline="\n")
+        return "; ".join(done) or "no changes"
     names = {"teoria": "theory", "practica": "practice", "xuleta": "cheat-sheet"}
     order = ["meta", "hero", "teoria", "practica", "quiz", "xuleta"]
     out_slots.write_text("\n\n".join(f"<!-- @slot {names.get(k, k)} -->\n{slots[k]}" for k in order) + "\n",
@@ -810,20 +1075,31 @@ def _build_and_save(args: argparse.Namespace) -> None:
     os.close(fd)
     tmp_path = Path(tmp_name)
     try:
-        build(args.content, tmp_path, quiet=True, balance=not args.no_balance, sources=args.sources)
+        mode = build(args.content, tmp_path, quiet=True, balance=not args.no_balance, sources=args.sources)
         if not args.no_verify:
-            res = subprocess.run([
-                sys.executable,
-                str(VERIFIER),
-                str(tmp_path),
-                "--min-questions",
-                str(args.min_questions),
-                "--min-per-level",
-                str(min_lvl),
-                "--strict-guide",
-                "--display-name",
-                args.out.name,
-            ])
+            if mode == "activities":
+                cmd = [
+                    sys.executable,
+                    str(VERIFIER),
+                    str(tmp_path),
+                    "--strict-activities",
+                    "--display-name",
+                    args.out.name,
+                ]
+            else:
+                cmd = [
+                    sys.executable,
+                    str(VERIFIER),
+                    str(tmp_path),
+                    "--min-questions",
+                    str(args.min_questions),
+                    "--min-per-level",
+                    str(min_lvl),
+                    "--strict-guide",
+                    "--display-name",
+                    args.out.name,
+                ]
+            res = subprocess.run(cmd)
             if res.returncode != 0:
                 tmp_path.unlink(missing_ok=True)
                 print(f"[NOT SAVED] Verification failed; {args.out} was not written. Fix the slots and re-run.")

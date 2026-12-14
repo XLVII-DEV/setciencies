@@ -193,5 +193,78 @@ class BrowserRuntime(unittest.TestCase):
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")
 
 
+def _build_activities_fixture(workdir: Path) -> Path:
+    src = (SKILL_DIR / "examples" / "cs_acid_activities.slots.txt").read_text(encoding="utf-8")
+    key = f"act_browser_test_{uuid.uuid4().hex[:12]}"
+    src = src.replace('"storageKey":"act_acid_en_v1"', f'"storageKey":"{key}"', 1)
+    slots = workdir / "activities.slots.txt"
+    slots.write_text(src, encoding="utf-8")
+    page = workdir / "activities.html"
+    builder.build(slots, page, quiet=True)
+    checks = (SKILL_DIR / "tests" / "fixtures" / "activities_browser_checks.js").read_text(encoding="utf-8")
+    doc = page.read_text(encoding="utf-8")
+    doc = re.sub(
+        r"(script-src 'sha256-[^']+')",
+        lambda m: f"{m.group(1)} {verifier.csp_script_hash(checks)}",
+        doc,
+        count=1,
+    )
+    doc = doc.replace("</body>", f"{ROGUE_SCRIPT}\n<script>{checks}</script>\n</body>", 1)
+    page.write_text(doc, encoding="utf-8", newline="\n")
+    return page
+
+
+class ActivitiesBrowserRuntime(unittest.TestCase):
+    results: Dict[str, Dict[str, object]] = {}
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        engines = _engines()
+        if os.environ.get("REQUIRE_CHROME") and "chrome" not in engines:
+            raise RuntimeError("REQUIRE_CHROME is set but no headless Chrome/Chromium/Edge was found")
+        if not engines:
+            raise unittest.SkipTest("no headless Chrome/Chromium/Edge or macOS WebKit (swift) available")
+        cls._tmp = tempfile.TemporaryDirectory()
+        workdir = Path(cls._tmp.name)
+        page = _build_activities_fixture(workdir)
+        for engine in engines:
+            dom = _dump_dom(engine, page, workdir)
+            found = re.findall(r'<pre id="__checks">(.*?)</pre>', dom, re.DOTALL)
+            m = found[-1] if found else None
+            cls.results[engine] = json.loads(html.unescape(m)) if m else {"error": "no #__checks in DOM"}
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        if hasattr(cls, "_tmp"):
+            cls._tmp.cleanup()
+
+    def _check(self, *keys: str) -> None:
+        for engine, res in self.results.items():
+            with self.subTest(engine=engine):
+                self.assertNotIn("error", res, res.get("error"))
+                for key in keys:
+                    self.assertIs(res.get(key), True, f"{engine}: {key} -> {res}")
+
+    def test_activities_engine_csp_and_toggles(self) -> None:
+        self._check(
+            "engineRan",
+            "unhashedScriptBlocked",
+            "solutionsHiddenInitially",
+            "solutionsOpenOnClick",
+            "solutionsCloseOnSecondClick",
+            "approachStartsClosed",
+            "approachOpensOnClick",
+        )
+
+    def test_activities_status_filter_and_reset(self) -> None:
+        self._check(
+            "statusPersisted",
+            "badgeUpdated",
+            "filterPendingHidesDone",
+            "filterAllShowsAll",
+            "resetClearsActivitiesKeepsTheme",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

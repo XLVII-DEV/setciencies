@@ -44,8 +44,14 @@ class StudyGuidesTests(unittest.TestCase):
                 extracted = Path(tmp) / f"{slot_file.stem}.extracted.txt"
                 rebuilt = Path(tmp) / f"{slot_file.stem}.rebuilt.html"
 
+                mode = guide_builder.detect_slots_mode(
+                    guide_builder.parse_slots(slot_file.read_text(encoding="utf-8"))
+                )
                 guide_builder.build(slot_file, out_html)
-                rep = quiz_verifier.verify_html_file(out_html, min_questions=12, strict_guide=True, min_per_level=4)
+                if mode == "activities":
+                    rep = quiz_verifier.verify_html_file(out_html, strict_activities=True)
+                else:
+                    rep = quiz_verifier.verify_html_file(out_html, min_questions=12, strict_guide=True, min_per_level=4)
                 self.assertTrue(rep["ok"], msg=f"{slot_file.name} errors: {rep['errors']}")
 
                 guide_builder.extract_slots_from_html(out_html, extracted)
@@ -53,8 +59,12 @@ class StudyGuidesTests(unittest.TestCase):
                 self.assertEqual(out_html.read_text(encoding="utf-8"), rebuilt.read_text(encoding="utf-8"))
 
                 html_text = out_html.read_text(encoding="utf-8")
-                self.assertIn("btnExportAnki", html_text)
-                self.assertIn("btnExamMode", html_text)
+                if mode == "guide":
+                    self.assertIn("btnExportAnki", html_text)
+                    self.assertIn("btnExamMode", html_text)
+                else:
+                    self.assertIn("sol-toggle", html_text)
+                    self.assertIn("approach-hint", html_text)
                 self.assertNotIn("btnPrint", html_text)
                 self.assertIn('<svg class="ico', html_text)
                 for banned_emoji in ("\U0001f319", "\u2600\ufe0f", "\U0001f5a8", "\U0001f4c4", "\u23f1", "\U0001f4e5", "\u274c", "\u2705"):
@@ -259,6 +269,62 @@ if (single.kids.length !== 0) throw new Error('single item should be left untouc
         self.assertNotIn("117", cleaned)  # page number dropped
         self.assertNotIn("---", cleaned)
         self.assertEqual(cleaned.count("TEMA 8 •"), 1)  # repeated header kept once
+
+    def test_activities_presets_languages_and_validation(self) -> None:
+        act_slots = EXAMPLES_DIR / "cs_acid_activities.slots.txt"
+        base_raw = act_slots.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            for preset in ("warm-serif", "ink-editorial", "slate-tech"):
+                p = Path(tmp) / f"{preset}.slots.txt"
+                p.write_text(base_raw.replace('"themePreset":"slate-tech"', f'"themePreset":"{preset}"'), encoding="utf-8")
+                out = Path(tmp) / f"{preset}.html"
+                self.assertEqual(guide_builder.build(p, out, quiet=True), "activities")
+                self.assertIn(f'data-preset="{preset}"', out.read_text(encoding="utf-8"))
+
+            for lang in ("en", "es", "ca", "fr", "de", "pt", "it"):
+                lp = Path(tmp) / f"{lang}.slots.txt"
+                lp.write_text(base_raw.replace('"lang":"en"', f'"lang":"{lang}"'), encoding="utf-8")
+                out = Path(tmp) / f"{lang}.html"
+                guide_builder.build(lp, out, quiet=True)
+                txt = out.read_text(encoding="utf-8")
+                self.assertIn(f'<html lang="{lang}"', txt)
+                if lang == "es":
+                    self.assertIn("Posibles soluciones", txt)
+
+            # Mixing study-guide and activities slots is rejected
+            mixed = Path(tmp) / "mixed.slots.txt"
+            mixed.write_text(base_raw + "\n<!-- @slot theory -->\n<p>x</p>\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                guide_builder.parse_slots(mixed.read_text(encoding="utf-8"))
+
+            # Missing .approach-hint or .solutions-panel fails audit
+            no_hint = Path(tmp) / "no_hint.slots.txt"
+            no_hint.write_text(base_raw.replace('class="approach-hint"', 'class="plain-box"', 1), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                guide_builder.build(no_hint, Path(tmp) / "no_hint.html", quiet=True)
+
+            # Source grounding checks activity src-tag[data-quote]
+            src_md = Path(tmp) / "notes.md"
+            src_md.write_text("Under READ COMMITTED each statement sees a fresh snapshot of committed data.", encoding="utf-8")
+            grounded = Path(tmp) / "grounded.slots.txt"
+            grounded.write_text(
+                base_raw.replace(
+                    '<span class="src-tag">Source: Isolation &amp; Concurrency</span>',
+                    '<span class="src-tag" data-quote="Under READ COMMITTED each statement sees a fresh snapshot">Source: Isolation</span>',
+                ),
+                encoding="utf-8",
+            )
+            guide_builder.build(grounded, Path(tmp) / "grounded.html", quiet=True, sources=[src_md])
+            ungrounded = Path(tmp) / "ungrounded.slots.txt"
+            ungrounded.write_text(
+                base_raw.replace(
+                    '<span class="src-tag">Source: Isolation &amp; Concurrency</span>',
+                    '<span class="src-tag" data-quote="This sentence is nowhere in the course material">Source: Isolation</span>',
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(SystemExit):
+                guide_builder.build(ungrounded, Path(tmp) / "ungrounded.html", quiet=True, sources=[src_md])
 
 
 if __name__ == "__main__":

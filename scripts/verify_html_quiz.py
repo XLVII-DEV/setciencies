@@ -420,8 +420,8 @@ def audit_csp(policies: List[str], executable_scripts: List[str]) -> Tuple[List[
     return errors, warnings
 
 
-def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
-    """Verify offline purity, required 4 blocks, DOM safety, dark-mode SVGs, and Block 2 solvability."""
+def _audit_document_baseline(raw_html: str, required_ids: Tuple[str, ...]) -> Tuple[List[str], List[str]]:
+    """Verify offline purity, required container ids, print stylesheet, DOM/CSP safety, and dark-mode SVGs."""
     errors: List[str] = []
     warnings: List[str] = []
 
@@ -429,12 +429,12 @@ def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
     if not lang_m or not lang_m.group(1).strip() or "{{" in lang_m.group(1):
         errors.append("Structure: missing valid <html lang='...'>. → AI Fix: define 'lang' inside @slot meta.")
 
-    for req_id in ("teoria", "practica", "autoavaluacio", "xuleta"):
+    for req_id in required_ids:
         if not re.search(rf'\bid=["\']{req_id}["\']', raw_html):
             errors.append(f"Structure: missing required container #{req_id}.")
 
     if "@media print" not in raw_html:
-        errors.append("Structure: missing @media print rules for the A4 cheat-sheet.")
+        errors.append("Structure: missing @media print rules.")
 
     # One tokenizer pass audits tags, attributes and <script>/<style> bodies (see _StructureSecurityParser).
     # <pre>/<code> are NOT inert in HTML5, so code samples are audited too; legit ones are entity-escaped.
@@ -463,10 +463,17 @@ def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
                 f"→ AI Fix: use style='fill:var(--ink)' or 'stroke:var(--border-strong)'."
             )
 
+    return errors, warnings
+
+
+def audit_guide_structure(raw_html: str) -> Tuple[List[str], List[str]]:
+    """Verify offline purity, required 4 blocks, DOM safety, dark-mode SVGs, and Block 2 solvability."""
+    errors, warnings = _audit_document_baseline(raw_html, ("teoria", "practica", "autoavaluacio", "xuleta"))
+
     exercises = _extract_div_blocks_by_class(raw_html, "exercise")
     if not exercises:
         warnings.append("Practice Block: no .exercise blocks found inside #practica.")
-    all_ids = set(re.findall(r'\bid\s*=\s*["\']([^"\']+)["\']', raw_html))
+    all_ids = set(re.findall(r'(?<![\w-])\bid\s*=\s*["\']([^"\']+)["\']', raw_html))
     for ex_idx, ex_html in enumerate(exercises, start=1):
         ex_open = re.match(r"<div\b[^>]*>", ex_html)
         ref = _attr_val(ex_open.group(0), "data-ref") if ex_open else None
@@ -907,14 +914,75 @@ def audit_quiz(
     return {"ok": len(errors) == 0, "count": n, "errors": errors, "warnings": warnings, "stats": stats}
 
 
+def _extract_activity_cards(raw_html: str) -> List[str]:
+    return re.findall(
+        r"""<section\b[^>]*\bclass\s*=\s*["'][^"']*\bactivity\b[^"']*["'][^>]*>.*?</section>""",
+        raw_html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+
+
+def audit_activities_structure(raw_html: str) -> Tuple[List[str], List[str]]:
+    """Verify offline purity, CSP, dark-mode SVGs, and required components per .activity card."""
+    errors, warnings = _audit_document_baseline(raw_html, ("activitats",))
+    cards = _extract_activity_cards(raw_html)
+    if not cards:
+        errors.append('Activities Block: no <section class="card activity"> blocks found inside #activitats.')
+        return errors, warnings
+
+    for idx, card_html in enumerate(cards, start=1):
+        if not re.search(r"<h2\b", card_html, flags=re.IGNORECASE):
+            errors.append(f"Activity #{idx}: missing <h2> heading.")
+        tag_classes = [
+            ((_attr_val(tag, "class") or "").split(), tag)
+            for tag in re.findall(r"<[a-zA-Z][^>]*>", card_html)
+        ]
+        if not any("approach-hint" in cls and re.match(r"<details\b", tag, re.IGNORECASE) for cls, tag in tag_classes):
+            errors.append(
+                f"Activity #{idx}: missing <details class=\"approach-hint\">. "
+                "→ AI Fix: add a collapsible 'Cómo plantearlo' block."
+            )
+        if not any("sol-toggle" in cls for cls, _ in tag_classes):
+            errors.append(
+                f"Activity #{idx}: missing .sol-toggle button. "
+                "→ AI Fix: add <button class=\"btn primary sol-toggle\" type=\"button\">."
+            )
+        if not any("solutions-panel" in cls for cls, _ in tag_classes):
+            errors.append(
+                f"Activity #{idx}: missing .solutions-panel container. "
+                "→ AI Fix: wrap ranked solutions in <div class=\"solutions-panel\" hidden>."
+            )
+        elif not any("sol-item" in cls for cls, _ in tag_classes):
+            errors.append(
+                f"Activity #{idx}: .solutions-panel has no .sol-item entries. "
+                "→ AI Fix: add at least one <li class=\"sol-item\"> inside .sol-rank."
+            )
+        if "src-tag" not in card_html:
+            warnings.append(f"Traceability: Activity #{idx} has no <span class=\"src-tag\">.")
+
+    return errors, warnings
+
+
 def verify_html_file(
     path: Path,
     min_questions: int = 4,
     *,
     strict_guide: bool = False,
+    strict_activities: bool = False,
     min_per_level: int = 0,
 ) -> Dict[str, Any]:
     raw = path.read_text(encoding="utf-8", errors="ignore")
+    if strict_activities:
+        struct_errors, struct_warnings = audit_activities_structure(raw)
+        return {
+            "ok": len(struct_errors) == 0,
+            "count": len(_extract_activity_cards(raw)),
+            "errors": struct_errors,
+            "warnings": struct_warnings,
+            "stats": {},
+            "file": str(path),
+            "format": "activities",
+        }
     fmt, questions = extract_questions(raw)
     if fmt == "json-invalid":
         report: Dict[str, Any] = {
@@ -953,6 +1021,7 @@ def main() -> None:
     parser.add_argument("--min-questions", type=int, default=4, help="Minimum global question count (default: 4)")
     parser.add_argument("--min-per-level", type=int, default=0, help="Minimum questions per level 1/2/3 (default: 0)")
     parser.add_argument("--strict-guide", action="store_true", help="Also verify offline purity, DOM security, dark-mode SVGs, and Block 2 solvability")
+    parser.add_argument("--strict-activities", action="store_true", help="Verify standalone Activities HTML structure, offline purity, and CSP")
     parser.add_argument("--json", action="store_true", help="Output JSON report")
     parser.add_argument("--display-name", help=argparse.SUPPRESS)  # build_guide.py: show the final name, not the temp file
     args = parser.parse_args()
@@ -965,6 +1034,7 @@ def main() -> None:
         args.html_file,
         min_questions=args.min_questions,
         strict_guide=args.strict_guide,
+        strict_activities=args.strict_activities,
         min_per_level=args.min_per_level,
     )
     if args.json:
@@ -972,7 +1042,8 @@ def main() -> None:
     else:
         status = "PASS" if report["ok"] else "FAIL"
         stats = report.get("stats", {})
-        print(f"[{status}] {args.display_name or args.html_file.name} (format={report['format']}, questions={report['count']})")
+        noun = "activities" if report["format"] == "activities" else "questions"
+        print(f"[{status}] {args.display_name or args.html_file.name} (format={report['format']}, {noun}={report['count']})")
         if stats:
             print(
                 f"  Letter distribution: {stats.get('letter_distribution')} | "
