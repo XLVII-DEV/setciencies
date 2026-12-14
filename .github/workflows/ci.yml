@@ -8,6 +8,9 @@ on:
 jobs:
   verify:
     runs-on: ${{ matrix.os }}
+    # macOS runners are often unavailable ("job was not acquired by Runner"): still run it, but a missing
+    # or failed macOS job must not turn the whole run red. Ubuntu and Windows (with Chrome) stay blocking.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
