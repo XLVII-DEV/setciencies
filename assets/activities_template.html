@@ -458,7 +458,7 @@
         toggle.setAttribute('aria-expanded', String(open));
         toggle.textContent = open ? UI.hideSolutions : UI.showSolutions;
       };
-      setOpen(!panel.hidden);
+      setOpen(false); // never spoil: solutions always start closed, whatever the markup says
       toggle.addEventListener('click', () => setOpen(panel.hidden));
     }
 

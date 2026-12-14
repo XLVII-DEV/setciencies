@@ -99,5 +99,5 @@ Mix archetypes across the requested count instead of repeating one pattern:
 python3 scripts/build_guide.py "<activities.slots.txt>" -o "<output>/Activities_<Topic>.html" --sources "<scratch>/sources"
 ```
 
-- `build_guide.py` auto-detects Activities mode from `<!-- @slot activities -->`, validates HTML balance, reserved/duplicate IDs, unique `data-id`, required `.approach-hint` + `.sol-toggle` + `.solutions-panel` + `.sol-item`, grounds every `<span class="src-tag" data-quote="...">` against `--sources`, pins the engine `<script>` SHA-256 in CSP, and runs `verify_html_quiz.py --strict-activities` atomically.
+- `build_guide.py` auto-detects Activities mode from `<!-- @slot activities -->`, validates HTML balance, reserved/duplicate IDs, unique `data-id`, required `.approach-hint` + `.sol-toggle` + `.solutions-panel` (with `hidden`: the build fails otherwise, and the engine starts every panel closed anyway) + `.sol-item` (matched as class names on real tags, not as words in prose), grounds every `<span class="src-tag" data-quote="...">` against `--sources`, pins the engine `<script>` SHA-256 in CSP, and runs `verify_html_quiz.py --strict-activities` atomically.
 - `--extract` and `--guide ... --patch-slot activities ...` work identically to Study Guides.

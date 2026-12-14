@@ -543,6 +543,7 @@ class Guardrails(unittest.TestCase):  # P4 / M9
             ("examples/biology_cell_respiration.es.slots.txt", "docs/demos/biology.es.html"),
             # Versioned test guide: rebuilt (and its version bumped) in every phase of informe/informe.md §7
             ("prova/guia_prova.slots.txt", "prova/Guia_Prova.html"),
+            ("prova/activities_prova.slots.txt", "prova/Activities_Prova.html"),
         ]
         with tempfile.TemporaryDirectory() as d:
             for src_rel, dst_rel in demos:

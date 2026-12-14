@@ -31,6 +31,10 @@
       && toggle1.getAttribute('aria-expanded') === 'false'
       && toggle1.textContent === UI.showSolutions;
 
+    const act3 = $('#act-3');
+    out.solutionsClosedWithoutHiddenAttr = $('.solutions-panel', act3).hidden === true
+      && $('.sol-toggle', act3).getAttribute('aria-expanded') === 'false';
+
     out.approachStartsClosed = hint1.open === false;
     $('summary', hint1).click();
     out.approachOpensOnClick = hint1.open === true;

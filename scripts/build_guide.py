@@ -584,26 +584,42 @@ def audit_activity_slots(slots: Dict[str, str], meta: Dict[str, Any]) -> Tuple[L
             act_ids[did.group(1)] = act_ids.get(did.group(1), 0) + 1
         if not re.search(r"<h2\b", card_body, flags=re.IGNORECASE):
             errors.append(f"@slot activities: Activity #{idx} is missing an <h2> heading.")
-        if not re.search(r"<details\b[^>]*\bclass\s*=\s*[\"'][^\"']*\bapproach-hint\b", card_body, flags=re.IGNORECASE):
+        # Match class tokens on real tags only: the words in prose or <code> must not satisfy the checks
+        tags = [(m2.group(1).lower(), m2.group(0)) for m2 in re.finditer(r"<([a-zA-Z][\w-]*)\b[^>]*>", card_body)]
+        def with_class(token: str) -> List[Tuple[str, str]]:
+            out = []
+            for name, tag in tags:
+                cm = re.search(r"""(?<![\w-])class\s*=\s*(["'])(.*?)\1""", tag, flags=re.DOTALL | re.IGNORECASE)
+                if cm and token in cm.group(2).split():
+                    out.append((name, tag))
+            return out
+        if not any(name == "details" for name, _ in with_class("approach-hint")):
             errors.append(
                 f"@slot activities: Activity #{idx} is missing <details class=\"approach-hint\">. "
                 "→ AI Fix: add a collapsible 'Cómo plantearlo' framing guide."
             )
-        if not re.search(r"\bsol-toggle\b", card_body):
+        if not with_class("sol-toggle"):
             errors.append(
                 f"@slot activities: Activity #{idx} is missing a .sol-toggle button. "
                 "→ AI Fix: add <button class=\"btn primary sol-toggle\" type=\"button\">."
             )
-        if not re.search(r"\bsolutions-panel\b", card_body):
+        panels = with_class("solutions-panel")
+        if not panels:
             errors.append(
                 f"@slot activities: Activity #{idx} is missing .solutions-panel. "
                 "→ AI Fix: wrap solutions in <div class=\"solutions-panel\" hidden>."
             )
-        elif not re.search(r"\bsol-item\b", card_body):
-            errors.append(
-                f"@slot activities: Activity #{idx} has .solutions-panel without any .sol-item. "
-                "→ AI Fix: add ranked <li class=\"sol-item\"> entries inside <ol class=\"sol-rank\">."
-            )
+        else:
+            if not with_class("sol-item"):
+                errors.append(
+                    f"@slot activities: Activity #{idx} has .solutions-panel without any .sol-item. "
+                    "→ AI Fix: add ranked <li class=\"sol-item\"> entries inside <ol class=\"sol-rank\">."
+                )
+            if any(not re.search(r"(?<![\w-])hidden(?![\w-])", tag, flags=re.IGNORECASE) for _, tag in panels):
+                errors.append(
+                    f"@slot activities: Activity #{idx} shows its solutions before the student asks (and on paper). "
+                    "→ AI Fix: write <div class=\"solutions-panel\" hidden>."
+                )
         if "src-tag" not in card_body:
             warnings.append(f"Traceability: Activity #{idx} has no <span class=\"src-tag\">.")
 
@@ -1075,9 +1091,9 @@ def _build_and_save(args: argparse.Namespace) -> None:
     os.close(fd)
     tmp_path = Path(tmp_name)
     try:
-        mode = build(args.content, tmp_path, quiet=True, balance=not args.no_balance, sources=args.sources)
+        doc_mode = build(args.content, tmp_path, quiet=True, balance=not args.no_balance, sources=args.sources)
         if not args.no_verify:
-            if mode == "activities":
+            if doc_mode == "activities":
                 cmd = [
                     sys.executable,
                     str(VERIFIER),
@@ -1113,7 +1129,8 @@ def _build_and_save(args: argparse.Namespace) -> None:
             mode = 0o666 & ~umask
         os.chmod(tmp_path, mode)
         tmp_path.replace(args.out)
-        print(f"{'Saved guide (not verified)' if args.no_verify else 'Verified and saved guide'}: {args.out}")
+        kind = "activities" if doc_mode == "activities" else "guide"
+        print(f"{f'Saved {kind} (not verified)' if args.no_verify else f'Verified and saved {kind}'}: {args.out}")
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise

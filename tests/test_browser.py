@@ -210,6 +210,10 @@ def _build_activities_fixture(workdir: Path) -> Path:
         count=1,
     )
     doc = doc.replace("</body>", f"{ROGUE_SCRIPT}\n<script>{checks}</script>\n</body>", 1)
+    # Simulate a hand-edited page: act-3's panel loses `hidden`; the engine must still start it closed
+    act3 = doc.index('id="act-3"')
+    panel = doc.index('class="solutions-panel" hidden', act3)
+    doc = doc[:panel] + 'class="solutions-panel"' + doc[panel + len('class="solutions-panel" hidden'):]
     page.write_text(doc, encoding="utf-8", newline="\n")
     return page
 
@@ -252,6 +256,7 @@ class ActivitiesBrowserRuntime(unittest.TestCase):
             "solutionsHiddenInitially",
             "solutionsOpenOnClick",
             "solutionsCloseOnSecondClick",
+            "solutionsClosedWithoutHiddenAttr",
             "approachStartsClosed",
             "approachOpensOnClick",
         )

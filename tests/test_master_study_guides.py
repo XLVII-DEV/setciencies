@@ -303,6 +303,17 @@ if (single.kids.length !== 0) throw new Error('single item should be left untouc
             with self.assertRaises(SystemExit):
                 guide_builder.build(no_hint, Path(tmp) / "no_hint.html", quiet=True)
 
+            # Solutions must start hidden; class names in prose do not count as components
+            no_hidden = Path(tmp) / "no_hidden.slots.txt"
+            no_hidden.write_text(base_raw.replace('class="solutions-panel" hidden', 'class="solutions-panel"', 1), encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "shows its solutions"):
+                guide_builder.build(no_hidden, Path(tmp) / "no_hidden.html", quiet=True)
+            prose = Path(tmp) / "prose.slots.txt"
+            prose.write_text(base_raw.replace('class="btn primary sol-toggle"', 'class="btn primary"', 1)
+                             .replace('<h2', '<p>The <code>.sol-toggle</code> button reveals them.</p><h2', 1), encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "sol-toggle"):
+                guide_builder.build(prose, Path(tmp) / "prose.html", quiet=True)
+
             # Source grounding checks activity src-tag[data-quote]
             src_md = Path(tmp) / "notes.md"
             src_md.write_text("Under READ COMMITTED each statement sees a fresh snapshot of committed data.", encoding="utf-8")

@@ -1,0 +1,122 @@
+<!-- @slot meta -->
+{"lang":"es","themePreset":"warm-serif","title":"Actividades · Prueba de diseño","topbarMeta":"Prueba · Práctica complementaria","storageKey":"act_prova_es_v1","sidebarFoot":"Prueba de actividades"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Práctica complementaria · Esfuerzo real</div>
+<h1>Actividades de prueba</h1>
+<p>Intenta cada actividad antes de abrir <strong>Cómo plantearlo</strong>. Solo pulsa <strong>Posibles soluciones</strong> cuando tengas una respuesta propia.</p>
+<div class="summary-strip">
+  <div class="pill-box"><span class="pill-label">Actividades</span><strong>3 de prueba</strong></div>
+  <div class="pill-box"><span class="pill-label">Objetivo</span><strong>Revisar el diseño</strong></div>
+</div>
+
+<!-- @slot activities -->
+<section class="card activity" id="act-1" data-id="act-1">
+  <div class="act-head">
+    <h2 id="h-act-1">01 · Encuentra el fallo en una cola de pedidos</h2>
+    <div class="act-tags">
+      <span class="act-badge">Diagnóstico</span>
+    </div>
+  </div>
+  <p>Un worker lee pedidos de una tabla <code>orders</code> con <code>SELECT ... WHERE status = 'NEW' LIMIT 1</code>, lo marca como <code>PROCESSING</code> y lo procesa. Con dos workers en paralelo, algunos pedidos se cobran dos veces. Explica la secuencia exacta que lo provoca y propón una corrección.</p>
+
+  <details class="approach-hint">
+    <summary>Cómo plantearlo</summary>
+    <div class="approach-body">
+      <ol>
+        <li>Dibuja la línea temporal de dos workers leyendo el mismo pedido.</li>
+        <li>Pregúntate qué operación no es atómica.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Posibles soluciones</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Óptimo</span> <strong>SELECT ... FOR UPDATE SKIP LOCKED</strong></div>
+        <p>Bloquea la fila elegida y salta las bloqueadas por otros workers; todo en una transacción corta.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier ok">#2 · Aceptable</span> <strong>UPDATE condicional</strong></div>
+        <p><code>UPDATE ... SET status='PROCESSING' WHERE id=? AND status='NEW'</code> y comprobar filas afectadas. Correcto, pero requiere reintentos.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#3 · Trampa común</span> <strong>Comprobar y luego actualizar</strong></div>
+        <p>El SELECT y el UPDATE separados permiten que dos workers vean el mismo estado NEW.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="card activity" id="act-2" data-id="act-2">
+  <div class="act-head">
+    <h2 id="h-act-2">02 · Diseña una caché con dos restricciones en conflicto</h2>
+    <div class="act-tags">
+      <span class="act-badge">Diseño</span>
+    </div>
+  </div>
+  <p>Necesitas una caché de precios para una API con 10.000 peticiones por segundo. Los precios pueden cambiar en cualquier momento, pero un cliente nunca debe pagar un precio que lleve más de 5 segundos obsoleto. Diseña la estrategia de invalidación y justifica el compromiso.</p>
+
+  <details class="approach-hint">
+    <summary>Cómo plantearlo</summary>
+    <div class="approach-body">
+      <p>Separa qué significa "obsoleto" para el negocio y qué coste tiene consultar la base de datos en cada petición.</p>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Posibles soluciones</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Óptimo</span> <strong>TTL de 5 s + invalidación activa</strong></div>
+        <p>TTL corto como red de seguridad y borrado explícito al cambiar el precio; cumple la cota en el peor caso.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier ok">#2 · Aceptable</span> <strong>Solo TTL de 5 s</strong></div>
+        <p>Sencillo, pero un cambio de precio puede tardar hasta 5 s en verse; válido solo si la cota es exactamente esa.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#3 · Trampa común</span> <strong>TTL de una hora</strong></div>
+        <p>Reduce la carga pero incumple la restricción de 5 s de forma silenciosa.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="card activity" id="act-3" data-id="act-3">
+  <div class="act-head">
+    <h2 id="h-act-3">03 · Qué pasa si falla el commit</h2>
+    <div class="act-tags">
+      <span class="act-badge">Casos límite</span>
+    </div>
+  </div>
+  <p>Un proceso escribe en la base de datos y después publica un evento en una cola. Si el proceso cae justo entre ambas operaciones, ¿qué estado queda? Describe el problema y una solución sin transacciones distribuidas.</p>
+
+  <details class="approach-hint">
+    <summary>Cómo plantearlo</summary>
+    <div class="approach-body">
+      <p>Pregúntate qué operaciones son atómicas por sí solas y cuáles no.</p>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Posibles soluciones</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Óptimo</span> <strong>Outbox transaccional</strong></div>
+        <p>Escribe el evento en una tabla outbox dentro de la misma transacción y un relay lo publica después.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#2 · Trampa común</span> <strong>Publicar antes del commit</strong></div>
+        <p>Puede publicar un evento de un cambio que nunca se guarda.</p>
+      </li>
+    </ol>
+  </div>
+</section>
