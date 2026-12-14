@@ -1,0 +1,336 @@
+<!-- @slot meta -->
+{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v1 (F1)"}
+
+<!-- @slot hero -->
+<div class="eyebrow">PSP · Programació concurrent <span class="src-tag">Font: apunts PSP UF2</span></div>
+<h1>Fils en Java: crear-los, controlar-los i sincronitzar-los</h1>
+<p>Un programa amb un sol fil fa les coses una darrere l'altra: si una tasca espera la xarxa, tot s'atura. Els fils permeten fer diverses tasques alhora dins del mateix procés, compartint memòria. Aquesta guia cobreix com es creen, el seu cicle de vida i com evitar que es trepitgin les dades.</p>
+<div class="summary-strip">
+  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v1 · F1</strong></div>
+  <div class="pill-box"><span class="pill-label">Crear</span><code>Runnable</code> + <code>new Thread(r)</code></div>
+  <div class="pill-box"><span class="pill-label">Arrencar</span><code>start()</code>, mai <code>run()</code></div>
+  <div class="pill-box"><span class="pill-label">Esperar</span><code>join()</code></div>
+  <div class="pill-box"><span class="pill-label">Protegir</span><code>synchronized</code></div>
+</div>
+
+<!-- @slot theory -->
+<section class="card" id="t-fils">
+  <div class="eyebrow">Bloc 1 · 01 <span class="src-tag">Font: apunts PSP UF2 §1</span></div>
+  <h2 id="h-fils">Què és un fil i com es crea</h2>
+  <p>Imagina una aplicació que descarrega un fitxer i alhora ha de respondre a l'usuari. Amb un sol fil, la interfície es congela fins que acaba la descàrrega. Amb dos fils, cadascun avança pel seu compte dins del mateix procés i compartint la mateixa memòria (heap).</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 600 110" width="100%" role="img" aria-label="Cicle de vida d'un fil: NEW, RUNNABLE, BLOCKED/WAITING i TERMINATED">
+      <rect x="4" y="34" width="110" height="42" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="59" y="60" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">NEW</text>
+      <line x1="114" y1="55" x2="164" y2="55" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <text x="139" y="47" text-anchor="middle" font-size="10" style="fill:var(--ink-muted)">start()</text>
+      <rect x="164" y="34" width="130" height="42" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
+      <text x="229" y="60" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">RUNNABLE</text>
+      <line x1="294" y1="55" x2="344" y2="55" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="344" y="34" width="130" height="42" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="409" y="53" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ink)">BLOCKED /</text>
+      <text x="409" y="68" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ink)">WAITING</text>
+      <line x1="474" y1="55" x2="500" y2="55" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="500" y="34" width="96" height="42" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
+      <text x="548" y="60" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ok)">TERMINATED</text>
+    </svg>
+    <figcaption>Un fil passa a RUNNABLE només amb start(); quan run() acaba, queda TERMINATED i no es pot tornar a arrencar.</figcaption>
+  </figure>
+  <h3>Exemple resolt · Dos fils que compten</h3>
+  <pre><code>Runnable tasca = () -&gt; {
+    for (int i = 1; i &lt;= 3; i++)
+        System.out.println(Thread.currentThread().getName() + ": " + i);
+};
+Thread a = new Thread(tasca, "A");
+Thread b = new Thread(tasca, "B");
+a.start();
+b.start();
+a.join();   // el main espera que A acabi
+b.join();   // i després B
+System.out.println("Fi");</code></pre>
+  <ol class="step-trace">
+    <li><strong>Crear</strong>: <code>new Thread(tasca, "A")</code> deixa el fil en estat <code>NEW</code>; encara no s'executa res.</li>
+    <li><strong>Arrencar</strong>: <code>start()</code> demana a la JVM un fil nou i el posa a <code>RUNNABLE</code>; el planificador decideix quan s'executa <code>run()</code>.</li>
+    <li><strong>Entrellaçat</strong>: les línies de A i B poden sortir barrejades (A: 1, B: 1, A: 2…) i l'ordre canvia a cada execució.</li>
+    <li><strong>Esperar</strong>: <code>join()</code> bloqueja el fil <code>main</code> fins que cada fil acaba, així que «Fi» sempre surt l'últim.</li>
+  </ol>
+  <div class="compare-grid">
+    <div class="compare-box bad">
+      <strong>Error habitual</strong>
+      Cridar <code>a.run()</code>: el codi s'executa, però dins del fil <code>main</code>, de manera seqüencial. No es crea cap fil nou.
+    </div>
+    <div class="compare-box good">
+      <strong>Manera correcta</strong>
+      Cridar <code>a.start()</code>, que crea el fil i és ell qui executa <code>run()</code>. Preferir <code>Runnable</code> a heretar de <code>Thread</code>: la classe pot heretar d'una altra.
+    </div>
+  </div>
+  <details class="oral-check">
+    <summary>Defensa oral: què passa si crides start() dues vegades sobre el mateix objecte Thread?</summary>
+    <div class="oral-ans">La segona crida llança <code>IllegalThreadStateException</code>. Un fil només es pot arrencar una vegada; per tornar a executar la tasca cal crear un <code>Thread</code> nou (o fer servir un <code>ExecutorService</code>).</div>
+  </details>
+  <div class="key-takeaway"><strong>Idea clau:</strong> <code>start()</code> crea concurrència, <code>run()</code> només és un mètode; i sense <code>join()</code> el main no espera ningú.</div>
+</section>
+
+<section class="card" id="t-sync">
+  <div class="eyebrow">Bloc 1 · 02 <span class="src-tag">Font: apunts PSP UF2 §2</span></div>
+  <h2 id="h-sync">Condicions de carrera i synchronized</h2>
+  <p>Dos fils que sumen 1 a un mateix comptador 1.000 vegades cadascun haurien de donar 2.000. Sovint surt menys: les dues sumes es trepitgen. Això és una <strong>condició de carrera</strong>, i passa perquè <code>comptador++</code> no és una sola operació.</p>
+  <table>
+    <thead><tr><th>Pas</th><th>Fil A</th><th>Fil B</th><th>comptador</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>llegeix 5</td><td></td><td>5</td></tr>
+      <tr><td>2</td><td></td><td>llegeix 5</td><td>5</td></tr>
+      <tr><td>3</td><td>escriu 6</td><td></td><td>6</td></tr>
+      <tr><td>4</td><td></td><td>escriu 6</td><td><strong>6</strong> (s'ha perdut una suma)</td></tr>
+    </tbody>
+  </table>
+  <pre><code>class Comptador {
+    private int valor = 0;
+    public synchronized void incrementa() { valor++; }  // secció crítica
+    public synchronized int get() { return valor; }
+}</code></pre>
+  <p><code>synchronized</code> fa que només un fil a la vegada pugui entrar als mètodes sincronitzats del <em>mateix objecte</em>: els altres esperen en estat <code>BLOCKED</code> fins que s'allibera el monitor.</p>
+  <div class="callout trap"><strong>Parany d'examen:</strong> <code>synchronized</code> en un mètode d'instància bloqueja l'<em>objecte</em>, no la classe. Si cada fil té el seu propi <code>Comptador</code>, no hi ha exclusió entre ells (ni tampoc dades compartides).</div>
+  <details class="oral-check">
+    <summary>Defensa oral: per què wait() s'ha de cridar dins d'un bloc synchronized i dins d'un while?</summary>
+    <div class="oral-ans">Cal tenir el monitor de l'objecte per poder alliberar-lo amb <code>wait()</code> (si no, <code>IllegalMonitorStateException</code>). El <code>while</code> torna a comprovar la condició en despertar, perquè un altre fil pot haver-la canviat o hi pot haver despertars espuris.</div>
+  </details>
+  <div class="key-takeaway"><strong>Idea clau:</strong> tota dada compartida que s'escriu des de diversos fils necessita una secció crítica; <code>volatile</code> dona visibilitat, però no fa atòmic <code>x++</code>.</div>
+</section>
+
+<!-- @slot practice -->
+<p>Arrossega o toca les fitxes, tria del desplegable o escriu la paraula clau i prem <code>Enter</code>.</p>
+
+<div class="exercise" data-ref="t-fils" data-hint="start arrenca, join espera; el fil acabat queda TERMINATED" data-ok="Perfecte: domines la creació i el cicle de vida dels fils.">
+  <strong>1. Cicle de vida d'un fil</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="start()">start()</span>
+    <span class="chip" data-val="join()">join()</span>
+    <span class="chip" data-val="run()">run()</span>
+  </div>
+  <p>Per crear el fil nou es crida <span class="slot" data-ans="start()"></span>, que acaba executant <span class="slot" data-ans="run()"></span>; perquè el main esperi el fil, es crida <span class="slot" data-ans="join()"></span>.</p>
+  <p>Estat d'un fil just després de <code>new Thread(r)</code>:
+    <select class="field" data-ans="new" aria-label="Estat inicial">
+      <option value="">—</option>
+      <option value="new">NEW</option>
+      <option value="runnable">RUNNABLE</option>
+      <option value="terminated">TERMINATED</option>
+    </select>
+  </p>
+  <p>Interfície funcional que conté la tasca d'un fil: <input class="field" type="text" data-ans="Runnable" aria-label="Interfície de la tasca" placeholder="Interfície..."></p>
+  <button class="btn primary check" type="button">Comprova</button>
+  <div class="feedback"></div>
+</div>
+
+<div class="exercise" data-ref="t-sync" data-hint="valor++ són 3 passos: llegir, sumar, escriure" data-ok="Correcte: entens per què cal una secció crítica.">
+  <strong>2. Condicions de carrera</strong>
+  <p>Paraula clau de Java que converteix un mètode en secció crítica: <input class="field" type="text" data-ans="synchronized" aria-label="Paraula clau" placeholder="Paraula clau..."></p>
+  <p>Estat d'un fil que espera per entrar a un mètode synchronized ocupat:
+    <select class="field" data-ans="blocked" aria-label="Estat del fil">
+      <option value="">—</option>
+      <option value="blocked">BLOCKED</option>
+      <option value="new">NEW</option>
+      <option value="terminated">TERMINATED</option>
+    </select>
+  </p>
+  <button class="btn primary check" type="button">Comprova</button>
+  <div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+  {
+    "id": "n1_q1",
+    "level": 1,
+    "ref": "t-fils",
+    "src": "Apunts §1",
+    "q": "Quin mètode cal cridar perquè un objecte Thread s'executi en un fil nou?",
+    "options": [
+      "start()",
+      "run()",
+      "execute()",
+      "begin()"
+    ],
+    "correct": 0,
+    "why": "start() demana a la JVM un fil nou i aquest executa run(). Cridar run() directament executa el codi al fil actual, sense concurrència."
+  },
+  {
+    "id": "n1_q2",
+    "level": 1,
+    "ref": "t-fils",
+    "src": "Apunts §1",
+    "q": "Què fa join() quan el main el crida sobre un fil?",
+    "options": [
+      "Atura el fil immediatament i allibera recursos",
+      "Uneix els dos fils en un de sol",
+      "Fa que el main esperi que el fil acabi",
+      "Torna a arrencar un fil acabat"
+    ],
+    "correct": 2,
+    "why": "join() bloqueja el fil que el crida fins que l'altre fil acaba. No atura ni fusiona fils; per aturar-los cal un mecanisme cooperatiu com interrupt()."
+  },
+  {
+    "id": "n1_q3",
+    "level": 1,
+    "ref": "t-fils",
+    "src": "Apunts §1",
+    "q": "Per què es recomana implementar Runnable en lloc d'heretar de Thread?",
+    "options": [
+      "Perquè Runnable s'executa més ràpid",
+      "Perquè així pot heretar d'una altra",
+      "Perquè Thread està obsoleta",
+      "Perquè Runnable no necessita start()"
+    ],
+    "correct": 1,
+    "why": "Java només permet herència simple: amb Runnable la classe queda lliure per heretar d'una altra i separa la tasca del fil. El rendiment és el mateix."
+  },
+  {
+    "id": "n1_q4",
+    "level": 1,
+    "ref": "t-sync",
+    "src": "Apunts §2",
+    "q": "Què és una condició de carrera?",
+    "options": [
+      "Dos fils que acaben alhora",
+      "Un fil que no arrenca mai",
+      "Un error de compilació propi del codi concurrent",
+      "Un resultat que depèn de l'ordre d'execució"
+    ],
+    "correct": 3,
+    "why": "Hi ha condició de carrera quan diversos fils accedeixen a dades compartides i el resultat canvia segons com s'entrellacen. No és un error de compilació: el codi compila i falla a vegades."
+  },
+  {
+    "id": "n2_q1",
+    "level": 2,
+    "ref": "t-sync",
+    "src": "Apunts §2",
+    "q": "Dos fils fan comptador++ 1.000 vegades cadascun sense sincronitzar. Quin resultat és possible?",
+    "options": [
+      "Sempre exactament 2.000, sense excepcions",
+      "Sempre un valor clarament superior a 2.000",
+      "Un valor igual o inferior a 2.000",
+      "Una excepció en temps d'execució"
+    ],
+    "correct": 2,
+    "why": "comptador++ és llegir, sumar i escriure; si dos fils llegeixen el mateix valor, una suma es perd. Mai pot passar de 2.000 perquè cada suma afegeix com a màxim 1."
+  },
+  {
+    "id": "n2_q2",
+    "level": 2,
+    "ref": "t-fils",
+    "src": "Apunts §1",
+    "q": "Un programa crida a.run() i després b.run() sobre dos Thread. Com s'executen?",
+    "options": [
+      "En paral·lel, en dos fils nous",
+      "Seqüencialment, al fil main",
+      "En paral·lel, però sense ordre garantit",
+      "No s'executen fins a cridar join()"
+    ],
+    "correct": 1,
+    "why": "run() és un mètode normal: s'executa al fil que el crida, un darrere l'altre. Només start() crea un fil nou."
+  },
+  {
+    "id": "n2_q3",
+    "level": 2,
+    "ref": "t-sync",
+    "src": "Apunts §2",
+    "q": "En quin estat queda un fil que espera per entrar a un mètode synchronized que un altre fil està executant?",
+    "options": [
+      "TERMINATED",
+      "WAITING",
+      "NEW",
+      "BLOCKED"
+    ],
+    "correct": 3,
+    "why": "Esperar un monitor ocupat és l'estat BLOCKED. WAITING és per a qui ha cridat wait() o join() i espera que l'avisin."
+  },
+  {
+    "id": "n2_q4",
+    "level": 2,
+    "ref": "t-fils",
+    "src": "Apunts §1",
+    "q": "Què passa si es crida start() dues vegades sobre el mateix objecte Thread?",
+    "options": [
+      "Llança IllegalThreadStateException",
+      "La segona crida s'ignora",
+      "Es crea un segon fil idèntic",
+      "El fil s'executa dues vegades seguides"
+    ],
+    "correct": 0,
+    "why": "Un fil només es pot arrencar una vegada; la segona crida llança IllegalThreadStateException. Per repetir la tasca cal un Thread nou o un ExecutorService."
+  },
+  {
+    "id": "n3_q1",
+    "level": 3,
+    "ref": "t-sync",
+    "src": "Apunts §2",
+    "q": "Dos fils criden incrementa() synchronized, però cadascun sobre el seu propi objecte Comptador. Hi ha exclusió mútua entre ells?",
+    "options": [
+      "Sí, synchronized bloqueja la classe",
+      "No, cada objecte té el seu monitor",
+      "Sí, però només si el mètode és static",
+      "No, synchronized només funciona amb wait()"
+    ],
+    "correct": 1,
+    "why": "Un mètode synchronized d'instància bloqueja el monitor de l'objecte (this). Amb objectes diferents no competeixen; només un mètode static synchronized bloqueja la classe."
+  },
+  {
+    "id": "n3_q2",
+    "level": 3,
+    "ref": "t-sync",
+    "src": "Apunts §2",
+    "q": "Declarar el comptador com a volatile, sense synchronized, soluciona la condició de carrera de comptador++?",
+    "options": [
+      "Sí, volatile fa atòmiques les operacions",
+      "Sí, però només amb dos fils",
+      "No, volatile prohibeix escriure des de fils",
+      "No, només garanteix la visibilitat"
+    ],
+    "correct": 3,
+    "why": "volatile fa que cada fil vegi l'últim valor escrit, però llegir-sumar-escriure continuen sent tres passos que es poden entrellaçar. Cal synchronized o AtomicInteger."
+  },
+  {
+    "id": "n3_q3",
+    "level": 3,
+    "ref": "t-sync",
+    "src": "Apunts §2",
+    "q": "Per què wait() s'ha de cridar dins d'un while que comprova la condició, i no d'un if?",
+    "options": [
+      "Perquè en despertar pot ser falsa",
+      "Perquè while allibera el monitor",
+      "Perquè wait() només funciona en bucles",
+      "Perquè if no compila dins de synchronized"
+    ],
+    "correct": 0,
+    "why": "Un altre fil pot canviar la condició abans que el despertat recuperi el monitor, i també hi ha despertars espuris. El while la torna a comprovar; l'if continuaria amb una condició falsa."
+  },
+  {
+    "id": "n3_q4",
+    "level": 3,
+    "ref": "t-fils",
+    "src": "Apunts §1",
+    "q": "Al programa A/B de l'exemple, què és segur sobre la sortida?",
+    "options": [
+      "Sempre surt primer tot A i després tot B",
+      "A i B surten sempre alternats",
+      "«Fi» surt l'últim; A/B pot variar",
+      "«Fi» pot sortir abans que A acabi"
+    ],
+    "correct": 2,
+    "why": "Els dos join() garanteixen que el main imprimeix «Fi» quan A i B han acabat. L'entrellaçat de A i B depèn del planificador i canvia a cada execució."
+  }
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Concepte</th><th>Què cal saber</th><th>Parany</th></tr></thead>
+  <tbody>
+    <tr><td><code>Runnable</code></td><td>Interfície amb <code>run()</code>; es passa a <code>new Thread(r)</code>.</td><td>Millor que heretar de <code>Thread</code> (herència simple).</td></tr>
+    <tr><td><code>start()</code></td><td>Crea el fil i executa <code>run()</code> en paral·lel.</td><td><code>run()</code> directe = seqüencial. Dos <code>start()</code> = excepció.</td></tr>
+    <tr><td><code>join()</code></td><td>El fil que el crida espera que l'altre acabi.</td><td>No atura el fil.</td></tr>
+    <tr><td>Estats</td><td>NEW → RUNNABLE → BLOCKED/WAITING → TERMINATED.</td><td>BLOCKED = espera monitor; WAITING = <code>wait()</code>/<code>join()</code>.</td></tr>
+    <tr><td><code>synchronized</code></td><td>Un sol fil a la vegada per objecte (monitor).</td><td>Objectes diferents no s'exclouen.</td></tr>
+    <tr><td><code>volatile</code></td><td>Visibilitat entre fils.</td><td>No fa atòmic <code>x++</code>.</td></tr>
+    <tr><td><code>wait()</code>/<code>notify()</code></td><td>Dins de <code>synchronized</code>, amb <code>while</code>.</td><td>Fora del monitor: <code>IllegalMonitorStateException</code>.</td></tr>
+  </tbody>
+</table>
