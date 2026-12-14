@@ -95,14 +95,23 @@ def _build_fixture(workdir: Path) -> Path:
     src = (SKILL_DIR / "examples" / "cs_acid_transactions.slots.txt").read_text(encoding="utf-8")
     src = src.replace("<!-- @slot quiz -->", FIXTURE_EXERCISES + "\n<!-- @slot quiz -->", 1)
     # Fresh storageKey per run: file:// pages share localStorage, and Block 2 answers now persist
-    src = src.replace('"storageKey": "study_cs_acid_v1"', f'"storageKey": "browser_test_{uuid.uuid4().hex[:12]}"', 1)
+    key = f"browser_test_{uuid.uuid4().hex[:12]}"
+    src = src.replace('"storageKey": "study_cs_acid_v1"', f'"storageKey": "{key}"', 1)
     slots = workdir / "fixture.slots.txt"
     slots.write_text(src, encoding="utf-8")
     page = workdir / "fixture.html"
     builder.build(slots, page, quiet=True)
     checks = (SKILL_DIR / "tests" / "fixtures" / "browser_checks.js").read_text(encoding="utf-8")
     doc = page.read_text(encoding="utf-8")
-    doc = re.sub(r"(script-src 'sha256-[^']+')", lambda m: f"{m.group(1)} {verifier.csp_script_hash(checks)}", doc, count=1)
+    # C1 · seed a saved answer before the engine: first level-1 question marked correct (ok=true)
+    # while pickedIdx points to a wrong option, as if the author reordered the options afterwards
+    quiz = json.loads(re.search(r'id="quiz-data"[^>]*>(.*?)</script>', doc, re.S).group(1))
+    q = next(q for q in quiz if q.get("level") == 1)
+    saved = {"answered": {q["id"]: {"pickedIdx": (q["correct"] + 1) % len(q["options"]), "ok": True}}}
+    seed = f"localStorage.setItem({json.dumps(key)}, {json.dumps(json.dumps(saved))});"
+    doc = re.sub(r"(script-src 'sha256-[^']+')",
+                 lambda m: f"{m.group(1)} {verifier.csp_script_hash(checks)} {verifier.csp_script_hash(seed)}", doc, count=1)
+    doc = doc.replace("</head>", f"<script>{seed}</script>\n</head>", 1)
     doc = doc.replace("</body>", f"{ROGUE_SCRIPT}\n<script>{checks}</script>\n</body>", 1)
     page.write_text(doc, encoding="utf-8", newline="\n")
     return page
@@ -156,6 +165,9 @@ class BrowserRuntime(unittest.TestCase):
 
     def test_mock_exam_and_tab_keyboard(self) -> None:  # A9 / A10
         self._check("tabsArrowKeys", "mockShowsAllLevels", "mockReportShown")
+
+    def test_saved_correct_answer_shows_no_cross(self) -> None:  # C1
+        self._check("savedCorrectShowsNoCross")
 
     def test_copy_without_clipboard_api(self) -> None:  # R4
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")

@@ -217,6 +217,17 @@ class SlotAudit(unittest.TestCase):
 
     def test_slot_marker_in_content_fails(self) -> None:
         self._fails(self.XULETA, self.XULETA + "<p><!-- @slot-end:xuleta --></p>\n", "@slot")
+        self._fails(self.XULETA, self.XULETA + "<p><!--@SLOT-begin:teoria--></p>\n", "@slot")
+
+    def test_slot_word_in_prose_and_code_passes(self) -> None:  # C4 (O1): Vue / Web Components guides
+        prose = "<p>Vue uses <code>@slot name</code> and the @slot-scope attribute.</p>\n"
+        html = self._build(self.XULETA, self.XULETA + prose)
+        self.assertIn("<code>@slot name</code>", html)
+        with tempfile.TemporaryDirectory() as tmp:
+            guide, back = Path(tmp) / "g.html", Path(tmp) / "back.slots.txt"
+            guide.write_text(html, encoding="utf-8")
+            builder.extract_slots_from_html(guide, back, quiet=True)
+            self.assertIn(prose.strip(), back.read_text(encoding="utf-8"))
 
     def test_unsafe_storage_key_fails(self) -> None:
         base = EXAMPLE.read_text(encoding="utf-8")
@@ -580,10 +591,6 @@ class CompressedPdfPages(unittest.TestCase):  # R7
             self.assertEqual(ocr.count_pages(path), 3)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @unittest.skipIf(sys.platform == "win32", "POSIX file modes")
 class SavedGuidePermissions(unittest.TestCase):  # H3
     def _build(self, out: Path) -> None:
@@ -667,6 +674,16 @@ class PatchAndAppend(unittest.TestCase):  # M3
         self.assertNotEqual(self._run("--patch-slot", "cheat-sheet", str(bad)).returncode, 0)
         self.assertEqual(self.guide.read_bytes(), before)
 
+    def test_append_quiz_keeps_existing_questions(self) -> None:  # C2: saved answers stay valid
+        quiz = lambda: json.loads(re.search(r'id="quiz-data"[^>]*>(.*?)</script>', self.guide.read_text(encoding="utf-8"), re.S).group(1))
+        before = quiz()
+        res = self._run("--append-quiz", str(self._q("extra_1")), "--append-quiz", str(self._q("extra_2")))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        after = quiz()
+        self.assertEqual(len(after), len(before) + 2)
+        self.assertEqual([(q["id"], q["options"], q["correct"]) for q in after[:len(before)]],
+                         [(q["id"], q["options"], q["correct"]) for q in before])
+
 
 class QuizTheoryRef(unittest.TestCase):  # M2
     def _audit(self, ref: str) -> list:
@@ -678,3 +695,18 @@ class QuizTheoryRef(unittest.TestCase):  # M2
     def test_valid_ref_passes_and_unknown_ref_fails(self) -> None:
         self.assertEqual(self._audit("t-isolation"), [])
         self.assertTrue(any("ref 't-nope'" in e for e in self._audit("t-nope")))
+
+
+class NonUtf8Input(unittest.TestCase):  # C3 (O2)
+    def test_latin1_source_gives_readable_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "apunts.md"
+            src.write_bytes("Transacció atòmica: tot o res.".encode("latin-1"))
+            with self.assertRaises(SystemExit) as cm:
+                builder.load_sources([src])
+            self.assertIn("not valid UTF-8", str(cm.exception))
+            self.assertIn("apunts.md", str(cm.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()

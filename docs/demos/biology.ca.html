@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TNulBt+6/T1X7ty1AbnwHKXRbLRYpzw5rjEfyEKAfjo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OnPBBXpTsZ9l4NC3qSyt4f2R9QtGfWwTuYUzBxJ0NA0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Respiració cel·lular i rendiment d&#x27;ATP</title>
   <style>
     :root {
@@ -857,7 +857,7 @@
     }
     const actions = el('div', { className: 'ex-actions' });
     btn.parentNode.insertBefore(actions, btn);
-    const resetBtn = el('button', { type: 'button', className: 'btn', text: UI.resetEx });
+    const resetBtn = el('button', { type: 'button', className: 'btn reset-ex', text: UI.resetEx });
     resetBtn.addEventListener('click', () => {
       slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
       if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
@@ -1013,7 +1013,7 @@
         if (prev) {
           b.disabled = true;
           if (o.isCorrect) { b.classList.add('ok'); b.textContent = `✓ ${baseLabel}`; }
-          else if (prev.pickedIdx === o.origIdx) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
+          else if (!prev.ok && prev.pickedIdx === o.origIdx) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
         }
         b.addEventListener('click', () => {
           if (examMode) {

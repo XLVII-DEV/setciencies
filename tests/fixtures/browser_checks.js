@@ -11,6 +11,12 @@
     out.engineRan = $$('.copy-btn').length > 0 && $$('.ex-actions').length > 0;
     out.unhashedScriptBlocked = document.documentElement.dataset.rogue !== '1';
 
+    // C1 · a saved correct answer never marks another option wrong (seeded before the engine:
+    // ok=true but pickedIdx points elsewhere, as when the author reorders options later)
+    const seeded = $('#quizHost .quiz-card');
+    out.savedCorrectShowsNoCross = !!seeded && $$('.quiz-opt.err', seeded).length === 0
+      && $$('.quiz-opt.ok', seeded).length === 1;
+
     // R6.2 · selects never start on an answer (placeholder added when the author left none)
     const sels = $$('.exercise select');
     out.selectsStartEmpty = sels.length > 0 && sels.every(s => s.value === '');
@@ -43,7 +49,7 @@
     const chipD = $('.chip[data-val="delta"]', exB);
     chipD.click();
     $('select', exB).value = 'y';
-    $$('.ex-actions .btn', exB).find(b => !b.classList.contains('check')).click();
+    $('.ex-actions .reset-ex', exB).click();
     out.resetClearsPickedChip = !chipD.classList.contains('selected') && chipD.getAttribute('aria-pressed') === 'false';
     slotB.click();  // with no picked chip this must not fill the slot
     out.resetClearsFields = slotB.textContent === '' && $('select', exB).value === '';

@@ -348,8 +348,9 @@ def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str
     seen: Dict[str, str] = {}
     for name in HTML_SLOTS:
         body = slots[name]
-        if re.search(r"@slot[-\s]", body, flags=re.IGNORECASE):
-            errors.append(f"@slot {name}: contains an '@slot' marker, which breaks --extract. → AI Fix: remove or reword it.")
+        # Only HTML comments are parsed as markers; '@slot' in prose or <code> (Vue, Web Components) is fine
+        if re.search(r"<!--\s*@slot(?:\s|-(?:begin|end):)", body, flags=re.IGNORECASE):
+            errors.append(f"@slot {name}: contains an '<!-- @slot' marker comment, which breaks --extract. → AI Fix: remove that comment.")
         parser = _TagBalance()
         parser.feed(body)
         for prob in parser.finish()[:5]:
@@ -544,6 +545,9 @@ def _read_text_or_exit(path: Path) -> str:
         return path.read_text(encoding="utf-8")
     except FileNotFoundError:
         raise SystemExit(f"Error: file does not exist: {path}")
+    except UnicodeDecodeError as exc:
+        raise SystemExit(f"Error: {path} is not valid UTF-8 (byte {exc.start}). "
+                         f"→ AI Fix: convert it to UTF-8 first, e.g. iconv -f WINDOWS-1252 -t UTF-8 IN > OUT.")
     except OSError as exc:
         raise SystemExit(f"Error reading {path}: {exc}")
 

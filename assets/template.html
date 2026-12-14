@@ -595,7 +595,7 @@
     }
     const actions = el('div', { className: 'ex-actions' });
     btn.parentNode.insertBefore(actions, btn);
-    const resetBtn = el('button', { type: 'button', className: 'btn', text: UI.resetEx });
+    const resetBtn = el('button', { type: 'button', className: 'btn reset-ex', text: UI.resetEx });
     resetBtn.addEventListener('click', () => {
       slots.forEach(s => { s.textContent = ''; s.classList.remove('ok', 'err'); });
       if (picked && ex.contains(picked)) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
@@ -751,7 +751,7 @@
         if (prev) {
           b.disabled = true;
           if (o.isCorrect) { b.classList.add('ok'); b.textContent = `✓ ${baseLabel}`; }
-          else if (prev.pickedIdx === o.origIdx) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
+          else if (!prev.ok && prev.pickedIdx === o.origIdx) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
         }
         b.addEventListener('click', () => {
           if (examMode) {
