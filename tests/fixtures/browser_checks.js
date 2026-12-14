@@ -17,6 +17,17 @@
     out.savedCorrectShowsNoCross = !!seeded && $$('.quiz-opt.err', seeded).length === 0
       && $$('.quiz-opt.ok', seeded).length === 1;
 
+    // F4 · Block 2 keys: data-id when set, else a hash; old by-position saves migrate once
+    const exs = $$('.exercise');
+    const KEY0 = JSON.parse($('#guide-meta').textContent).storageKey;
+    const savedKeys = Object.keys(JSON.parse(localStorage.getItem(KEY0) || '{}').practice || {});
+    out.savedByDataIdRestored = $('#exA').dataset.saveKey === 'id:ex-a' && $('.slot', $('#exA')).textContent === 'alpha';
+    out.legacyPositionMigrated = $('.slot', exs[0]).textContent === 'x' && $('input.field', exs[0]).value === 'typed'
+      && savedKeys.includes(exs[0].dataset.saveKey) && !savedKeys.some(k => /^\d+$/.test(k));
+    const keys = exs.map(e => e.dataset.saveKey);
+    out.practiceKeysUnique = new Set(keys).size === keys.length
+      && exs.every(e => e.dataset.id ? e.dataset.saveKey === 'id:' + e.dataset.id : /^h:[0-9a-z]+(~\d+)?$/.test(e.dataset.saveKey));
+
     // R6.2 · selects never start on an answer (placeholder added when the author left none)
     const sels = $$('.exercise select');
     out.selectsStartEmpty = sels.length > 0 && sels.every(s => s.value === '');
@@ -40,8 +51,7 @@
 
     // A7 · Block 2 answers persist in localStorage; the sidebar shows practice progress
     const KEY = JSON.parse($('#guide-meta').textContent).storageKey;
-    const idxB = $$('.exercise').indexOf(exB);
-    const stored = () => (JSON.parse(localStorage.getItem(KEY) || '{}').practice || {})[idxB];
+    const stored = () => (JSON.parse(localStorage.getItem(KEY) || '{}').practice || {})[exB.dataset.saveKey];
     out.practiceAnswerPersisted = Array.isArray(stored()?.slots) && stored().slots[0] === 'gamma';
     out.practiceBadgeShown = /^0\/\d+$/.test($('.nav-link[href="#practica"] .nav-badge')?.textContent || '');
 
@@ -72,10 +82,9 @@
     const data = () => JSON.parse(localStorage.getItem(KEY) || '{}');
     const practice = () => data().practice || {};
     const inA = $('input.field', exA);
-    const idxA = $$('.exercise').indexOf(exA);
     inA.value = 'omega';
     inA.dispatchEvent(new Event('input', { bubbles: true }));
-    out.typingSavedWithoutBlur = (practice()[idxA]?.inputs || [])[0] === 'omega';
+    out.typingSavedWithoutBlur = (practice()[exA.dataset.saveKey]?.inputs || [])[0] === 'omega';
 
     // F2 · Block 2 reset: inline confirmation, Escape/Cancel keep everything, Confirm clears Block 2 only
     $('.chip', exA).click();

@@ -37,7 +37,7 @@ verifier = _load("verify_html_quiz_b", "scripts/verify_html_quiz.py")
 
 # Two extra activities: exA/exB test cross-exercise drops; exB's <select> has no empty option.
 FIXTURE_EXERCISES = """
-<div class="exercise" id="exA" data-ref="t-lifecycle">
+<div class="exercise" id="exA" data-id="ex-a" data-ref="t-lifecycle">
   <p>A: <span class="slot" data-ans="alpha"></span> <input class="field" type="text" data-ans="omega" aria-label="A2"></p>
   <div class="chip-bank"><span class="chip" data-val="alpha">alpha</span><span class="chip" data-val="beta">beta</span></div>
   <button class="btn primary check" type="button">Check</button><div class="feedback"></div>
@@ -107,7 +107,10 @@ def _build_fixture(workdir: Path) -> Path:
     # while pickedIdx points to a wrong option, as if the author reordered the options afterwards
     quiz = json.loads(re.search(r'id="quiz-data"[^>]*>(.*?)</script>', doc, re.S).group(1))
     q = next(q for q in quiz if q.get("level") == 1)
-    saved = {"answered": {q["id"]: {"pickedIdx": (q["correct"] + 1) % len(q["options"]), "ok": True}}}
+    saved = {"answered": {q["id"]: {"pickedIdx": (q["correct"] + 1) % len(q["options"]), "ok": True}},
+             # F4 · exA saved under its data-id; the example's exercise #0 in the old by-position format
+             "practice": {"id:ex-a": {"slots": ["alpha"], "inputs": [""], "done": False},
+                          "0": {"slots": ["x", "", ""], "inputs": ["", "typed"], "done": False}}}
     seed = f"localStorage.setItem({json.dumps(key)}, {json.dumps(json.dumps(saved))});"
     doc = re.sub(r"(script-src 'sha256-[^']+')",
                  lambda m: f"{m.group(1)} {verifier.csp_script_hash(checks)} {verifier.csp_script_hash(seed)}", doc, count=1)
@@ -182,6 +185,9 @@ class BrowserRuntime(unittest.TestCase):
 
     def test_exam_warning_survives_a_skipped_tick(self) -> None:  # C9
         self._check("examWarningNotMissed")
+
+    def test_block2_keys_are_stable_and_legacy_migrates(self) -> None:  # F4
+        self._check("savedByDataIdRestored", "legacyPositionMigrated", "practiceKeysUnique")
 
     def test_copy_without_clipboard_api(self) -> None:  # R4
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")

@@ -1,12 +1,12 @@
 <!-- @slot meta -->
-{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v3 (F3)"}
+{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v4 (F4)"}
 
 <!-- @slot hero -->
 <div class="eyebrow">PSP · Programació concurrent <span class="src-tag">Font: apunts PSP UF2</span></div>
 <h1>Fils en Java: crear-los, controlar-los i sincronitzar-los</h1>
 <p>Un programa amb un sol fil fa les coses una darrere l'altra: si una tasca espera la xarxa, tot s'atura. Els fils permeten fer diverses tasques alhora dins del mateix procés, compartint memòria. Aquesta guia cobreix com es creen, el seu cicle de vida i com evitar que es trepitgin les dades.</p>
 <div class="summary-strip">
-  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v3 · F3</strong></div>
+  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v4 · F4</strong></div>
   <div class="pill-box"><span class="pill-label">Crear</span><code>Runnable</code> + <code>new Thread(r)</code></div>
   <div class="pill-box"><span class="pill-label">Arrencar</span><code>start()</code>, mai <code>run()</code></div>
   <div class="pill-box"><span class="pill-label">Esperar</span><code>join()</code></div>
@@ -101,7 +101,7 @@ System.out.println("Fi");</code></pre>
 <!-- @slot practice -->
 <p>Arrossega o toca les fitxes, tria del desplegable o escriu la paraula clau i prem <code>Enter</code>.</p>
 
-<div class="exercise" data-ref="t-fils" data-hint="start arrenca, join espera; el fil acabat queda TERMINATED" data-ok="Perfecte: domines la creació i el cicle de vida dels fils.">
+<div class="exercise" data-id="cicle-vida" data-ref="t-fils" data-hint="start arrenca, join espera; el fil acabat queda TERMINATED" data-ok="Perfecte: domines la creació i el cicle de vida dels fils.">
   <strong>1. Cicle de vida d'un fil</strong>
   <div class="chip-bank">
     <span class="chip" data-val="start()">start()</span>
@@ -122,8 +122,20 @@ System.out.println("Fi");</code></pre>
   <div class="feedback"></div>
 </div>
 
+<div class="exercise" data-ref="t-sync" data-hint="wait() allibera el monitor; sleep() se'l queda" data-ok="Molt bé: saps coordinar fils amb el monitor.">
+  <strong>2. wait() i notify()</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="wait()">wait()</span>
+    <span class="chip" data-val="notify()">notify()</span>
+    <span class="chip" data-val="sleep()">sleep()</span>
+  </div>
+  <p>Dins d'un bloc <code>synchronized</code>, un fil que no pot continuar allibera el monitor i s'adorm amb <span class="slot" data-ans="wait()"></span>; quan un altre fil canvia l'estat, en desperta un amb <span class="slot" data-ans="notify()"></span>.</p>
+  <button class="btn primary check" type="button">Comprova</button>
+  <div class="feedback"></div>
+</div>
+
 <div class="exercise" data-ref="t-sync" data-hint="valor++ són 3 passos: llegir, sumar, escriure" data-ok="Correcte: entens per què cal una secció crítica.">
-  <strong>2. Condicions de carrera</strong>
+  <strong>3. Condicions de carrera</strong>
   <p>Paraula clau de Java que converteix un mètode en secció crítica: <input class="field" type="text" data-ans="synchronized" aria-label="Paraula clau" placeholder="Paraula clau..."></p>
   <p>Estat d'un fil que espera per entrar a un mètode synchronized ocupat:
     <select class="field" data-ans="blocked" aria-label="Estat del fil">

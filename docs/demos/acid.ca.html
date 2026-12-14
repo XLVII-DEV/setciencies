@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p2fp3p93MrPB7TX3eMVGxoycRI98z01n5CZNZgBoU58='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Transaccions i garanties ACID</title>
   <style>
     :root {
@@ -795,13 +795,34 @@ COMMIT;</code></pre>
       sel.value = '';
     });
   });
-  // Block 2 answers persist per exercise (by position): { slots: [...], inputs: [...], done }
-  const practiceState = load().practice && typeof load().practice === 'object' ? load().practice : {};
+  // Block 2 answers persist per exercise under a stable key: { slots: [...], inputs: [...], done }.
+  // Key = data-id when the author sets one, else a hash of data-ref + the expected answers (not the wording,
+  // so fixing a typo keeps progress, and never the position, so inserting an exercise moves nothing).
+  const hashStr = s => { let h = 5381; for (const ch of s) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
   const exercises = $$('.exercise');
+  const keyCount = {};
+  const exKeys = exercises.map(ex => {
+    const base = ex.dataset.id ? 'id:' + ex.dataset.id
+      : 'h:' + hashStr([ex.dataset.ref || '', ...$$('[data-ans]', ex).map(f => f.dataset.ans)].join('\u0001'));
+    keyCount[base] = (keyCount[base] || 0) + 1;
+    return keyCount[base] > 1 ? `${base}~${keyCount[base]}` : base;  // identical exercises stay apart
+  });
+  exercises.forEach((ex, i) => { ex.dataset.saveKey = exKeys[i]; });
+  const storedPractice = load().practice;
+  const practiceState = storedPractice && typeof storedPractice === 'object' && !Array.isArray(storedPractice) ? storedPractice : {};
   const savePractice = () => save({ practice: practiceState });
-  const practiceProgress = () => navBadge('practica', exercises.filter((_, i) => practiceState[i]?.done).length, exercises.length);
+  // One-off migration from the old by-position format ({"0": …}); each entry is still shape-checked below
+  const legacy = Object.keys(practiceState).filter(k => /^\d+$/.test(k));
+  legacy.forEach(k => {
+    const key = exKeys[Number(k)];
+    if (key && !(key in practiceState)) practiceState[key] = practiceState[k];
+    delete practiceState[k];
+  });
+  if (legacy.length) savePractice();
+  const practiceProgress = () => navBadge('practica', exKeys.filter(k => practiceState[k]?.done).length, exercises.length);
   const practiceResets = [];  // one clear-the-DOM function per exercise; callers save once
   exercises.forEach((ex, exIdx) => {
+    const exKey = exKeys[exIdx];
     const chips = $$('.chip', ex);
     const slots = $$('.slot', ex);
     const inputs = $$('input[data-ans], select[data-ans]', ex);
@@ -848,7 +869,7 @@ COMMIT;</code></pre>
       s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(); } });
     });
     function remember(done) {
-      practiceState[exIdx] = { slots: slots.map(x => x.textContent), inputs: inputs.map(x => x.value), done };
+      practiceState[exKey] = { slots: slots.map(x => x.textContent), inputs: inputs.map(x => x.value), done };
       savePractice();
       practiceProgress();
     }
@@ -863,7 +884,7 @@ COMMIT;</code></pre>
       });
       if (fb) { fb.className = 'feedback'; fb.textContent = ''; }
       syncUsed();
-      delete practiceState[exIdx];
+      delete practiceState[exKey];
     };
     practiceResets.push(clearEx);
     if (fb) fb.setAttribute('role', 'status');
@@ -893,7 +914,7 @@ COMMIT;</code></pre>
       inp.addEventListener('change', keep);
     });
     // Restore saved answers (ignored if the exercise changed shape since they were saved)
-    const prevState = practiceState[exIdx];
+    const prevState = practiceState[exKey];
     if (prevState && Array.isArray(prevState.slots) && prevState.slots.length === slots.length
         && Array.isArray(prevState.inputs) && prevState.inputs.length === inputs.length) {
       slots.forEach((x, i) => { x.textContent = String(prevState.slots[i] || ''); });
@@ -901,7 +922,7 @@ COMMIT;</code></pre>
       syncUsed();
       if (prevState.done) validate();
     } else if (prevState) {
-      delete practiceState[exIdx];
+      delete practiceState[exKey];
     }
     const actions = el('div', { className: 'ex-actions' });
     btn.parentNode.insertBefore(actions, btn);

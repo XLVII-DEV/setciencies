@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p2fp3p93MrPB7TX3eMVGxoycRI98z01n5CZNZgBoU58='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia de prova · Fils (threads) en Java</title>
   <style>
     :root {
@@ -246,7 +246,7 @@
       </nav>
       <p class="muted nav-empty" id="navEmpty" hidden>Cap coincidència.</p>
     </div>
-    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">Reiniciar tot el progrés</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">Reiniciar? No es pot desfer.</span><button class="btn danger" type="button" data-confirm>Confirmar el reinici</button><button class="btn" type="button" data-cancel>Cancel·lar</button></span></div></div>Guia de prova Setciències · v3 (F3)</div>
+    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">Reiniciar tot el progrés</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">Reiniciar? No es pot desfer.</span><button class="btn danger" type="button" data-confirm>Confirmar el reinici</button><button class="btn" type="button" data-cancel>Cancel·lar</button></span></div></div>Guia de prova Setciències · v4 (F4)</div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
@@ -268,7 +268,7 @@
 <h1>Fils en Java: crear-los, controlar-los i sincronitzar-los</h1>
 <p>Un programa amb un sol fil fa les coses una darrere l'altra: si una tasca espera la xarxa, tot s'atura. Els fils permeten fer diverses tasques alhora dins del mateix procés, compartint memòria. Aquesta guia cobreix com es creen, el seu cicle de vida i com evitar que es trepitgin les dades.</p>
 <div class="summary-strip">
-  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v3 · F3</strong></div>
+  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v4 · F4</strong></div>
   <div class="pill-box"><span class="pill-label">Crear</span><code>Runnable</code> + <code>new Thread(r)</code></div>
   <div class="pill-box"><span class="pill-label">Arrencar</span><code>start()</code>, mai <code>run()</code></div>
   <div class="pill-box"><span class="pill-label">Esperar</span><code>join()</code></div>
@@ -374,7 +374,7 @@ System.out.println("Fi");</code></pre>
 <!-- @slot-begin:practica -->
 <p>Arrossega o toca les fitxes, tria del desplegable o escriu la paraula clau i prem <code>Enter</code>.</p>
 
-<div class="exercise" data-ref="t-fils" data-hint="start arrenca, join espera; el fil acabat queda TERMINATED" data-ok="Perfecte: domines la creació i el cicle de vida dels fils.">
+<div class="exercise" data-id="cicle-vida" data-ref="t-fils" data-hint="start arrenca, join espera; el fil acabat queda TERMINATED" data-ok="Perfecte: domines la creació i el cicle de vida dels fils.">
   <strong>1. Cicle de vida d'un fil</strong>
   <div class="chip-bank">
     <span class="chip" data-val="start()">start()</span>
@@ -395,8 +395,20 @@ System.out.println("Fi");</code></pre>
   <div class="feedback"></div>
 </div>
 
+<div class="exercise" data-ref="t-sync" data-hint="wait() allibera el monitor; sleep() se'l queda" data-ok="Molt bé: saps coordinar fils amb el monitor.">
+  <strong>2. wait() i notify()</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="wait()">wait()</span>
+    <span class="chip" data-val="notify()">notify()</span>
+    <span class="chip" data-val="sleep()">sleep()</span>
+  </div>
+  <p>Dins d'un bloc <code>synchronized</code>, un fil que no pot continuar allibera el monitor i s'adorm amb <span class="slot" data-ans="wait()"></span>; quan un altre fil canvia l'estat, en desperta un amb <span class="slot" data-ans="notify()"></span>.</p>
+  <button class="btn primary check" type="button">Comprova</button>
+  <div class="feedback"></div>
+</div>
+
 <div class="exercise" data-ref="t-sync" data-hint="valor++ són 3 passos: llegir, sumar, escriure" data-ok="Correcte: entens per què cal una secció crítica.">
-  <strong>2. Condicions de carrera</strong>
+  <strong>3. Condicions de carrera</strong>
   <p>Paraula clau de Java que converteix un mètode en secció crítica: <input class="field" type="text" data-ans="synchronized" aria-label="Paraula clau" placeholder="Paraula clau..."></p>
   <p>Estat d'un fil que espera per entrar a un mètode synchronized ocupat:
     <select class="field" data-ans="blocked" aria-label="Estat del fil">
@@ -459,7 +471,7 @@ System.out.println("Fi");</code></pre>
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v3 (F3)", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v4 (F4)", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "n1_q1",
@@ -834,13 +846,34 @@ System.out.println("Fi");</code></pre>
       sel.value = '';
     });
   });
-  // Block 2 answers persist per exercise (by position): { slots: [...], inputs: [...], done }
-  const practiceState = load().practice && typeof load().practice === 'object' ? load().practice : {};
+  // Block 2 answers persist per exercise under a stable key: { slots: [...], inputs: [...], done }.
+  // Key = data-id when the author sets one, else a hash of data-ref + the expected answers (not the wording,
+  // so fixing a typo keeps progress, and never the position, so inserting an exercise moves nothing).
+  const hashStr = s => { let h = 5381; for (const ch of s) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
   const exercises = $$('.exercise');
+  const keyCount = {};
+  const exKeys = exercises.map(ex => {
+    const base = ex.dataset.id ? 'id:' + ex.dataset.id
+      : 'h:' + hashStr([ex.dataset.ref || '', ...$$('[data-ans]', ex).map(f => f.dataset.ans)].join('\u0001'));
+    keyCount[base] = (keyCount[base] || 0) + 1;
+    return keyCount[base] > 1 ? `${base}~${keyCount[base]}` : base;  // identical exercises stay apart
+  });
+  exercises.forEach((ex, i) => { ex.dataset.saveKey = exKeys[i]; });
+  const storedPractice = load().practice;
+  const practiceState = storedPractice && typeof storedPractice === 'object' && !Array.isArray(storedPractice) ? storedPractice : {};
   const savePractice = () => save({ practice: practiceState });
-  const practiceProgress = () => navBadge('practica', exercises.filter((_, i) => practiceState[i]?.done).length, exercises.length);
+  // One-off migration from the old by-position format ({"0": …}); each entry is still shape-checked below
+  const legacy = Object.keys(practiceState).filter(k => /^\d+$/.test(k));
+  legacy.forEach(k => {
+    const key = exKeys[Number(k)];
+    if (key && !(key in practiceState)) practiceState[key] = practiceState[k];
+    delete practiceState[k];
+  });
+  if (legacy.length) savePractice();
+  const practiceProgress = () => navBadge('practica', exKeys.filter(k => practiceState[k]?.done).length, exercises.length);
   const practiceResets = [];  // one clear-the-DOM function per exercise; callers save once
   exercises.forEach((ex, exIdx) => {
+    const exKey = exKeys[exIdx];
     const chips = $$('.chip', ex);
     const slots = $$('.slot', ex);
     const inputs = $$('input[data-ans], select[data-ans]', ex);
@@ -887,7 +920,7 @@ System.out.println("Fi");</code></pre>
       s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(); } });
     });
     function remember(done) {
-      practiceState[exIdx] = { slots: slots.map(x => x.textContent), inputs: inputs.map(x => x.value), done };
+      practiceState[exKey] = { slots: slots.map(x => x.textContent), inputs: inputs.map(x => x.value), done };
       savePractice();
       practiceProgress();
     }
@@ -902,7 +935,7 @@ System.out.println("Fi");</code></pre>
       });
       if (fb) { fb.className = 'feedback'; fb.textContent = ''; }
       syncUsed();
-      delete practiceState[exIdx];
+      delete practiceState[exKey];
     };
     practiceResets.push(clearEx);
     if (fb) fb.setAttribute('role', 'status');
@@ -932,7 +965,7 @@ System.out.println("Fi");</code></pre>
       inp.addEventListener('change', keep);
     });
     // Restore saved answers (ignored if the exercise changed shape since they were saved)
-    const prevState = practiceState[exIdx];
+    const prevState = practiceState[exKey];
     if (prevState && Array.isArray(prevState.slots) && prevState.slots.length === slots.length
         && Array.isArray(prevState.inputs) && prevState.inputs.length === inputs.length) {
       slots.forEach((x, i) => { x.textContent = String(prevState.slots[i] || ''); });
@@ -940,7 +973,7 @@ System.out.println("Fi");</code></pre>
       syncUsed();
       if (prevState.done) validate();
     } else if (prevState) {
-      delete practiceState[exIdx];
+      delete practiceState[exKey];
     }
     const actions = el('div', { className: 'ex-actions' });
     btn.parentNode.insertBefore(actions, btn);

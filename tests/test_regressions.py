@@ -239,6 +239,14 @@ class SlotAudit(unittest.TestCase):
         self._fails(self.XULETA, self.XULETA + "<p><!-- @slot-end:xuleta --></p>\n", "@slot")
         self._fails(self.XULETA, self.XULETA + "<p><!--@SLOT-begin:teoria--></p>\n", "@slot")
 
+    def test_exercise_data_id_must_be_unique_and_safe(self) -> None:  # F4
+        ex = '<div class="exercise" data-ref="t-lifecycle"'
+        self._fails(ex, '<div class="exercise" data-id="bad id!" data-ref="t-lifecycle"', "unsafe")
+        dup = '<div class="exercise" data-id="e1"><span class="slot" data-ans="x"></span><span class="chip" data-val="x">x</span>' \
+              '<button class="btn primary check" type="button">c</button><div class="feedback"></div></div>\n'
+        self._fails(ex, dup + dup + '<div class="exercise" data-id="e1" data-ref="t-lifecycle"', "used 3 times")
+        self.assertIn('data-id="ok.id-1"', self._build(ex, '<div class="exercise" data-id="ok.id-1" data-ref="t-lifecycle"'))
+
     def test_nested_section_in_theory_fails(self) -> None:  # C12
         self._fails('id="t-isolation"', 'id="t-isolation"><section><p>part</p></section><div hidden', "nested")
 

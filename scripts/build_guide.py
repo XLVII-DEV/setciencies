@@ -370,6 +370,18 @@ def audit_slots(slots: Dict[str, str], meta: Dict[str, Any], quiz: List[Dict[str
             else:
                 seen[el_id] = name
 
+    # Block 2 progress is saved under data-id when set: it must be unique and safe as a storage key
+    ex_ids: Dict[str, int] = {}
+    for tag in re.findall(r"<div\b[^>]*\bclass\s*=\s*[\"'][^\"']*\bexercise\b[^>]*>", slots["practica"], flags=re.IGNORECASE):
+        m = re.search(r"(?<![\w-])data-id\s*=\s*[\"']([^\"']*)[\"']", tag, flags=re.IGNORECASE)
+        if m:
+            ex_ids[m.group(1)] = ex_ids.get(m.group(1), 0) + 1
+    for ex_id, n in ex_ids.items():
+        if not _STORAGE_KEY_RE.match(ex_id):
+            errors.append(f"@slot practice: exercise data-id '{ex_id}' is unsafe. → AI Fix: use 1–64 chars of [A-Za-z0-9_.-].")
+        elif n > 1:
+            errors.append(f"@slot practice: exercise data-id '{ex_id}' is used {n} times. → AI Fix: give each exercise its own data-id.")
+
     # Cards are matched non-greedily up to </section>: a nested <section> would silently cut the card short
     depth = 0
     for m in re.finditer(r"<(/?)section\b", slots["teoria"], flags=re.IGNORECASE):
