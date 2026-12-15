@@ -1,5 +1,5 @@
 <!-- @slot meta -->
-{"lang": "en", "themePreset": "warm-serif", "title": "Study Guide · Database Transactions & ACID Guarantees", "topbarMeta": "Computer Science · Databases · Unit 3", "storageKey": "study_cs_acid_v1", "sidebarFoot": "Canonical Example · Master Professor Method"}
+{"lang": "en", "themePreset": "warm-serif", "title": "Study Guide · Database Transactions & ACID Guarantees", "topbarMeta": "Computer Science · Databases · Unit 3", "companion": "activities.html", "storageKey": "study_cs_acid_v1", "sidebarFoot": "Canonical Example · Master Professor Method"}
 
 <!-- @slot hero -->
 <div class="eyebrow">Computer Science · Databases <span class="src-tag">Source: Lecture 3 &amp; Lab 2</span></div>

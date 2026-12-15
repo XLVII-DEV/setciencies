@@ -1,5 +1,5 @@
 <!-- @slot meta -->
-{"lang": "ca", "themePreset": "warm-serif", "title": "Guia d'estudi · Transaccions i garanties ACID", "topbarMeta": "Informàtica · Bases de dades · Unitat 3", "storageKey": "study_cs_acid_ca_v1", "sidebarFoot": "Exemple canònic · Mètode Mestre Professor"}
+{"lang": "ca", "themePreset": "warm-serif", "title": "Guia d'estudi · Transaccions i garanties ACID", "topbarMeta": "Informàtica · Bases de dades · Unitat 3", "companion": "activities.ca.html", "storageKey": "study_cs_acid_ca_v1", "sidebarFoot": "Exemple canònic · Mètode Mestre Professor"}
 
 <!-- @slot hero -->
 <div class="eyebrow">Informàtica · Bases de dades <span class="src-tag">Font: Classe 3 i Pràctica 2</span></div>

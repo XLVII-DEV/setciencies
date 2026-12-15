@@ -42,7 +42,8 @@ Mix archetypes across the requested count instead of repeating one pattern:
    }
    ```
    - Uses the same presets (`warm-serif`, `ink-editorial`, `slate-tech`) and 7 built-in languages (`en`, `es`, `ca`, `fr`, `de`, `pt`, `it`).
-   - Built-in activity `ui` keys (overridable via `"ui": {...}`): `activities`, `activitiesEyebrow`, `activitiesTitle`, `approachHint`, `showSolutions`, `hideSolutions`, `markDone`, `markReview`, `statusPending`, `statusDone`, `statusReview`, `filterAll`, `filterPending`, `noPendingActivities`.
+   - Built-in activity `ui` keys (overridable via `"ui": {...}`): `activities`, `activitiesEyebrow`, `activitiesTitle`, `approachHint`, `showSolutions`, `hideSolutions`, `markDone`, `markReview`, `statusPending`, `statusDone`, `statusReview`, `filterAll`, `filterPending`, `noPendingActivities`, `companion`.
+   - Optional `"companion": "Study_Guide_X.html"`: adds a link to the study guide in the same folder at the end of the index. Set it in both documents to link them both ways.
 
 2. **`<!-- @slot hero -->`** (HTML):
    `.eyebrow`, `<h1>`, concise instructions `<p>` explaining how to work through the set (attempt first → open framing hint only if stuck → compare against ranked solutions), and `.summary-strip > .pill-box`.

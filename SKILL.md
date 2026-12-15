@@ -72,6 +72,7 @@ description: >-
 Teach like an extraordinary classroom professor, not a dry encyclopedia. Never dump lists of isolated definitions.
 
 1. **`meta`** (JSON): `{"lang": "en", "themePreset": "warm-serif", "title": "...", "topbarMeta": "...", "storageKey": "study_..."}`
+   - When both a guide and an activities sheet exist in the same folder, add `"companion": "<other file>.html"` to each `meta` so their indexes link to each other.
    - Presets: `warm-serif` (default, general), `ink-editorial` (law/humanities/biology), `slate-tech` (engineering/STEM); details in the architecture reference.
 2. **`hero`** (HTML): `.eyebrow`, `<h1>`, crisp scope paragraph, and `.summary-strip` with `.pill-box` items.
 3. **`theory`** (HTML — **Block 1**, alias `teoria`): `<section class="card" id="t-...">` with `<h2 id="h-...">` (`Block 1 · 01...`). Follow the **4-Move Card Structure**:

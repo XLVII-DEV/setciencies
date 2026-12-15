@@ -1,5 +1,5 @@
 <!-- @slot meta -->
-{"lang":"en","themePreset":"slate-tech","title":"Activities · ACID Transactions & Concurrency","topbarMeta":"Databases · Complementary Practice","storageKey":"act_acid_en_v1","sidebarFoot":"Databases · Exam Challenge Set"}
+{"lang":"en","themePreset":"slate-tech","title":"Activities · ACID Transactions & Concurrency","topbarMeta":"Databases · Complementary Practice","companion":"acid.html","storageKey":"act_acid_en_v1","sidebarFoot":"Databases · Exam Challenge Set"}
 
 <!-- @slot hero -->
 <div class="eyebrow">Complementary Practice · High Effort</div>

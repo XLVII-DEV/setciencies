@@ -1,5 +1,5 @@
 <!-- @slot meta -->
-{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v8 (F8)"}
+{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "companion": "Activities_Prova.html", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v8 (F8)"}
 
 <!-- @slot hero -->
 <div class="eyebrow">PSP · Programació concurrent <span class="src-tag">Font: apunts PSP UF2</span></div>

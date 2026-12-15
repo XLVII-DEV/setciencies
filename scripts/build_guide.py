@@ -69,6 +69,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "noWrong": "No pending mistakes in this level.", "empty": "No questions in this level.",
         "allCorrect": "All correct.", "correctCount": "correct", "hint": "Hint",
         "flashcards": "Flashcards", "showAnswer": "Show answer", "flashReview": "Review again", "flashKnown": "I know it", "flashDone": "You know every card.", "flashRestart": "Start again", "shortcuts": "Keyboard shortcuts", "keyPick": "Answer the highlighted question", "keyMove": "Next / previous question", "keyFlash": "Flashcards: review again / I know it, once the answer is shown", "keyFilter": "Filter sections", "keyHelp": "Show or hide this help",
+        "companion": "Complementary activities",
     },
     "es": {
         "index": "Índice", "closeIndex": "Cerrar índice", "skipToContent": "Ir al contenido",
@@ -88,6 +89,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "noWrong": "Ningún error pendiente en este nivel.", "empty": "No hay preguntas en este nivel.",
         "allCorrect": "Todo correcto.", "correctCount": "correctas", "hint": "Pista",
         "flashcards": "Tarjetas", "showAnswer": "Ver respuesta", "flashReview": "Repasar", "flashKnown": "La sé", "flashDone": "Te sabes todas las tarjetas.", "flashRestart": "Empezar de nuevo", "shortcuts": "Atajos de teclado", "keyPick": "Responder la pregunta resaltada", "keyMove": "Pregunta siguiente / anterior", "keyFlash": "Tarjetas: repasar / la sé, con la respuesta a la vista", "keyFilter": "Filtrar secciones", "keyHelp": "Mostrar u ocultar esta ayuda",
+        "companion": "Actividades complementarias",
     },
     "ca": {
         "index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut",
@@ -107,6 +109,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.",
         "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista",
         "flashcards": "Targetes", "showAnswer": "Veure la resposta", "flashReview": "Repassar", "flashKnown": "La sé", "flashDone": "Et saps totes les targetes.", "flashRestart": "Tornar a començar", "shortcuts": "Dreceres de teclat", "keyPick": "Respondre la pregunta ressaltada", "keyMove": "Pregunta següent / anterior", "keyFlash": "Targetes: repassar / la sé, amb la resposta a la vista", "keyFilter": "Filtrar seccions", "keyHelp": "Mostrar o amagar aquesta ajuda",
+        "companion": "Activitats complementàries",
     },
     "fr": {
         "index": "Sommaire", "closeIndex": "Fermer le sommaire", "skipToContent": "Aller au contenu",
@@ -126,6 +129,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "noWrong": "Aucune erreur en attente dans ce niveau.", "empty": "Aucune question dans ce niveau.",
         "allCorrect": "Tout est correct.", "correctCount": "correctes", "hint": "Indice",
         "flashcards": "Cartes mémoire", "showAnswer": "Voir la réponse", "flashReview": "À revoir", "flashKnown": "Je la connais", "flashDone": "Vous connaissez toutes les cartes.", "flashRestart": "Recommencer", "shortcuts": "Raccourcis clavier", "keyPick": "Répondre à la question surlignée", "keyMove": "Question suivante / précédente", "keyFlash": "Cartes : à revoir / je la connais, une fois la réponse affichée", "keyFilter": "Filtrer les sections", "keyHelp": "Afficher ou masquer cette aide",
+        "companion": "Activités complémentaires",
     },
     "de": {
         "index": "Inhalt", "closeIndex": "Inhalt schließen", "skipToContent": "Zum Inhalt",
@@ -145,6 +149,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "noWrong": "Keine offenen Fehler in dieser Stufe.", "empty": "Keine Fragen in dieser Stufe.",
         "allCorrect": "Alles richtig.", "correctCount": "richtig", "hint": "Hinweis",
         "flashcards": "Lernkarten", "showAnswer": "Antwort zeigen", "flashReview": "Wiederholen", "flashKnown": "Kann ich", "flashDone": "Du kannst alle Karten.", "flashRestart": "Neu beginnen", "shortcuts": "Tastenkürzel", "keyPick": "Hervorgehobene Frage beantworten", "keyMove": "Nächste / vorherige Frage", "keyFlash": "Lernkarten: wiederholen / kann ich, sobald die Antwort sichtbar ist", "keyFilter": "Abschnitte filtern", "keyHelp": "Diese Hilfe ein- oder ausblenden",
+        "companion": "Ergänzende Aufgaben",
     },
     "pt": {
         "index": "Índice", "closeIndex": "Fechar índice", "skipToContent": "Ir para o conteúdo",
@@ -164,6 +169,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "noWrong": "Nenhum erro pendente neste nível.", "empty": "Sem perguntas neste nível.",
         "allCorrect": "Tudo correto.", "correctCount": "corretas", "hint": "Dica",
         "flashcards": "Cartões", "showAnswer": "Ver resposta", "flashReview": "Rever", "flashKnown": "Já sei", "flashDone": "Já sabe todos os cartões.", "flashRestart": "Recomeçar", "shortcuts": "Atalhos de teclado", "keyPick": "Responder à pergunta destacada", "keyMove": "Pergunta seguinte / anterior", "keyFlash": "Cartões: rever / já sei, com a resposta à vista", "keyFilter": "Filtrar secções", "keyHelp": "Mostrar ou ocultar esta ajuda",
+        "companion": "Atividades complementares",
     },
     "it": {
         "index": "Indice", "closeIndex": "Chiudi indice", "skipToContent": "Vai al contenuto",
@@ -183,6 +189,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "noWrong": "Nessun errore in sospeso in questo livello.", "empty": "Nessuna domanda in questo livello.",
         "allCorrect": "Tutto corretto.", "correctCount": "corrette", "hint": "Suggerimento",
         "flashcards": "Schede", "showAnswer": "Mostra risposta", "flashReview": "Da ripassare", "flashKnown": "La so", "flashDone": "Conosci tutte le schede.", "flashRestart": "Ricomincia", "shortcuts": "Scorciatoie da tastiera", "keyPick": "Rispondere alla domanda evidenziata", "keyMove": "Domanda successiva / precedente", "keyFlash": "Schede: da ripassare / la so, con la risposta visibile", "keyFilter": "Filtrare le sezioni", "keyHelp": "Mostrare o nascondere questo aiuto",
+        "companion": "Attività complementari",
     },
 }
 
@@ -201,6 +208,7 @@ ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "statusPending": "Pending", "statusDone": "Solved", "statusReview": "To review",
         "filterAll": "All", "filterPending": "Pending / Review",
         "noPendingActivities": "No pending or review activities.",
+        "companion": "Study guide",
     },
     "es": {
         "activities": "Actividades", "activitiesEyebrow": "Práctica complementaria · Esfuerzo real",
@@ -210,6 +218,7 @@ ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "statusPending": "Pendientes", "statusDone": "Hechas", "statusReview": "Para repasar",
         "filterAll": "Todas", "filterPending": "Pendientes / Repasar",
         "noPendingActivities": "No hay actividades pendientes ni marcadas para repasar.",
+        "companion": "Guía de estudio",
     },
     "ca": {
         "activities": "Activitats", "activitiesEyebrow": "Pràctica complementària · Esforç real",
@@ -219,6 +228,7 @@ ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "statusPending": "Pendents", "statusDone": "Fetes", "statusReview": "Per repassar",
         "filterAll": "Totes", "filterPending": "Pendents / Repassar",
         "noPendingActivities": "No hi ha activitats pendents ni marcades per repassar.",
+        "companion": "Guia d'estudi",
     },
     "fr": {
         "activities": "Activités", "activitiesEyebrow": "Pratique complémentaire · Effort réel",
@@ -228,6 +238,7 @@ ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "statusPending": "En attente", "statusDone": "Faites", "statusReview": "À revoir",
         "filterAll": "Toutes", "filterPending": "En attente / À revoir",
         "noPendingActivities": "Aucune activité en attente ou à revoir.",
+        "companion": "Guide d'étude",
     },
     "de": {
         "activities": "Aufgaben", "activitiesEyebrow": "Ergänzende Praxis · Echter Transfer",
@@ -237,6 +248,7 @@ ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "statusPending": "Offen", "statusDone": "Gelöst", "statusReview": "Wiederholen",
         "filterAll": "Alle", "filterPending": "Offen / Wiederholen",
         "noPendingActivities": "Keine offenen oder zu wiederholenden Aufgaben.",
+        "companion": "Lernleitfaden",
     },
     "pt": {
         "activities": "Atividades", "activitiesEyebrow": "Prática complementar · Esforço real",
@@ -246,6 +258,7 @@ ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "statusPending": "Pendentes", "statusDone": "Feitas", "statusReview": "Para rever",
         "filterAll": "Todas", "filterPending": "Pendentes / Rever",
         "noPendingActivities": "Nenhuma atividade pendente ou para rever.",
+        "companion": "Guia de estudo",
     },
     "it": {
         "activities": "Attività", "activitiesEyebrow": "Pratica complementare · Sforzo reale",
@@ -255,6 +268,7 @@ ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "statusPending": "In sospeso", "statusDone": "Risolte", "statusReview": "Da ripassare",
         "filterAll": "Tutte", "filterPending": "In sospeso / Ripassare",
         "noPendingActivities": "Nessuna attività in sospeso o da ripassare.",
+        "companion": "Guida di studio",
     },
 }
 
@@ -366,21 +380,38 @@ def _section_entries(html_body: str) -> List[Tuple[str, str]]:
     return entries
 
 
-def build_nav(teoria: str, ui: Dict[str, str]) -> str:
+_COMPANION_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.html")
+
+
+def companion_item(meta: Dict[str, Any], label: str) -> List[str]:
+    """Index entry for the sister document (guide <-> activities) named in meta.companion, if any.
+    It opens in a new tab, so the student keeps the place in the current one."""
+    name = meta.get("companion")
+    if name is None:
+        return []
+    if not isinstance(name, str) or not _COMPANION_RE.fullmatch(name):
+        raise SystemExit(f"Error in @slot meta: companion '{name}' is not a plain file name. → AI Fix: use the name of an "
+                         ".html file in the same folder, e.g. \"Activities_SQL.html\" (letters, digits, _ . -).")
+    return [f'        <li><a class="nav-link" href="{name}" target="_blank" rel="noopener">{html.escape(label)} ↗</a></li>']
+
+
+def build_nav(teoria: str, ui: Dict[str, str], meta: Dict[str, Any]) -> str:
     items: List[str] = [f'        <li><a class="nav-link" href="#inici">{html.escape(ui["start"])}</a></li>']
     items.append(f'        <li><a class="nav-link" href="#teoria">{html.escape(ui["theory"])}</a></li>')
     for anchor, label in _section_entries(teoria):
         items.append(f'        <li><a class="nav-link sub" href="#{html.escape(anchor)}">{html.escape(label)}</a></li>')
     for anchor, key in (("practica", "practice"), ("autoavaluacio", "quiz"), ("xuleta", "sheet")):
         items.append(f'        <li><a class="nav-link" href="#{anchor}">{html.escape(ui[key])}</a></li>')
+    items += companion_item(meta, ui["companion"])
     return "\n".join(items)
 
 
-def build_activities_nav(activities_html: str, ui: Dict[str, str]) -> str:
+def build_activities_nav(activities_html: str, ui: Dict[str, str], meta: Dict[str, Any]) -> str:
     items: List[str] = [f'        <li><a class="nav-link" href="#inici">{html.escape(ui["start"])}</a></li>']
     items.append(f'        <li><a class="nav-link" href="#activitats">{html.escape(ui["activities"])}</a></li>')
     for anchor, label in _section_entries(activities_html):
         items.append(f'        <li><a class="nav-link sub" href="#{html.escape(anchor)}">{html.escape(label)}</a></li>')
+    items += companion_item(meta, ui["companion"])
     return "\n".join(items)
 
 
@@ -865,7 +896,7 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
             "TITLE": html.escape(str(meta.get("title", ""))),
             "TOPBAR_META": html.escape(str(meta.get("topbarMeta", ""))),
             "SIDEBAR_FOOT": html.escape(str(meta.get("sidebarFoot", "Activities"))),
-            "NAV": build_activities_nav(slots["activities"], ui),
+            "NAV": build_activities_nav(slots["activities"], ui, meta),
             "META_JSON": json_for_script(full_meta),
         }
         for k, v in ui.items():
@@ -907,7 +938,7 @@ def build(content_path: Path, out_path: Path, quiet: bool = False, balance: bool
         "TITLE": html.escape(str(meta.get("title", ""))),
         "TOPBAR_META": html.escape(str(meta.get("topbarMeta", ""))),
         "SIDEBAR_FOOT": html.escape(str(meta.get("sidebarFoot", "Study Guide"))),
-        "NAV": build_nav(slots["teoria"], ui),
+        "NAV": build_nav(slots["teoria"], ui, meta),
         "META_JSON": json_for_script(full_meta),
         "QUIZ_JSON": json_for_script(quiz, multiline=True),
     }
@@ -1135,7 +1166,11 @@ def _build_and_save(args: argparse.Namespace) -> None:
             os.umask(umask)
             mode = 0o666 & ~umask
         os.chmod(tmp_path, mode)
+        companion = re.search(r'<a class="nav-link" href="([^"#]+)" target="_blank"', tmp_path.read_text(encoding="utf-8"))
         tmp_path.replace(args.out)
+        if companion and not (args.out.parent / companion.group(1)).exists():
+            print(f"[WARN] meta.companion: {companion.group(1)} is not in {args.out.parent} yet, so its link will not open.",
+                  file=sys.stderr)
         kind = "activities" if doc_mode == "activities" else "guide"
         print(f"{f'Saved {kind} (not verified)' if args.no_verify else f'Verified and saved {kind}'}: {args.out}")
     except BaseException:

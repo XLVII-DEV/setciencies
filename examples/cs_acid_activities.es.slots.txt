@@ -1,0 +1,145 @@
+<!-- @slot meta -->
+{"lang":"es","themePreset":"slate-tech","title":"Actividades · Transacciones ACID y concurrencia","topbarMeta":"Bases de datos · Práctica complementaria","companion":"acid.es.html","storageKey":"act_acid_es_v1","sidebarFoot":"Bases de datos · Retos de examen"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Práctica complementaria · Esfuerzo real</div>
+<h1>Retos de transacciones ACID y concurrencia</h1>
+<p>Resuelve cada problema en papel o en una consola SQL antes de abrir <strong>Cómo plantearlo</strong>. Pulsa <strong>Posibles soluciones</strong> solo cuando tengas una respuesta completa que comparar con las soluciones ordenadas.</p>
+<div class="summary-strip">
+  <div class="pill-box"><span class="pill-label">Actividades</span><strong>3 problemas a fondo</strong></div>
+  <div class="pill-box"><span class="pill-label">Enfoque</span><strong>Diagnóstico, diseño, casos límite</strong></div>
+  <div class="pill-box"><span class="pill-label">Formato</span><strong>Soluciones de mejor a peor</strong></div>
+</div>
+
+<!-- @slot activities -->
+<section class="card activity" id="act-1" data-id="act-1">
+  <div class="act-head">
+    <h2 id="h-act-1">01 · Diagnostica un saldo corrupto bajo READ COMMITTED</h2>
+    <div class="act-tags">
+      <span class="act-badge">Diagnóstico</span>
+      <span class="src-tag">Fuente: aislamiento y concurrencia</span>
+    </div>
+  </div>
+  <p>Un servicio de pagos trabaja dentro de una transacción con el nivel de aislamiento por defecto de PostgreSQL, <code>READ COMMITTED</code>. Cada retirada ejecuta estas dos sentencias en una sola transacción:</p>
+  <pre><code>-- Paso 1: leer el saldo actual en la memoria de la aplicación
+SELECT balance FROM accounts WHERE id = 42;
+-- La aplicación comprueba: si (balance &gt;= amount), continúa
+-- Paso 2: calcular newBalance = balance - amount en Java y guardarlo
+UPDATE accounts SET balance = :newBalance WHERE id = 42;</code></pre>
+  <p>Dos peticiones simultáneas de <code>80 €</code> llegan en el mismo milisegundo cuando la cuenta <code>42</code> tiene <code>100 €</code>. Explica el entrelazado exacto que corrompe el saldo, por qué envolver las dos sentencias en <code>BEGIN ... COMMIT</code> <strong>no</strong> lo evitó, y propón la corrección más robusta.</p>
+
+  <details class="approach-hint">
+    <summary>Cómo plantearlo</summary>
+    <div class="approach-body">
+      <ol>
+        <li>Sigue qué instantánea ve cada <code>SELECT</code> en <code>READ COMMITTED</code> antes de que haya ningún <code>COMMIT</code>.</li>
+        <li>Fíjate en dónde se hace la resta: en la memoria de la aplicación y con una lectura antigua, no dentro de una modificación atómica de la fila.</li>
+        <li>Compara el bloqueo pesimista de filas, el UPDATE condicional atómico, el bloqueo optimista y los reintentos en modo serializable.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Posibles soluciones</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Óptima</span> <strong>UPDATE condicional atómico (o SELECT ... FOR UPDATE)</strong></div>
+        <p>Haz la comprobación y la resta de forma atómica en SQL: el bloqueo de la fila pone en cola a los escritores y vuelve a evaluar la condición con la última fila confirmada:</p>
+        <pre><code>UPDATE accounts
+SET balance = balance - :amount
+WHERE id = 42 AND balance &gt;= :amount
+RETURNING balance;</code></pre>
+        <p>Si devuelve 0 filas, se rechaza por saldo insuficiente. Un solo viaje a la base de datos, ninguna actualización perdida y ningún cálculo con datos antiguos. Usa <code>SELECT ... FOR UPDATE</code> cuando haya que consultar varias tablas antes de actualizar.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier ok">#2 · Aceptable con reintentos</span> <strong>REPEATABLE READ o columna de versión optimista</strong></div>
+        <p>Con <code>REPEATABLE READ</code> (o con <code>WHERE version = :v</code>) la escritura concurrente se detecta: hay un fallo de serialización o se actualizan 0 filas, y no se llega al descubierto. A cambio, la aplicación tiene que reintentar un número limitado de veces las peticiones concurrentes legítimas.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#3 · Trampa habitual</span> <strong>Envolver SELECT + cálculo + UPDATE en BEGIN/COMMIT</strong></div>
+        <p>En <code>READ COMMITTED</code> las dos transacciones leen <code>100 €</code> a la vez, porque un <code>SELECT</code> normal no bloquea la escritura. T1 confirma <code>20 €</code> y después T2 sobrescribe <code>balance</code> con su cálculo antiguo, también <code>20 €</code>: se pierde una actualización y salen 80 € que nadie ha descontado.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="card activity" id="act-2" data-id="act-2">
+  <div class="act-head">
+    <h2 id="h-act-2">02 · Diseña una transferencia idempotente que resista caídas</h2>
+    <div class="act-tags">
+      <span class="act-badge">Diseño</span>
+      <span class="src-tag">Fuente: atomicidad y durabilidad</span>
+    </div>
+  </div>
+  <p>Tienes que implementar una operación <code>transfer(fromId, toId, amount, requestId)</code> que: <strong>(a)</strong> nunca deje dinero cobrado sin abonarlo en el destino, <strong>(b)</strong> sea duradera aunque se vaya la luz justo después de responder <code>200 OK</code> y <strong>(c)</strong> tolere que un cliente reintente el mismo <code>requestId</code> tras un corte de red. Esboza los límites de la transacción y las restricciones del esquema, y analiza los interbloqueos si dos usuarios se transfieren dinero a la vez.</p>
+
+  <details class="approach-hint">
+    <summary>Cómo plantearlo</summary>
+    <div class="approach-body">
+      <ul>
+        <li>Separa la recuperación de la base de datos tras una caída (WAL y orden del commit) de la idempotencia ante reintentos (clave única dentro de la misma transacción).</li>
+        <li>Piensa en el orden de los bloqueos cuando T1 bloquea <code>(A, B)</code> y T2 bloquea <code>(B, A)</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Posibles soluciones</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Óptima</span> <strong>Una sola transacción ACID + clave de idempotencia + orden fijo de bloqueos</strong></div>
+        <p>Mete en una única transacción el registro de idempotencia (<code>UNIQUE(request_id)</code>), el cargo y el abono. Bloquea siempre las cuentas por ID ascendente (<code>MIN(fromId, toId)</code> y después <code>MAX(fromId, toId)</code>): así dos transferencias cruzadas no pueden interbloquearse. Responde <code>200 OK</code> solo cuando el <code>COMMIT</code> haya volcado el WAL a disco.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier ok">#2 · Aceptable</span> <strong>Una transacción con reintentos, sin ordenar los bloqueos</strong></div>
+        <p>Se mantienen la atomicidad, la durabilidad y la idempotencia, así que los datos no se corrompen. Con mucho tráfico cruzado entre las mismas dos cuentas, los ciclos abortan transacciones y los reintentos disparan la latencia.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#3 · Incorrecta</span> <strong>Dos commits separados (primero el cargo, después el abono)</strong></div>
+        <p>Una caída o un error de validación entre las dos transacciones rompe la atomicidad (el dinero desaparece), y un simple reintento del cliente no lo repara con seguridad.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="card activity" id="act-3" data-id="act-3">
+  <div class="act-head">
+    <h2 id="h-act-3">03 · Casos límite: recuperar con SAVEPOINT o ROLLBACK completo</h2>
+    <div class="act-tags">
+      <span class="act-badge">Casos límite</span>
+      <span class="src-tag">Fuente: control de transacciones</span>
+    </div>
+  </div>
+  <p>Una transacción de compra inserta la cabecera del pedido, reserva los artículos A y B del almacén y después intenta aplicar un cupón opcional. Si el cupón falla porque ha caducado, el pedido debe completarse igualmente sin descuento. Compara qué ocurre si el código usa <code>ROLLBACK</code>, un <code>SAVEPOINT</code> o ignora el error SQL dentro de una transacción de PostgreSQL.</p>
+
+  <details class="approach-hint">
+    <summary>Cómo plantearlo</summary>
+    <div class="approach-body">
+      <p>Ten en cuenta que en PostgreSQL una sentencia fallida deja la transacción en estado abortado, y piensa qué deshace de verdad un <code>SAVEPOINT</code> y qué bloqueos conserva.</p>
+    </div>
+  </details>
+
+  <div class="sol-controls">
+    <button class="btn primary sol-toggle" type="button" aria-expanded="false">Posibles soluciones</button>
+  </div>
+  <div class="solutions-panel" hidden>
+    <ol class="sol-rank">
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier best">#1 · Óptima</span> <strong>Proteger el paso opcional con SAVEPOINT + ROLLBACK TO SAVEPOINT</strong></div>
+        <p>Crea <code>SAVEPOINT apply_coupon</code> antes de la consulta del cupón. Si falla, ejecuta <code>ROLLBACK TO SAVEPOINT apply_coupon</code> (y después <code>RELEASE SAVEPOINT</code>): saca la transacción del estado abortado y deshace solo el paso del cupón, sin perder la cabecera, las reservas ni la atomicidad del <code>COMMIT</code> final.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier ok">#2 · Aceptable</span> <strong>Validar antes el cupón con una consulta de solo lectura</strong></div>
+        <p>Evita el coste del savepoint, pero el cupón todavía podría caducar entre la comprobación previa y la transacción de compra si no se controla.</p>
+      </li>
+      <li class="sol-item">
+        <div class="sol-head"><span class="sol-tier poor">#3 · Trampa habitual</span> <strong>Capturar la excepción en la aplicación sin ROLLBACK TO SAVEPOINT</strong></div>
+        <p>En PostgreSQL, cualquier error SQL sin tratar invalida toda la transacción: el <code>COMMIT</code> posterior se convierte sin avisar en un rollback completo y se pierde un pedido válido.</p>
+      </li>
+    </ol>
+  </div>
+</section>

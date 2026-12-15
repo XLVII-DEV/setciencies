@@ -541,6 +541,9 @@ class Guardrails(unittest.TestCase):  # P4 / M9
             ("examples/cs_acid_transactions.es.slots.txt", "docs/demos/acid.es.html"),
             ("examples/biology_cell_respiration.ca.slots.txt", "docs/demos/biology.ca.html"),
             ("examples/biology_cell_respiration.es.slots.txt", "docs/demos/biology.es.html"),
+            ("examples/cs_acid_activities.slots.txt", "docs/demos/activities.html"),
+            ("examples/cs_acid_activities.ca.slots.txt", "docs/demos/activities.ca.html"),
+            ("examples/cs_acid_activities.es.slots.txt", "docs/demos/activities.es.html"),
             # Versioned test guide: rebuilt (and its version bumped) in every phase of informe/informe.md §7
             ("prova/guia_prova.slots.txt", "prova/Guia_Prova.html"),
             ("prova/activities_prova.slots.txt", "prova/Activities_Prova.html"),
@@ -591,6 +594,33 @@ class Guardrails(unittest.TestCase):  # P4 / M9
         template = (SKILL_DIR / "assets" / "template.html").read_text(encoding="utf-8")
         esc = re.search(r"const esc = s => (.*?);\n", template).group(1)
         self.assertIn("&quot;", esc)
+
+
+class CompanionLink(unittest.TestCase):
+    def _build(self, example: str, companion: object, folder: Path) -> subprocess.CompletedProcess:
+        src = (SKILL_DIR / "examples" / example).read_text(encoding="utf-8")
+        src = re.sub(r'"companion":\s*"[^"]*"', lambda m: f'"companion": {json.dumps(companion)}', src, count=1)
+        slots = folder / "x.slots.txt"
+        slots.write_text(src, encoding="utf-8")
+        return subprocess.run([sys.executable, str(SKILL_DIR / "scripts" / "build_guide.py"), str(slots), "-o", str(folder / "x.html")],
+                              capture_output=True, text=True, encoding="utf-8")
+
+    def test_both_documents_link_to_their_sister_file(self) -> None:
+        for example in ("cs_acid_transactions.slots.txt", "cs_acid_activities.slots.txt"):
+            with self.subTest(example=example), tempfile.TemporaryDirectory() as d:
+                res = self._build(example, "Other_1.html", Path(d))
+                self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+                self.assertIn("Other_1.html is not in", res.stderr)
+                self.assertIn('href="Other_1.html" target="_blank" rel="noopener"', (Path(d) / "x.html").read_text(encoding="utf-8"))
+                (Path(d) / "Other_1.html").write_text("x", encoding="utf-8")
+                self.assertNotIn("is not in", self._build(example, "Other_1.html", Path(d)).stderr)
+
+    def test_only_plain_file_names_are_accepted(self) -> None:
+        for bad in ("../x.html", "https://evil.example/x.html", "javascript:x.html", 'a" onclick="x.html', "x.pdf", "", 3):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory() as d:
+                res = self._build("cs_acid_transactions.slots.txt", bad, Path(d))
+                self.assertNotEqual(res.returncode, 0)
+                self.assertIn("companion", res.stdout + res.stderr)
 
 
 class StorageKeyWarning(unittest.TestCase):  # P6
@@ -1071,6 +1101,27 @@ class MultiPdfIngest(unittest.TestCase):  # F6
         self.assertIn("- File: `Tema.md`", idx)
         self.assertIn("- File: `tema-2.md`", idx)
         self.assertIn("- File: `index-2.md`", idx)
+
+    def test_headings_are_guessed_when_the_text_has_none(self) -> None:
+        body = ["Un proceso tiene su propia memoria y el sistema operativo lo planifica.",
+                "Los hilos de un mismo proceso comparten esa memoria.", "Por eso hay que sincronizarlos.", "Fin del bloque."]
+        text = "\n".join(["Apuntes de clase de PSP.", "Tema 2 Procesos", *body, "2.1 Estados de un proceso", *body,
+                          "Pasos para lanzarlo:", "1. Crear el objeto", "2. Arrancar el hilo", "3. Esperar el final",
+                          "HILOS Y CONCURRENCIA", *body, "int x = 3;", "SELECT A FROM B;", *body]) + "\n"
+        secs = ocr.extract_sections(text)
+        self.assertEqual([s.heading for s in secs], ["(before the first heading)", "~ Tema 2 Procesos",
+                                                     "~ 2.1 Estados de un proceso", "~ HILOS Y CONCURRENCIA"])
+        self.assertEqual([(s.start_line, s.end_line) for s in secs], [(1, 1), (2, 6), (7, 15), (16, 26)])
+        self.assertEqual(sum(s.words for s in secs), ocr.word_count(text))
+
+    def test_guessing_gives_up_on_lists_and_noise(self) -> None:
+        steps = "\n".join(f"{i}. Paso Numero {i}" for i in range(1, 9))
+        caps = "\n".join(["AVISO IMPORTANTE", "NO CORRER", "SALIDA NORTE", "ZONA AZUL", "fin"])
+        for text in (steps, caps, "Solo un TITULO\ny texto normal.", ""):
+            with self.subTest(text=text[:20]):
+                self.assertEqual([s.heading for s in ocr.extract_sections(text)], ["(no headings)"])
+        with_marks = "# Real\nTEMA 1 HILOS\ntexto\n2.1 Otra cosa\ntexto\n"
+        self.assertEqual([s.heading for s in ocr.extract_sections(with_marks)], ["# Real"])
 
     def test_raw_form_feeds_do_not_shift_line_numbers(self) -> None:
         # --raw keeps OCR/pdfminer page breaks (\f): str.splitlines counts them as lines, grep/editors do not

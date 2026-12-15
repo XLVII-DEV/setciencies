@@ -1,5 +1,5 @@
 <!-- @slot meta -->
-{"lang": "es", "themePreset": "warm-serif", "title": "Guía de estudio · Transacciones y garantías ACID", "topbarMeta": "Informática · Bases de datos · Unidad 3", "storageKey": "study_cs_acid_es_v1", "sidebarFoot": "Ejemplo canónico · Método Maestro Profesor"}
+{"lang": "es", "themePreset": "warm-serif", "title": "Guía de estudio · Transacciones y garantías ACID", "topbarMeta": "Informática · Bases de datos · Unidad 3", "companion": "activities.es.html", "storageKey": "study_cs_acid_es_v1", "sidebarFoot": "Ejemplo canónico · Método Maestro Profesor"}
 
 <!-- @slot hero -->
 <div class="eyebrow">Informática · Bases de datos <span class="src-tag">Fuente: Clase 3 y Práctica 2</span></div>

@@ -120,6 +120,7 @@ Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and in
 - **Strict anti-bias audit (`PASS`/`FAIL`)**: `verify_html_quiz.py --strict-guide` rejects quizzes where one letter dominates or the longest option is disproportionately right — globally and per level.
 - **Timed Exam Mode & Mistake Retry**: hides immediate feedback until submission under a 1-min/question countdown, then lets students drill only missed items.
 - **1-Click Anki Export (`.tsv`)**: exports every quiz item and `<details class="oral-check">` card into a UTF-8 `.tsv` deck tagged by level and source.
+- **Built-in Flashcards & Shortcuts**: the same deck inside the guide, with saved "I know it / Review again"; `→` and `1`–`4` answer the quiz from the keyboard (`?` lists them).
 
 ---
 

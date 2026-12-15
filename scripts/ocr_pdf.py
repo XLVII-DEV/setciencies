@@ -303,8 +303,42 @@ def file_lines(text: str) -> List[str]:
     return [ln[:-1] if ln.endswith("\r") else ln for ln in lines]
 
 
+_NUMBERED_RE = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,3})(?:[.)]|\.-)?\s+(?=[^\W\d_])")
+_UNIT_RE = re.compile(
+    r"^(?:tema|unidad|unitat|uf|bloque?|cap[ií]tulo|cap[ií]tol|apartado|apartat|lecci[oó]n?|lli[cç][oó]|chapter|unit|"
+    r"lecture|section|part|chapitre|unit[eé]|kapitel|einheit|unidade|aula|capitolo|unit[aà]|lezione)\s+(?:\d{1,2}|[IVX]{1,5})\b",
+    re.IGNORECASE)
+
+
+def guess_headings(lines: Sequence[str]) -> List[Tuple[int, str]]:
+    """Likely headings of a text without '#' (OCR and most PDF conversions lose them): "Tema 2 ...",
+    "3.1 Title" and short ALL-CAPS lines. Numbered lists and pages full of matches are discarded."""
+    rows = [(i, ln.strip()) for i, ln in enumerate(lines, 1) if ln.strip()]
+
+    def top_number(pos: int) -> Optional[int]:
+        m = _NUMBERED_RE.match(rows[pos][1]) if 0 <= pos < len(rows) else None
+        return int(m.group(1)) if m and "." not in m.group(1) else None
+
+    found: List[Tuple[int, str]] = []
+    for pos, (num, s) in enumerate(rows):
+        if len(s) > 80 or len(s.split()) > 12 or s[-1] in ".,;:?!" or re.search(r"[{}=<>|\\]|\.{4,}", s):
+            continue
+        letters = [c for c in s if c.isalpha()]
+        numbered = _NUMBERED_RE.match(s)
+        if numbered:
+            n = top_number(pos)
+            # "1. Open" / "2. Save" on consecutive lines is a list, not two chapters
+            ok = s[numbered.end()].isupper() and (n is None or (top_number(pos + 1) != n + 1 and top_number(pos - 1) != n - 1))
+        else:
+            ok = bool(_UNIT_RE.match(s)) or (len(letters) >= 6 and len(s.split()) >= 2 and all(c.isupper() for c in letters))
+        if ok and not (found and found[-1][1] == s):
+            found.append((num, s))
+    return found if 2 <= len(found) <= max(2, len(rows) // 4) else []
+
+
 def extract_sections(text: str) -> List[Section]:
-    """Return #..### headings outside ```/~~~ fences with 1-based line ranges and word counts."""
+    """Return #..### headings outside ```/~~~ fences with 1-based line ranges and word counts.
+    Without any '#', fall back to guessed headings, marked with a leading "~"."""
     lines = file_lines(text)
     total_lines = len(lines)
     headings: List[Tuple[int, str]] = []
@@ -322,6 +356,10 @@ def extract_sections(text: str) -> List[Section]:
         hm = _HEADING_RE.match(ln)
         if hm:
             headings.append((idx, f"{hm.group(1)} {hm.group(2).strip()}"))
+    if not headings:
+        headings = [(num, f"~ {title}") for num, title in guess_headings(lines)]
+        if headings and any(ln.strip() for ln in lines[: headings[0][0] - 1]):
+            headings.insert(0, (1, "(before the first heading)"))
     if not headings:
         start = 1 if total_lines else 0
         return [Section("(no headings)", start, total_lines, word_count(text))]

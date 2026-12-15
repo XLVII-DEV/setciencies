@@ -1,5 +1,5 @@
 <!-- @slot meta -->
-{"lang":"es","themePreset":"warm-serif","title":"Actividades · Prueba de diseño","topbarMeta":"Prueba · Práctica complementaria","storageKey":"act_prova_es_v1","sidebarFoot":"Prueba de actividades"}
+{"lang":"es","themePreset":"warm-serif","title":"Actividades · Prueba de diseño","topbarMeta":"Prueba · Práctica complementaria","companion": "Guia_Prova.html", "storageKey":"act_prova_es_v1","sidebarFoot":"Prueba de actividades"}
 
 <!-- @slot hero -->
 <div class="eyebrow">Práctica complementaria · Esfuerzo real</div>
