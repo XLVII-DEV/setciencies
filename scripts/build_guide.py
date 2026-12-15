@@ -68,6 +68,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "score": "Level", "grade": "Score", "globalScore": "Total", "toReview": "To review",
         "noWrong": "No pending mistakes in this level.", "empty": "No questions in this level.",
         "allCorrect": "All correct.", "correctCount": "correct", "hint": "Hint",
+        "flashcards": "Flashcards", "showAnswer": "Show answer", "flashReview": "Review again", "flashKnown": "I know it", "flashDone": "You know every card.", "flashRestart": "Start again", "shortcuts": "Keyboard shortcuts", "keyPick": "Answer the highlighted question", "keyMove": "Next / previous question", "keyFlash": "Flashcards: review again / I know it, once the answer is shown", "keyFilter": "Filter sections", "keyHelp": "Show or hide this help",
     },
     "es": {
         "index": "Índice", "closeIndex": "Cerrar índice", "skipToContent": "Ir al contenido",
@@ -86,6 +87,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "score": "Nivel", "grade": "Nota", "globalScore": "Global", "toReview": "Por repasar",
         "noWrong": "Ningún error pendiente en este nivel.", "empty": "No hay preguntas en este nivel.",
         "allCorrect": "Todo correcto.", "correctCount": "correctas", "hint": "Pista",
+        "flashcards": "Tarjetas", "showAnswer": "Ver respuesta", "flashReview": "Repasar", "flashKnown": "La sé", "flashDone": "Te sabes todas las tarjetas.", "flashRestart": "Empezar de nuevo", "shortcuts": "Atajos de teclado", "keyPick": "Responder la pregunta resaltada", "keyMove": "Pregunta siguiente / anterior", "keyFlash": "Tarjetas: repasar / la sé, con la respuesta a la vista", "keyFilter": "Filtrar secciones", "keyHelp": "Mostrar u ocultar esta ayuda",
     },
     "ca": {
         "index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut",
@@ -104,6 +106,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar",
         "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.",
         "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista",
+        "flashcards": "Targetes", "showAnswer": "Veure la resposta", "flashReview": "Repassar", "flashKnown": "La sé", "flashDone": "Et saps totes les targetes.", "flashRestart": "Tornar a començar", "shortcuts": "Dreceres de teclat", "keyPick": "Respondre la pregunta ressaltada", "keyMove": "Pregunta següent / anterior", "keyFlash": "Targetes: repassar / la sé, amb la resposta a la vista", "keyFilter": "Filtrar seccions", "keyHelp": "Mostrar o amagar aquesta ajuda",
     },
     "fr": {
         "index": "Sommaire", "closeIndex": "Fermer le sommaire", "skipToContent": "Aller au contenu",
@@ -122,6 +125,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "score": "Niveau", "grade": "Note", "globalScore": "Total", "toReview": "À revoir",
         "noWrong": "Aucune erreur en attente dans ce niveau.", "empty": "Aucune question dans ce niveau.",
         "allCorrect": "Tout est correct.", "correctCount": "correctes", "hint": "Indice",
+        "flashcards": "Cartes mémoire", "showAnswer": "Voir la réponse", "flashReview": "À revoir", "flashKnown": "Je la connais", "flashDone": "Vous connaissez toutes les cartes.", "flashRestart": "Recommencer", "shortcuts": "Raccourcis clavier", "keyPick": "Répondre à la question surlignée", "keyMove": "Question suivante / précédente", "keyFlash": "Cartes : à revoir / je la connais, une fois la réponse affichée", "keyFilter": "Filtrer les sections", "keyHelp": "Afficher ou masquer cette aide",
     },
     "de": {
         "index": "Inhalt", "closeIndex": "Inhalt schließen", "skipToContent": "Zum Inhalt",
@@ -140,6 +144,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "score": "Stufe", "grade": "Note", "globalScore": "Gesamt", "toReview": "Zu wiederholen",
         "noWrong": "Keine offenen Fehler in dieser Stufe.", "empty": "Keine Fragen in dieser Stufe.",
         "allCorrect": "Alles richtig.", "correctCount": "richtig", "hint": "Hinweis",
+        "flashcards": "Lernkarten", "showAnswer": "Antwort zeigen", "flashReview": "Wiederholen", "flashKnown": "Kann ich", "flashDone": "Du kannst alle Karten.", "flashRestart": "Neu beginnen", "shortcuts": "Tastenkürzel", "keyPick": "Hervorgehobene Frage beantworten", "keyMove": "Nächste / vorherige Frage", "keyFlash": "Lernkarten: wiederholen / kann ich, sobald die Antwort sichtbar ist", "keyFilter": "Abschnitte filtern", "keyHelp": "Diese Hilfe ein- oder ausblenden",
     },
     "pt": {
         "index": "Índice", "closeIndex": "Fechar índice", "skipToContent": "Ir para o conteúdo",
@@ -158,6 +163,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "score": "Nível", "grade": "Nota", "globalScore": "Global", "toReview": "Para rever",
         "noWrong": "Nenhum erro pendente neste nível.", "empty": "Sem perguntas neste nível.",
         "allCorrect": "Tudo correto.", "correctCount": "corretas", "hint": "Dica",
+        "flashcards": "Cartões", "showAnswer": "Ver resposta", "flashReview": "Rever", "flashKnown": "Já sei", "flashDone": "Já sabe todos os cartões.", "flashRestart": "Recomeçar", "shortcuts": "Atalhos de teclado", "keyPick": "Responder à pergunta destacada", "keyMove": "Pergunta seguinte / anterior", "keyFlash": "Cartões: rever / já sei, com a resposta à vista", "keyFilter": "Filtrar secções", "keyHelp": "Mostrar ou ocultar esta ajuda",
     },
     "it": {
         "index": "Indice", "closeIndex": "Chiudi indice", "skipToContent": "Vai al contenuto",
@@ -176,6 +182,7 @@ UI_DEFAULTS: Dict[str, Dict[str, str]] = {
         "score": "Livello", "grade": "Voto", "globalScore": "Totale", "toReview": "Da ripassare",
         "noWrong": "Nessun errore in sospeso in questo livello.", "empty": "Nessuna domanda in questo livello.",
         "allCorrect": "Tutto corretto.", "correctCount": "corrette", "hint": "Suggerimento",
+        "flashcards": "Schede", "showAnswer": "Mostra risposta", "flashReview": "Da ripassare", "flashKnown": "La so", "flashDone": "Conosci tutte le schede.", "flashRestart": "Ricomincia", "shortcuts": "Scorciatoie da tastiera", "keyPick": "Rispondere alla domanda evidenziata", "keyMove": "Domanda successiva / precedente", "keyFlash": "Schede: da ripassare / la so, con la risposta visibile", "keyFilter": "Filtrare le sezioni", "keyHelp": "Mostrare o nascondere questo aiuto",
     },
 }
 

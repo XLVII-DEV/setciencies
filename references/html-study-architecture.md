@@ -32,7 +32,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
    }
    ```
    - Built-in `UI_DEFAULTS` languages: `en`, `es`, `ca`, `fr`, `de`, `pt`, `it`.
-   - Any label can be overridden via `"ui": {...}` (`index`, `closeIndex`, `skipToContent`, `filterPlaceholder`, `noMatches`, `dark`, `light`, `copy`, `copied`, `resetEx`, `resetPractice`, `resetAll`, `resetAsk`, `confirmReset`, `cancel`, `resetDone`, `nothingToReset`, `goTheory`, `backToActivity`, `start`, `theory`, `practice`, `quiz`, `sheet`, `practiceEyebrow`, `practiceTitle`, `quizEyebrow`, `quizTitle`, `sheetEyebrow`, `sheetTitle`, `level1`, `level2`, `level3`, `onlyWrong`, `reset`, `examMode`, `submitExam`, `timeLeft`, `mockExam`, `breakdown`, `exportAnki`, `score`, `grade`, `globalScore`, `toReview`, `noWrong`, `empty`, `allCorrect`, `correctCount`, `hint`).
+   - Any label can be overridden via `"ui": {...}` (`index`, `closeIndex`, `skipToContent`, `filterPlaceholder`, `noMatches`, `dark`, `light`, `copy`, `copied`, `resetEx`, `resetPractice`, `resetAll`, `resetAsk`, `confirmReset`, `cancel`, `resetDone`, `nothingToReset`, `goTheory`, `backToActivity`, `start`, `theory`, `practice`, `quiz`, `sheet`, `practiceEyebrow`, `practiceTitle`, `quizEyebrow`, `quizTitle`, `sheetEyebrow`, `sheetTitle`, `level1`, `level2`, `level3`, `onlyWrong`, `reset`, `examMode`, `submitExam`, `timeLeft`, `mockExam`, `breakdown`, `exportAnki`, `score`, `grade`, `globalScore`, `toReview`, `noWrong`, `empty`, `allCorrect`, `correctCount`, `hint`, `flashcards`, `showAnswer`, `flashReview`, `flashKnown`, `flashDone`, `flashRestart`, `shortcuts`, `keyPick`, `keyMove`, `keyFlash`, `keyFilter`, `keyHelp`).
 2. **`<!-- @slot hero -->`** (HTML): `.eyebrow`, `<h1>`, concise intro `<p>`, `.summary-strip > .pill-box > .pill-label + strong`.
 3. **`<!-- @slot theory -->`** (HTML — **Block 1**, legacy alias `teoria`):
    - Wrap each subtopic in `<section class="card" id="t-slug">` with `<h2 id="h-slug">Title</h2>`.
@@ -53,10 +53,12 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
    [{"id": "n1_q1", "level": 1, "src": "Unit 1", "q": "Question...", "options": ["A", "B", "C", "D"], "correct": 2, "why": "Rule proving C is correct, and why the primary distractor fails."}]
    ```
    - Supports **Timed Exam Mode** (`1 min/question`, hides answers until submit, grades `/10`) and **Anki `.tsv` export**.
+   - **Flashcards** (automatic, nothing to author): every `oral-check` plus every question, front → answer + `why`. "I know it" retires the card (saved in `localStorage` as `flashKnown`), "Review again" sends it to the back of the queue. Write `oral-check` questions that make sense on their own.
+   - **Shortcuts** in Block 3: `→`/`←` highlight a question, `1`–`4` answer the highlighted one, `1`/`2` grade an open flashcard, `?` shows the help, `/` filters the index. Ignored inside text fields.
 6. **`<!-- @slot cheat-sheet -->`** (HTML — **Block 4**, legacy alias `xuleta`): pure-HTML A4 tables and checklists.
 
 ### Reserved Template IDs (do not reuse inside slots)
-`mainContent`, `inici`, `teoria`, `practica`, `autoavaluacio`, `xuleta`, `sidebar`, `sidebarBackdrop`, `navFilter`, `navList`, `navEmpty`, `btnToggleIndex`, `btnCloseIndex`, `btnTheme`, `themeLabel`, `examTimer`, `examTimerText`, `btnExamMode`, `btnSubmitExam`, `btnExportAnki`, `quizScore`, `quizHost`, `btnOnlyWrong`, `btnResetQuiz`, `examReport`, `srLive`, `btnResetPractice`, `resetPracticeConfirm`, `resetPracticeAsk`, `btnResetAll`, `resetAllConfirm`, `resetAllAsk`, `guide-meta`, `quiz-data`.
+`mainContent`, `inici`, `teoria`, `practica`, `autoavaluacio`, `xuleta`, `sidebar`, `sidebarBackdrop`, `navFilter`, `navList`, `navEmpty`, `btnToggleIndex`, `btnCloseIndex`, `btnTheme`, `themeLabel`, `examTimer`, `examTimerText`, `btnExamMode`, `btnSubmitExam`, `btnExportAnki`, `btnFlash`, `kbdHelp`, `quizScore`, `quizHost`, `btnOnlyWrong`, `btnResetQuiz`, `examReport`, `srLive`, `btnResetPractice`, `resetPracticeConfirm`, `resetPracticeAsk`, `btnResetAll`, `resetAllConfirm`, `resetAllAsk`, `guide-meta`, `quiz-data`.
 
 ---
 

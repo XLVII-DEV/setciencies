@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIy+hFVgjlye2wGYoKxICGfwSvCmyCy/nB4Mmaj7Ruk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZezkSOjdS/7k7XiL5BHtXd051QcMsU5+CjDcCCHACG0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia de prova · Fils (threads) en Java</title>
   <style>
     :root {
@@ -185,6 +185,17 @@
     .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
     .quiz-opt.picked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
     .quiz-opt:disabled { cursor: default; }
+    .quiz-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .quiz-card:focus { outline: none; }
+    .flash-card { border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--bg); padding: 22px; min-height: 170px; display: flex; flex-direction: column; gap: 14px; }
+    .flash-front { font-weight: 600; font-size: 17px; }
+    .flash-back { padding-top: 12px; border-top: 1px dashed var(--border-strong); }
+    .flash-back:focus { outline: none; }
+    .flash-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .kbd-help { margin-top: 12px; font-size: 13px; color: var(--ink-muted); }
+    .kbd-help summary { cursor: pointer; font-weight: 600; }
+    .kbd-help ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+    kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 6px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); color: var(--ink); }
     .quiz-why { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 13px; color: var(--ink-muted); }
     .quiz-why p { margin: 0; }
     .quiz-quote { margin: 8px 0 0; padding: 6px 10px; border-left: 2px solid var(--border-strong); font-style: italic; color: var(--ink); }
@@ -248,7 +259,7 @@
       </nav>
       <p class="muted nav-empty" id="navEmpty" hidden>Cap coincidència.</p>
     </div>
-    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">Reiniciar tot el progrés</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">Reiniciar? No es pot desfer.</span><button class="btn danger" type="button" data-confirm>Confirmar el reinici</button><button class="btn" type="button" data-cancel>Cancel·lar</button></span></div></div>Guia de prova Setciències · v7 (F7)</div>
+    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">Reiniciar tot el progrés</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">Reiniciar? No es pot desfer.</span><button class="btn danger" type="button" data-confirm>Confirmar el reinici</button><button class="btn" type="button" data-cancel>Cancel·lar</button></span></div></div>Guia de prova Setciències · v8 (F8)</div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
@@ -270,7 +281,7 @@
 <h1>Fils en Java: crear-los, controlar-los i sincronitzar-los</h1>
 <p>Un programa amb un sol fil fa les coses una darrere l'altra: si una tasca espera la xarxa, tot s'atura. Els fils permeten fer diverses tasques alhora dins del mateix procés, compartint memòria. Aquesta guia cobreix com es creen, el seu cicle de vida i com evitar que es trepitgin les dades.</p>
 <div class="summary-strip">
-  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v7 · F7</strong></div>
+  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v8 · F8</strong></div>
   <div class="pill-box"><span class="pill-label">Crear</span><code>Runnable</code> + <code>new Thread(r)</code></div>
   <div class="pill-box"><span class="pill-label">Arrencar</span><code>start()</code>, mai <code>run()</code></div>
   <div class="pill-box"><span class="pill-label">Esperar</span><code>join()</code></div>
@@ -448,6 +459,7 @@ System.out.println("Fi");</code></pre>
             <span class="quiz-timer" id="examTimer" role="timer" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span id="examTimerText"></span></span>
             <button class="btn" type="button" id="btnExamMode" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span>Mode examen</span></button>
             <button class="btn primary" type="button" id="btnSubmitExam" hidden>Corregir examen</button>
+            <button class="btn" type="button" id="btnFlash" aria-pressed="false">Targetes</button>
             <button class="btn" type="button" id="btnExportAnki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Anki (.tsv)</span></button>
             <button class="btn" type="button" id="btnOnlyWrong" aria-pressed="false">Repassar només errors</button>
             <button class="btn" type="button" id="btnResetQuiz">Reiniciar nivell</button>
@@ -456,6 +468,7 @@ System.out.println("Fi");</code></pre>
         <div class="quiz-score" id="quizScore" aria-live="polite"></div>
         <div class="exam-report" id="examReport" tabindex="-1" hidden></div>
         <div id="quizHost" role="tabpanel"></div>
+        <details class="kbd-help no-print" id="kbdHelp"><summary>Dreceres de teclat</summary><ul><li><kbd>1</kbd>–<kbd>4</kbd> Respondre la pregunta ressaltada</li><li><kbd>→</kbd> <kbd>←</kbd> Pregunta següent / anterior</li><li><kbd>1</kbd> <kbd>2</kbd> Targetes: repassar / la sé, amb la resposta a la vista</li><li><kbd>/</kbd> Filtrar seccions</li><li><kbd>?</kbd> Mostrar o amagar aquesta ajuda</li></ul></details>
         <div class="sr-only" id="srLive" aria-live="polite"></div>
       </section>
 
@@ -482,7 +495,7 @@ System.out.println("Fi");</code></pre>
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v7 (F7)", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v8 (F8)", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista", "flashcards": "Targetes", "showAnswer": "Veure la resposta", "flashReview": "Repassar", "flashKnown": "La sé", "flashDone": "Et saps totes les targetes.", "flashRestart": "Tornar a començar", "shortcuts": "Dreceres de teclat", "keyPick": "Respondre la pregunta ressaltada", "keyMove": "Pregunta següent / anterior", "keyFlash": "Targetes: repassar / la sé, amb la resposta a la vista", "keyFilter": "Filtrar seccions", "keyHelp": "Mostrar o amagar aquesta ajuda"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "n1_q1",
@@ -1040,6 +1053,68 @@ System.out.println("Fi");</code></pre>
     return orderCache.get(q.id);
   };
 
+  // Flashcards: oral checks + every quiz question. "I know it" retires a card; "review" sends it to the back.
+  const btnFlash = $('#btnFlash');
+  const flashKnown = new Set(Array.isArray(initial.flashKnown) ? initial.flashKnown : []);
+  const contentOf = node => {
+    const copy = node.cloneNode(true);
+    $$('.copy-btn', copy).forEach(b => b.remove());  // a clone has no listener
+    $$('[id]', copy).forEach(n => n.removeAttribute('id'));
+    return [...copy.childNodes];
+  };
+  const deck = $$('details.oral-check').filter(d => $('summary', d) && $('.oral-ans', d)).map(d => ({
+    id: 'o:' + hashStr(plainText($('summary', d))),
+    front: contentOf($('summary', d)),
+    back: contentOf($('.oral-ans', d)),
+  })).concat(QUIZ.map(q => ({
+    id: 'q:' + q.id, front: [q.q],
+    back: [el('strong', { text: q.options[q.correct] }), q.why ? el('p', { text: q.why }) : ''],
+  })));
+  let flashMode = false;
+  let flashQueue = [];
+  let flashOpen = false;
+  const setFlash = on => {
+    flashMode = on;
+    btnFlash.setAttribute('aria-pressed', String(on));
+    if (on) { flashQueue = deck.filter(c => !flashKnown.has(c.id)); flashOpen = false; }
+  };
+  const saveFlash = () => save({ flashKnown: [...flashKnown] });
+  function gradeFlash(known) {
+    const card = flashQueue.shift();
+    if (known) { flashKnown.add(card.id); saveFlash(); } else flashQueue.push(card);
+    flashOpen = false;
+    renderFlash(true);
+  }
+  function renderFlash(focus) {
+    const known = deck.filter(c => flashKnown.has(c.id)).length;
+    scoreEl.textContent = `${UI.flashcards}: ${known} / ${deck.length}`;
+    const btn = (cls, text, onclick) => el('button', { type: 'button', className: cls, text, onclick });
+    let target;
+    const card = el('div', { className: 'flash-card' });
+    if (!flashQueue.length) {
+      target = btn('btn primary', UI.flashRestart, () => {
+        deck.forEach(c => flashKnown.delete(c.id));
+        saveFlash();
+        setFlash(true);
+        renderFlash(true);
+      });
+      card.append(el('div', { className: 'flash-front', text: UI.flashDone }), el('div', { className: 'flash-actions' }, target));
+    } else {
+      card.append(el('div', { className: 'flash-front' }, flashQueue[0].front));
+      if (flashOpen) {
+        target = el('div', { className: 'flash-back', tabindex: '-1' }, flashQueue[0].back);  // focused: screen readers read it
+        card.append(target, el('div', { className: 'flash-actions' }, [
+          btn('btn', UI.flashReview, () => gradeFlash(false)), btn('btn primary', UI.flashKnown, () => gradeFlash(true))]));
+      } else {
+        target = btn('btn primary', UI.showAnswer, () => { flashOpen = true; renderFlash(true); });
+        card.append(el('div', { className: 'flash-actions' }, target));
+        if (focus) announce(plainText($('.flash-front', card)));
+      }
+    }
+    host.replaceChildren(card);
+    if (focus) target.focus({ preventScroll: true });
+  }
+
   function stopExam() {
     if (examTimerId) { clearInterval(examTimerId); examTimerId = null; }
     examMode = false;
@@ -1117,6 +1192,7 @@ System.out.println("Fi");</code></pre>
 
   function render() {
     host.replaceChildren();
+    if (flashMode) { renderFlash(false); return; }
     const subset = examMode
       ? QUIZ.filter(inLevel)
       : QUIZ.filter(q => inLevel(q) && (!onlyWrong || wrong.has(q.id)));
@@ -1181,6 +1257,7 @@ System.out.println("Fi");</code></pre>
     tab.addEventListener('click', () => {
       stopExam();
       hideReport();
+      setFlash(false);
       tabs.forEach(t => { t.setAttribute('aria-selected', String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
       level = Number(tab.dataset.lvl);
       render();
@@ -1197,6 +1274,7 @@ System.out.println("Fi");</code></pre>
   });
   btnOnlyWrong.addEventListener('click', () => {
     stopExam();
+    setFlash(false);
     onlyWrong = !onlyWrong;
     btnOnlyWrong.setAttribute('aria-pressed', String(onlyWrong));
     render();
@@ -1204,6 +1282,13 @@ System.out.println("Fi");</code></pre>
   $('#btnResetQuiz').addEventListener('click', () => {
     stopExam();
     hideReport();
+    if (flashMode) {  // in flashcard mode the button restarts the deck, not the level
+      flashKnown.clear();
+      saveFlash();
+      setFlash(true);
+      render();
+      return;
+    }
     QUIZ.filter(inLevel).forEach(q => { delete answered[q.id]; wrong.delete(q.id); orderCache.delete(q.id); });
     save({ answered, wrongIds: Array.from(wrong) });
     render();
@@ -1211,6 +1296,7 @@ System.out.println("Fi");</code></pre>
   btnExamMode.addEventListener('click', () => {
     if (examMode) { stopExam(); render(); return; }
     hideReport();
+    setFlash(false);
     onlyWrong = false;
     btnOnlyWrong.setAttribute('aria-pressed', 'false');
     const subset = QUIZ.filter(inLevel);
@@ -1235,6 +1321,59 @@ System.out.println("Fi");</code></pre>
     render();
   });
   btnSubmitExam.addEventListener('click', submitExam);
+  btnFlash.addEventListener('click', () => {
+    stopExam();
+    hideReport();
+    onlyWrong = false;
+    btnOnlyWrong.setAttribute('aria-pressed', 'false');
+    setFlash(!flashMode);
+    render();
+  });
+
+  // Shortcuts: → / ← highlight a question, 1–4 answer it (never an unhighlighted one), ? toggles the help.
+  // Only while Block 3 is on screen, never while typing and never over a browser shortcut.
+  const quizBox = $('#autoavaluacio');
+  const onScreen = node => { const r = node.getBoundingClientRect(); return r.bottom > 60 && r.top < window.innerHeight; };
+  const setCurrent = card => $$('.quiz-card', host).forEach(c => c.classList.toggle('current', c === card));
+  host.addEventListener('focusin', e => { const c = e.target.closest('.quiz-card'); if (c) setCurrent(c); });
+  host.addEventListener('click', e => { const c = e.target.closest('.quiz-card'); if (c) setCurrent(c); });
+  const goTo = card => {
+    setCurrent(card);
+    card.tabIndex = -1;
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ behavior: scrollMode(), block: 'center' });
+  };
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (e.key === '?') {
+      const help = $('#kbdHelp');
+      e.preventDefault();
+      help.open = !help.open;
+      if (help.open) { $('summary', help).focus({ preventScroll: true }); help.scrollIntoView({ behavior: scrollMode(), block: 'center' }); }
+      return;
+    }
+    if (!onScreen(quizBox)) return;
+    const digit = /^[1-9]$/.test(e.key) ? Number(e.key) : 0;
+    if (flashMode) {
+      if (flashOpen && (digit === 1 || digit === 2)) { e.preventDefault(); gradeFlash(digit === 2); }
+      return;
+    }
+    const cards = $$('.quiz-card', host);
+    const found = cards.findIndex(c => c.classList.contains('current'));
+    const at = found >= 0 && onScreen(cards[found]) ? found : -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const next = at >= 0 ? cards[at + (e.key === 'ArrowRight' ? 1 : -1)] : cards.find(onScreen) || cards[0];
+      if (next) { e.preventDefault(); goTo(next); }
+    } else if (digit && at >= 0) {
+      const opt = $$('.quiz-opt', cards[at])[digit - 1];
+      if (!opt || opt.disabled) return;
+      e.preventDefault();
+      opt.click();
+      cards[at].tabIndex = -1;
+      cards[at].focus({ preventScroll: true });  // the clicked option is now disabled and would drop the focus
+    }
+  });
 
   // Reset buttons: Block 2 only, or every activity (Blocks 2 and 3). The theme is kept.
   const resetPractice = () => {
@@ -1250,12 +1389,14 @@ System.out.println("Fi");</code></pre>
     Object.keys(answered).forEach(k => delete answered[k]);
     wrong.clear();
     orderCache.clear();
-    save({ answered, wrongIds: [] });
+    flashKnown.clear();
+    setFlash(false);
+    save({ answered, wrongIds: [], flashKnown: [] });
     render();
   };
   const practiceDirty = () => Object.keys(practiceState).length > 0
     || exercises.some(ex => $$('.slot', ex).some(s => s.textContent) || $$('input[data-ans], select[data-ans]', ex).some(i => i.value));
-  const quizDirty = () => Object.keys(answered).length > 0 || wrong.size > 0 || examMode;
+  const quizDirty = () => Object.keys(answered).length > 0 || wrong.size > 0 || examMode || flashKnown.size > 0;
   function wireReset(name, isDirty, run) {
     const trigger = $('#btnReset' + name);
     const box = $('#reset' + name + 'Confirm');

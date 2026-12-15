@@ -95,6 +95,10 @@ def _dump_dom(engine: str, page: Path, workdir: Path) -> str:
 def _build_fixture(workdir: Path) -> Path:
     src = (SKILL_DIR / "examples" / "cs_acid_transactions.slots.txt").read_text(encoding="utf-8")
     src = src.replace("<!-- @slot quiz -->", FIXTURE_EXERCISES + "\n<!-- @slot quiz -->", 1)
+    # F8 · a code block inside an oral check gets a Copy button and an id: neither may reach its flashcard
+    src = src.replace('<section class="card" id="t-isolation">', '<section class="card" id="t-isolation">'
+                      '<details class="oral-check"><summary>Code?</summary><div class="oral-ans">'
+                      '<pre id="oralPre"><code>x</code></pre></div></details>', 1)
     # Fresh storageKey per run: file:// pages share localStorage, and Block 2 answers now persist
     key = f"browser_test_{uuid.uuid4().hex[:12]}"
     src = src.replace('"storageKey": "study_cs_acid_v1"', f'"storageKey": "{key}"', 1)
@@ -189,6 +193,15 @@ class BrowserRuntime(unittest.TestCase):
 
     def test_block2_keys_are_stable_and_legacy_migrates(self) -> None:  # F4
         self._check("savedByDataIdRestored", "legacyPositionMigrated", "practiceKeysUnique")
+
+    def test_quiz_shortcuts(self) -> None:  # F8
+        self._check("keysIgnoredOffScreen", "digitNeedsHighlight", "keysIgnoredInFields", "arrowHighlightsAndFocuses",
+                    "browserShortcutsKept", "digitAnswers", "digitAnswersOnce", "arrowMovesOn", "arrowMovesBack",
+                    "helpToggles")
+
+    def test_flashcards(self) -> None:  # F8
+        self._check("flashDeckComplete", "flashNoGradeBeforeAnswer", "flashAnswerShownAndFocused", "flashKnownSaved",
+                    "flashReviewedComesBack", "flashDone", "flashRestarts", "flashLeavesOnTab", "flashCardsAreClean")
 
     def test_anki_export_keeps_formulas_readable(self) -> None:  # F7
         self._check("ankiFormulaAlttext")

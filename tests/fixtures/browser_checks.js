@@ -151,6 +151,78 @@
     await tick(60);
     out.copyFallbackSelectsCode = window.getSelection().toString().trim().length > 0;
 
+    // F8 · shortcuts: arrows highlight, digits answer only the highlighted question, text fields are left alone
+    const press = (key, target = document.activeElement || document.body, extra = {}) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra }));
+    const cur = () => $('#quizHost .quiz-card.current');
+    const nAnswered = () => Object.keys(data().answered || {}).length;
+    document.documentElement.style.scrollBehavior = 'auto';
+    tabs[0].click();
+    document.activeElement.blur();
+    $('#teoria').scrollIntoView();
+    press('ArrowRight', document.body);
+    out.keysIgnoredOffScreen = !cur();
+    $('#quizHost').scrollIntoView();
+    press('1', document.body);
+    out.digitNeedsHighlight = nAnswered() === 0;
+    inA.focus({ preventScroll: true });
+    press('ArrowRight', inA);
+    press('1', inA);
+    out.keysIgnoredInFields = !cur() && nAnswered() === 0;
+    inA.blur();
+    press('ArrowRight', document.body);
+    const firstCard = cur();
+    out.arrowHighlightsAndFocuses = !!firstCard && document.activeElement === firstCard;
+    press('2', firstCard, { ctrlKey: true });
+    out.browserShortcutsKept = nAnswered() === 0;
+    press('2', firstCard);
+    out.digitAnswers = nAnswered() === 1 && $$('.quiz-opt', firstCard).every(b => b.disabled)
+      && document.activeElement === firstCard;
+    press('3', firstCard);
+    out.digitAnswersOnce = nAnswered() === 1;
+    press('ArrowRight', firstCard);
+    out.arrowMovesOn = cur() === firstCard.nextElementSibling;
+    press('ArrowLeft', cur());
+    out.arrowMovesBack = cur() === firstCard;
+    press('?', document.body);
+    const helpShown = $('#kbdHelp').open;
+    press('?', document.body);
+    out.helpToggles = helpShown && !$('#kbdHelp').open;
+
+    // F8 · flashcards: deck = oral checks + questions; known cards are saved, reviewed ones come back
+    const total = $$('details.oral-check').length + QUIZ.length;
+    const front = () => $('.flash-front')?.textContent;
+    const flashSaved = () => (data().flashKnown || []).length;
+    $('#btnFlash').click();
+    $('#quizHost').scrollIntoView();
+    const f1 = front();
+    out.flashDeckComplete = $('#quizScore').textContent.endsWith(`0 / ${total}`) && !$('.flash-back');
+    press('2', document.body);
+    out.flashNoGradeBeforeAnswer = flashSaved() === 0 && front() === f1;
+    $('.flash-actions .btn').click();
+    out.flashAnswerShownAndFocused = document.activeElement === $('.flash-back') && $('.flash-back').textContent.trim() !== '';
+    press('2');
+    out.flashKnownSaved = flashSaved() === 1 && front() !== f1;
+    const f2 = front();  // the fixture's oral check with a code block
+    $('.flash-actions .btn').click();
+    out.flashCardsAreClean = !!$('.flash-card pre') && !$('.flash-card .copy-btn') && $$('#oralPre').length === 1;
+    press('1');
+    const seen = [];
+    for (let i = 0; i < total - 2; i++) {
+      seen.push(front());
+      $('.flash-actions .btn').click();
+      press('2');
+    }
+    out.flashReviewedComesBack = !seen.includes(f2) && front() === f2 && flashSaved() === total - 1;
+    $('.flash-actions .btn').click();
+    press('2');
+    out.flashDone = front() === UI.flashDone && flashSaved() === total;
+    $('.flash-actions .btn').click();
+    out.flashRestarts = flashSaved() === 0 && front() === f1;
+    tabs[0].click();
+    out.flashLeavesOnTab = !$('.flash-card') && $('#btnFlash').getAttribute('aria-pressed') === 'false'
+      && $$('#quizHost .quiz-card').length > 0;
+
     // F7 · Anki export writes a formula's alttext, not its glued digits ("12" for 1/2)
     const realCreate = URL.createObjectURL, realClick = HTMLAnchorElement.prototype.click;
     let blob = null;
