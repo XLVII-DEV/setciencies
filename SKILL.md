@@ -1,12 +1,15 @@
 ---
 name: setciencies
 description: >-
-  Builds offline interactive HTML study guides (theory, fill-in drills, 3-level quiz,
-  exam mode, Anki export, A4 cheat-sheet) and optional complementary high-effort
-  HTML activity sheets (framing hints + ranked best-to-worst solutions) from course
-  material via a template compiler. Use for "setciencies", "study guide", "exam prep",
-  "cheat-sheet", "flashcards", "guia mestra", "practice activities", "actividades".
-  Not for plain Q&A, raw notes or app UI.
+  Creates and edits offline interactive HTML study material from a topic or course
+  files: study guides (theory, fill-in drills, 3-level quiz, exam mode, flashcards,
+  Anki export, A4 cheat-sheet) and standalone activity sheets (practice exercises with
+  hints and hidden, ranked solutions). Use it whenever a student or teacher asks for a
+  study guide, exam prep, quiz, flashcards, cheat-sheet or a set of practice activities
+  on a subject, in any language ("guia mestra", "guía de estudio", "activitats",
+  "actividades"), even if they do not mention HTML. Also use it first, before searching
+  for the file, to change or extend an existing Study_Guide_*.html or Activities_*.html.
+  Not for plain Q&A, summaries, raw notes, solving or grading homework, or app UI.
 ---
 
 # Setciències · Study Guides
