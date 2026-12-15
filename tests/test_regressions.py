@@ -544,10 +544,13 @@ class Guardrails(unittest.TestCase):  # P4 / M9
             ("examples/cs_acid_activities.slots.txt", "docs/demos/activities.html"),
             ("examples/cs_acid_activities.ca.slots.txt", "docs/demos/activities.ca.html"),
             ("examples/cs_acid_activities.es.slots.txt", "docs/demos/activities.es.html"),
-            # Versioned test guide: rebuilt (and its version bumped) in every phase of informe/informe.md §7
-            ("prova/guia_prova.slots.txt", "prova/Guia_Prova.html"),
-            ("prova/activities_prova.slots.txt", "prova/Activities_Prova.html"),
         ]
+        local_guides = [
+            # Local-only manual test guides (excluded from git; checked when present)
+            ("manual_tests/guia_prova.slots.txt", "manual_tests/Guia_Prova.html"),
+            ("manual_tests/activities_prova.slots.txt", "manual_tests/Activities_Prova.html"),
+        ]
+        demos.extend((src, dst) for src, dst in local_guides if (SKILL_DIR / src).exists())
         with tempfile.TemporaryDirectory() as d:
             for src_rel, dst_rel in demos:
                 out = Path(d) / Path(dst_rel).name
