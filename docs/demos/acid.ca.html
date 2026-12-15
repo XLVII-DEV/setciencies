@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIy+hFVgjlye2wGYoKxICGfwSvCmyCy/nB4Mmaj7Ruk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Transaccions i garanties ACID</title>
   <style>
     :root {
@@ -133,6 +133,8 @@
     figure.diagram { margin: 14px 0; }
     figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
     svg text { font-family: var(--font-body); }
+    math { font-size: 1.1em; }
+    math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
     .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
@@ -373,6 +375,27 @@ COMMIT;</code></pre>
   <button class="btn primary check" type="button">Comprova</button>
   <div class="feedback"></div>
 </div>
+
+<div class="exercise" data-ref="t-isolation" data-hint="baixa per la taula: cada nivell evita una anomalia més" data-ok="Correcte: saps llegir la taula d'aïllament en els dos sentits.">
+  <strong>2. Relaciona cada nivell d'aïllament amb allò que evita</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="READ UNCOMMITTED">READ UNCOMMITTED</span>
+    <span class="chip" data-val="READ COMMITTED">READ COMMITTED</span>
+    <span class="chip" data-val="SERIALIZABLE">SERIALIZABLE</span>
+  </div>
+  <p>Nivell més baix que evita les lectures brutes: <span class="slot" data-ans="READ COMMITTED"></span></p>
+  <p>Únic nivell que evita les tres anomalies: <span class="slot" data-ans="SERIALIZABLE"></span></p>
+  <p>Anomalia en què apareix una fila nova a la segona lectura:
+    <select class="field" data-ans="phantom" aria-label="Anomalia">
+      <option value="">—</option>
+      <option value="phantom">Lectura fantasma</option>
+      <option value="dirty">Lectura bruta</option>
+      <option value="nonrepeatable">Lectura no repetible</option>
+    </select>
+  </p>
+  <button class="btn primary check" type="button">Comprova</button>
+  <div class="feedback"></div>
+</div>
 <!-- @slot-end:practica -->
       </section>
 
@@ -510,7 +533,7 @@ COMMIT;</code></pre>
       "Reconstrueix els índexs de les taules bloquejades"
     ],
     "correct": 1,
-    "why": "Per mantenir l'atomicitat i la consistència, qualsevol transacció òrfena no confirmada es desfà automàticament en desconnectar o caure."
+    "why": "Per mantenir l'atomicitat i la consistència, qualsevol transacció òrfena no confirmada es desfà automàticament en desconnectar o caure. Cap temps d'espera confirma la feina: només un COMMIT explícit fa permanents les escriptures."
   },
   {
     "id": "n2_q3",
@@ -570,7 +593,7 @@ COMMIT;</code></pre>
       "Write-Ahead Logging (WAL) seqüencial"
     ],
     "correct": 3,
-    "why": "Escriure entrades seqüencials al WAL en el COMMIT és molt més ràpid que l'E/S aleatòria de pàgines i permet refer els canvis confirmats després d'una caiguda."
+    "why": "Escriure entrades seqüencials al WAL en el COMMIT és molt més ràpid que l'E/S aleatòria de pàgines i permet refer els canvis confirmats després d'una caiguda. Deixar les pàgines brutes a la RAM també és ràpid, però per si sol les perd en un tall de llum."
   },
   {
     "id": "n3_q3",
@@ -585,7 +608,7 @@ COMMIT;</code></pre>
       "A veu un saldo brut no confirmat"
     ],
     "correct": 0,
-    "why": "REPEATABLE READ estàndard bloqueja les files que ha llegit i evita lectures brutes i no repetibles, però no sempre bloqueja rangs davant de files noves."
+    "why": "REPEATABLE READ estàndard bloqueja les files que ha llegit i evita lectures brutes i no repetibles, però no sempre bloqueja rangs davant de files noves. Veure canviada l'edat d'una fila existent seria una lectura no repetible, que aquest nivell sí que evita."
   },
   {
     "id": "n3_q4",
@@ -600,7 +623,7 @@ COMMIT;</code></pre>
       "El COMMIT falla perquè SAVEPOINT tanca el bloc"
     ],
     "correct": 2,
-    "why": "Tornar a p1 desfà només les operacions posteriors a p1 (fila B) i manté la feina anterior (fila A) fins que el COMMIT la fa persistent."
+    "why": "Tornar a p1 desfà només les operacions posteriors a p1 (fila B) i manté la feina anterior (fila A) fins que el COMMIT la fa persistent. Per perdre les dues files caldria un ROLLBACK simple, que ignora el savepoint."
   }
 ]</script>
 <script>
@@ -618,6 +641,13 @@ COMMIT;</code></pre>
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
+  const plainText = node => {
+    const copy = node.cloneNode(true);
+    $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
+    return copy.textContent.trim();
+  };
 
   // Progress badge on a sidebar link ("3/5"), green when complete
   function navBadge(anchor, done, total) {
@@ -1223,7 +1253,7 @@ COMMIT;</code></pre>
     $$('details.oral-check').forEach(d => {
       const sum = $('summary', d);
       const ans = $('.oral-ans', d);
-      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
+      if (sum && ans) lines.push(`${esc(plainText(sum))}\t${esc(plainText(ans))}\tstudy-guide oral-check`);
     });
     const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
     const url = URL.createObjectURL(blob);

@@ -1,0 +1,142 @@
+<!-- @slot meta -->
+{"lang": "it", "themePreset": "slate-tech", "title": "Backup e regola 3-2-1", "topbarMeta": "Unità 4", "storageKey": "eval_backup_it_v1", "sidebarFoot": "Eval · it"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Unità 4</div>
+<h1>Backup e regola 3-2-1</h1>
+<p>Prima o poi un disco si guasta, e la domanda è che cosa si recupera la mattina dopo. La regola 3-2-1 risponde prima che il guasto avvenga.</p>
+
+<!-- @slot theory -->
+<section class="card" id="t-backup">
+  <h2 id="h-backup">Blocco 1 · 01 Backup e regola 3-2-1</h2>
+  <span class="src-tag" data-quote="La regola 3-2-1 mantiene tre copie dei dati, su due tipi di supporto diversi, con una copia fuori sede.">Fonte: Unità 4</span>
+  <p>Prima o poi un disco si guasta, e la domanda è che cosa si recupera la mattina dopo. La regola 3-2-1 risponde prima che il guasto avvenga.</p>
+  <ol class="step-trace">
+    <li>Fai un backup completo la domenica.</li>
+    <li>Salva solo le modifiche del giorno da lunedì a mercoledì.</li>
+    <li>Giovedì il disco si guasta: ripristina la copia di domenica e poi ogni incremento, in ordine.</li>
+  </ol>
+  <div class="compare-grid">
+    <div class="compare-box bad"><strong>Errore comune</strong>Trattare una cartella sincronizzata come backup: viaggia anche la cancellazione.</div>
+    <div class="compare-box good"><strong>Modo corretto</strong>Tenere una copia indipendente fuori sede e provare che si ripristina.</div>
+  </div>
+  <div class="key-takeaway"><strong>Idea chiave:</strong> un backup conta solo dopo averlo ripristinato.</div>
+</section>
+
+<!-- @slot practice -->
+<div class="exercise" data-id="types" data-ref="t-backup" data-hint="dal completo o dall'ultimo?">
+  <strong>Completa i due tipi di backup</strong>
+  <div class="chip-bank"><span class="chip" data-val="differenziale">differenziale</span><span class="chip" data-val="incrementale">incrementale</span></div>
+  <p>Modifiche dall'ultimo backup completo: <span class="slot" data-ans="differenziale"></span></p>
+  <p>Numero di copie della regola: <input class="field" type="text" data-ans="tre|3" aria-label="Numero di copie della regola"></p>
+  <button class="btn primary check" type="button">Verifica</button><div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+ {
+  "id": "n1_q1",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unità 4",
+  "q": "Che cosa indica l'1 della regola 3-2-1?",
+  "options": [
+   "Una copia tenuta fuori sede",
+   "Una copia per ogni giorno feriale",
+   "Un solo disco per tutte le copie",
+   "Un backup completo ogni mese"
+  ],
+  "correct": 0,
+  "why": "L'ultima cifra è la copia tenuta fuori sede, che sopravvive a un incendio o a un furto. Non dice nulla sulla frequenza delle copie.",
+  "quote": "La regola 3-2-1 mantiene tre copie dei dati, su due tipi di supporto diversi, con una copia fuori sede."
+ },
+ {
+  "id": "n1_q2",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unità 4",
+  "q": "Che cosa salva un backup incrementale?",
+  "options": [
+   "Modifiche dall'ultimo backup",
+   "Modifiche dall'ultimo completo",
+   "Tutti i file presenti sul disco",
+   "Solo i file cancellati ieri"
+  ],
+  "correct": 0,
+  "why": "L'incremento parte dall'ultimo backup di qualsiasi tipo, perciò occupa poco. Contare dall'ultimo completo descrive il differenziale.",
+  "quote": "Un backup incrementale salva solo ciò che è cambiato dall'ultimo backup di qualsiasi tipo."
+ },
+ {
+  "id": "n2_q1",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unità 4",
+  "q": "Backup completo la domenica e incrementi da lunedì a mercoledì. Il disco si guasta giovedì: che cosa serve?",
+  "options": [
+   "Completo e i tre incrementi",
+   "Completo e l'incremento di mercoledì",
+   "Solo l'incremento di mercoledì",
+   "I tre incrementi senza il completo"
+  ],
+  "correct": 0,
+  "why": "Ogni incremento contiene un solo giorno di modifiche, quindi serve tutta la catena in ordine. Usare solo l'ultimo va bene per i differenziali, non qui.",
+  "quote": "Per ripristinare i backup incrementali servono il backup completo e tutti gli incrementi successivi, in ordine."
+ },
+ {
+  "id": "n2_q2",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unità 4",
+  "q": "Backup completo la domenica e differenziali da lunedì a mercoledì. Che cosa ripristini giovedì?",
+  "options": [
+   "Completo e quello di mercoledì",
+   "Completo e tutti e tre i giornalieri",
+   "Solo la copia di mercoledì",
+   "Solo le tre copie giornaliere"
+  ],
+  "correct": 0,
+  "why": "Il differenziale di mercoledì contiene già tutte le modifiche dall'ultimo completo. Ripristinarli tutti e tre lo confonde con la catena incrementale.",
+  "quote": "Un backup differenziale salva tutto ciò che è cambiato dall'ultimo backup completo."
+ },
+ {
+  "id": "n3_q1",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unità 4",
+  "q": "Un ransomware cifra un portatile la cui unica altra copia è una cartella sincronizzata. Che cosa succede?",
+  "options": [
+   "Il danno arriva nel cloud",
+   "Il cloud conserva una copia pulita",
+   "La sincronizzazione si interrompe",
+   "La regola 3-2-1 resta rispettata"
+  ],
+  "correct": 0,
+  "why": "Sincronizzare replica ogni modifica, anche una cancellazione o un file cifrato. Sembra una seconda copia, ma è la stessa vista da due posti.",
+  "quote": "Una cartella sincronizzata non è un backup, perché una cancellazione viene replicata su tutti i dispositivi."
+ },
+ {
+  "id": "n3_q2",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unità 4",
+  "q": "Un'azienda ha tre copie ma non ne ha mai ripristinata una. Qual è il rischio principale?",
+  "options": [
+   "Copie che non si ripristinano",
+   "Copie che occupano troppo spazio",
+   "Meno copie di quelle richieste",
+   "Copie fatte troppo spesso"
+  ],
+  "correct": 0,
+  "why": "Senza una prova di ripristino nessuno sa se il backup funziona. Il numero di copie è giusto, quindi aggiungerne altre non toglie il dubbio.",
+  "quote": "Non ci si può fidare di un backup che non è mai stato ripristinato in una prova."
+ }
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Tipo</th><th>Salva</th><th>Per ripristinare</th></tr></thead>
+  <tbody>
+    <tr><td>Incrementale</td><td>Modifiche dall'ultimo backup</td><td>Completo + tutti gli incrementi</td></tr>
+    <tr><td>Differenziale</td><td>Modifiche dall'ultimo completo</td><td>Completo + ultimo differenziale</td></tr>
+  </tbody>
+</table>

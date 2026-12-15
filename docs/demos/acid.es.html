@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIy+hFVgjlye2wGYoKxICGfwSvCmyCy/nB4Mmaj7Ruk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guía de estudio · Transacciones y garantías ACID</title>
   <style>
     :root {
@@ -133,6 +133,8 @@
     figure.diagram { margin: 14px 0; }
     figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
     svg text { font-family: var(--font-body); }
+    math { font-size: 1.1em; }
+    math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
     .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
@@ -373,6 +375,27 @@ COMMIT;</code></pre>
   <button class="btn primary check" type="button">Comprobar</button>
   <div class="feedback"></div>
 </div>
+
+<div class="exercise" data-ref="t-isolation" data-hint="baja por la tabla: cada nivel evita una anomalía más" data-ok="Correcto: sabes leer la tabla de aislamiento en los dos sentidos.">
+  <strong>2. Relaciona cada nivel de aislamiento con lo que evita</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="READ UNCOMMITTED">READ UNCOMMITTED</span>
+    <span class="chip" data-val="READ COMMITTED">READ COMMITTED</span>
+    <span class="chip" data-val="SERIALIZABLE">SERIALIZABLE</span>
+  </div>
+  <p>Nivel más bajo que evita las lecturas sucias: <span class="slot" data-ans="READ COMMITTED"></span></p>
+  <p>Único nivel que evita las tres anomalías: <span class="slot" data-ans="SERIALIZABLE"></span></p>
+  <p>Anomalía en la que aparece una fila nueva en la segunda lectura:
+    <select class="field" data-ans="phantom" aria-label="Anomalía">
+      <option value="">—</option>
+      <option value="phantom">Lectura fantasma</option>
+      <option value="dirty">Lectura sucia</option>
+      <option value="nonrepeatable">Lectura no repetible</option>
+    </select>
+  </p>
+  <button class="btn primary check" type="button">Comprobar</button>
+  <div class="feedback"></div>
+</div>
 <!-- @slot-end:practica -->
       </section>
 
@@ -510,7 +533,7 @@ COMMIT;</code></pre>
       "Reconstruye los índices de las tablas bloqueadas"
     ],
     "correct": 1,
-    "why": "Para mantener la atomicidad y la consistencia, cualquier transacción huérfana no confirmada se deshace automáticamente al desconectarse o caerse."
+    "why": "Para mantener la atomicidad y la consistencia, cualquier transacción huérfana no confirmada se deshace automáticamente al desconectarse o caerse. Ningún tiempo de espera confirma el trabajo: solo un COMMIT explícito hace permanentes las escrituras."
   },
   {
     "id": "n2_q3",
@@ -570,7 +593,7 @@ COMMIT;</code></pre>
       "Write-Ahead Logging (WAL) secuencial"
     ],
     "correct": 3,
-    "why": "Escribir entradas secuenciales en el WAL en el COMMIT es mucho más rápido que la E/S aleatoria de páginas y permite rehacer los cambios confirmados tras una caída."
+    "why": "Escribir entradas secuenciales en el WAL en el COMMIT es mucho más rápido que la E/S aleatoria de páginas y permite rehacer los cambios confirmados tras una caída. Dejar las páginas sucias en RAM también es rápido, pero por sí solo las pierde en un corte de luz."
   },
   {
     "id": "n3_q3",
@@ -585,7 +608,7 @@ COMMIT;</code></pre>
       "A ve un saldo sucio no confirmado"
     ],
     "correct": 0,
-    "why": "REPEATABLE READ estándar bloquea las filas que ha leído y evita lecturas sucias y no repetibles, pero no siempre bloquea rangos frente a filas nuevas."
+    "why": "REPEATABLE READ estándar bloquea las filas que ha leído y evita lecturas sucias y no repetibles, pero no siempre bloquea rangos frente a filas nuevas. Ver cambiada la edad de una fila existente sería una lectura no repetible, que este nivel sí evita."
   },
   {
     "id": "n3_q4",
@@ -600,7 +623,7 @@ COMMIT;</code></pre>
       "El COMMIT falla porque SAVEPOINT cierra el bloque"
     ],
     "correct": 2,
-    "why": "Volver a p1 deshace solo las operaciones posteriores a p1 (fila B) y mantiene el trabajo anterior (fila A) hasta que el COMMIT lo hace persistente."
+    "why": "Volver a p1 deshace solo las operaciones posteriores a p1 (fila B) y mantiene el trabajo anterior (fila A) hasta que el COMMIT lo hace persistente. Para perder las dos filas haría falta un ROLLBACK simple, que ignora el savepoint."
   }
 ]</script>
 <script>
@@ -618,6 +641,13 @@ COMMIT;</code></pre>
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
+  const plainText = node => {
+    const copy = node.cloneNode(true);
+    $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
+    return copy.textContent.trim();
+  };
 
   // Progress badge on a sidebar link ("3/5"), green when complete
   function navBadge(anchor, done, total) {
@@ -1223,7 +1253,7 @@ COMMIT;</code></pre>
     $$('details.oral-check').forEach(d => {
       const sum = $('summary', d);
       const ans = $('.oral-ans', d);
-      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
+      if (sum && ans) lines.push(`${esc(plainText(sum))}\t${esc(plainText(ans))}\tstudy-guide oral-check`);
     });
     const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
     const url = URL.createObjectURL(blob);

@@ -12,3 +12,6 @@
 <math><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
 <p>Scheme names in prose: http:// and javascript: are just words here.</p>
 <details class="oral-check"><summary>Q?</summary><div class="oral-ans">A</div></details>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="S = 1/n"><mi>S</mi><mo>&lt;</mo><mspace width="1em"/><mn>1</mn></math>
+<math><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x^{2}</annotation></semantics></math>
+<math><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mtext> if </mtext><msqrt><mi>i</mi></msqrt></math>

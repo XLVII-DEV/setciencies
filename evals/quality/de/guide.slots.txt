@@ -1,0 +1,142 @@
+<!-- @slot meta -->
+{"lang": "de", "themePreset": "slate-tech", "title": "Datensicherung und die 3-2-1-Regel", "topbarMeta": "Einheit 4", "storageKey": "eval_backup_de_v1", "sidebarFoot": "Eval · de"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Einheit 4</div>
+<h1>Datensicherung und die 3-2-1-Regel</h1>
+<p>Jede Festplatte fällt irgendwann aus, und die Frage ist, was man am nächsten Morgen zurückbekommt. Die 3-2-1-Regel beantwortet sie vor dem Ausfall.</p>
+
+<!-- @slot theory -->
+<section class="card" id="t-backup">
+  <h2 id="h-backup">Block 1 · 01 Datensicherung und die 3-2-1-Regel</h2>
+  <span class="src-tag" data-quote="Die 3-2-1-Regel verlangt drei Kopien der Daten auf zwei verschiedenen Speichertypen, davon eine Kopie außer Haus.">Quelle: Einheit 4</span>
+  <p>Jede Festplatte fällt irgendwann aus, und die Frage ist, was man am nächsten Morgen zurückbekommt. Die 3-2-1-Regel beantwortet sie vor dem Ausfall.</p>
+  <ol class="step-trace">
+    <li>Am Sonntag eine Vollsicherung anlegen.</li>
+    <li>Von Montag bis Mittwoch nur die täglichen Änderungen speichern.</li>
+    <li>Am Donnerstag fällt die Platte aus: erst den Sonntag, dann jedes Inkrement der Reihe nach einspielen.</li>
+  </ol>
+  <div class="compare-grid">
+    <div class="compare-box bad"><strong>Häufiger Fehler</strong>Einen synchronisierten Ordner als Sicherung ansehen: Die Löschung wandert mit.</div>
+    <div class="compare-box good"><strong>Richtig</strong>Eine unabhängige Kopie außer Haus lagern und das Wiederherstellen testen.</div>
+  </div>
+  <div class="key-takeaway"><strong>Merksatz:</strong> eine Sicherung zählt erst, wenn sie einmal wiederhergestellt wurde.</div>
+</section>
+
+<!-- @slot practice -->
+<div class="exercise" data-id="types" data-ref="t-backup" data-hint="seit der vollen oder seit der letzten?">
+  <strong>Ergänze die beiden Sicherungsarten</strong>
+  <div class="chip-bank"><span class="chip" data-val="differenziell">differenziell</span><span class="chip" data-val="inkrementell">inkrementell</span></div>
+  <p>Änderungen seit der letzten Vollsicherung: <span class="slot" data-ans="differenziell"></span></p>
+  <p>Anzahl der Kopien in der Regel: <input class="field" type="text" data-ans="drei|3" aria-label="Anzahl der Kopien in der Regel"></p>
+  <button class="btn primary check" type="button">Prüfen</button><div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+ {
+  "id": "n1_q1",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Einheit 4",
+  "q": "Wofür steht die 1 in der 3-2-1-Regel?",
+  "options": [
+   "Eine Kopie außer Haus",
+   "Eine Kopie pro Arbeitstag",
+   "Eine Platte für alle Kopien",
+   "Eine Vollsicherung im Monat"
+  ],
+  "correct": 0,
+  "why": "Die letzte Ziffer ist die Kopie außer Haus, die Brand oder Diebstahl übersteht. Über die Häufigkeit der Kopien sagt sie nichts.",
+  "quote": "Die 3-2-1-Regel verlangt drei Kopien der Daten auf zwei verschiedenen Speichertypen, davon eine Kopie außer Haus."
+ },
+ {
+  "id": "n1_q2",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Einheit 4",
+  "q": "Was speichert eine inkrementelle Sicherung?",
+  "options": [
+   "Änderungen seit der letzten Kopie",
+   "Änderungen seit der Vollsicherung",
+   "Sämtliche Dateien der Festplatte",
+   "Nur die zuletzt gelöschten Dateien"
+  ],
+  "correct": 0,
+  "why": "Ein Inkrement beginnt bei der letzten Sicherung beliebiger Art und bleibt deshalb klein. Ab der Vollsicherung zählt die differenzielle.",
+  "quote": "Eine inkrementelle Sicherung speichert nur, was sich seit der letzten Sicherung beliebiger Art geändert hat."
+ },
+ {
+  "id": "n2_q1",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Einheit 4",
+  "q": "Vollsicherung am Sonntag, Inkremente von Montag bis Mittwoch. Am Donnerstag fällt die Platte aus: Was wird gebraucht?",
+  "options": [
+   "Voll plus alle drei Inkremente",
+   "Voll plus das Inkrement vom Mittwoch",
+   "Nur das Inkrement vom Mittwoch",
+   "Alle drei Inkremente ohne die volle"
+  ],
+  "correct": 0,
+  "why": "Jedes Inkrement enthält nur einen Tag, daher braucht man die ganze Kette in Reihenfolge. Nur die letzte reicht bei differenziellen Sicherungen, hier nicht.",
+  "quote": "Zum Wiederherstellen inkrementeller Sicherungen braucht man die Vollsicherung und alle späteren Inkremente in der richtigen Reihenfolge."
+ },
+ {
+  "id": "n2_q2",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Einheit 4",
+  "q": "Vollsicherung am Sonntag, differenzielle von Montag bis Mittwoch. Was wird am Donnerstag eingespielt?",
+  "options": [
+   "Voll plus die vom Mittwoch",
+   "Voll plus alle drei Tageskopien",
+   "Nur die Kopie vom Mittwoch",
+   "Nur die drei Tageskopien"
+  ],
+  "correct": 0,
+  "why": "Die differenzielle vom Mittwoch enthält schon alle Änderungen seit der Vollsicherung. Alle drei einzuspielen verwechselt sie mit der inkrementellen Kette.",
+  "quote": "Eine differenzielle Sicherung speichert alles, was sich seit der letzten Vollsicherung geändert hat."
+ },
+ {
+  "id": "n3_q1",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Einheit 4",
+  "q": "Ransomware verschlüsselt einen Laptop, dessen einzige weitere Kopie ein synchronisierter Ordner ist. Was passiert?",
+  "options": [
+   "Der Schaden erreicht die Cloud",
+   "Die Cloud behält eine saubere Kopie",
+   "Die Synchronisierung hält sofort an",
+   "Die 3-2-1-Regel ist weiter erfüllt"
+  ],
+  "correct": 0,
+  "why": "Synchronisieren überträgt jede Änderung, auch eine Löschung oder eine verschlüsselte Datei. Es wirkt wie eine zweite Kopie, ist aber dieselbe an zwei Orten.",
+  "quote": "Ein synchronisierter Ordner ist keine Datensicherung, weil eine Löschung auf alle Geräte übertragen wird."
+ },
+ {
+  "id": "n3_q2",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Einheit 4",
+  "q": "Eine Firma hat drei Kopien, hat aber nie eine wiederhergestellt. Was ist das Hauptrisiko?",
+  "options": [
+   "Kopien, die nicht lesbar sind",
+   "Kopien, die zu viel Platz brauchen",
+   "Zu wenige Kopien für die Regel",
+   "Kopien, die zu oft entstehen"
+  ],
+  "correct": 0,
+  "why": "Ohne Test weiß niemand, ob die Sicherung funktioniert. Die Anzahl stimmt bereits, weitere Kopien nehmen den Zweifel nicht.",
+  "quote": "Einer Sicherung, die nie testweise wiederhergestellt wurde, darf man nicht vertrauen."
+ }
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Art</th><th>Speichert</th><th>Wiederherstellen</th></tr></thead>
+  <tbody>
+    <tr><td>Inkrementell</td><td>Änderungen seit der letzten Sicherung</td><td>Voll + alle Inkremente</td></tr>
+    <tr><td>Differenziell</td><td>Änderungen seit der Vollsicherung</td><td>Voll + letzte differenzielle</td></tr>
+  </tbody>
+</table>

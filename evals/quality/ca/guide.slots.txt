@@ -1,0 +1,142 @@
+<!-- @slot meta -->
+{"lang": "ca", "themePreset": "slate-tech", "title": "Còpies de seguretat i la regla 3-2-1", "topbarMeta": "Unitat 4", "storageKey": "eval_backup_ca_v1", "sidebarFoot": "Eval · ca"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Unitat 4</div>
+<h1>Còpies de seguretat i la regla 3-2-1</h1>
+<p>Un disc sempre falla algun dia, i la pregunta és què pots recuperar l'endemà al matí. La regla 3-2-1 la respon abans que passi la fallada.</p>
+
+<!-- @slot theory -->
+<section class="card" id="t-backup">
+  <h2 id="h-backup">Bloc 1 · 01 Còpies de seguretat i la regla 3-2-1</h2>
+  <span class="src-tag" data-quote="La regla 3-2-1 manté tres còpies de les dades, en dos tipus de suport diferents, amb una còpia fora de l'oficina.">Font: Unitat 4</span>
+  <p>Un disc sempre falla algun dia, i la pregunta és què pots recuperar l'endemà al matí. La regla 3-2-1 la respon abans que passi la fallada.</p>
+  <ol class="step-trace">
+    <li>Fes una còpia completa diumenge.</li>
+    <li>Desa només els canvis diaris de dilluns a dimecres.</li>
+    <li>Dijous falla el disc: restaura la còpia de diumenge i després cada increment, en ordre.</li>
+  </ol>
+  <div class="compare-grid">
+    <div class="compare-box bad"><strong>Error habitual</strong>Tractar una carpeta sincronitzada com a còpia: l'esborrat també viatja.</div>
+    <div class="compare-box good"><strong>Manera correcta</strong>Desar una còpia independent a fora i comprovar que es restaura.</div>
+  </div>
+  <div class="key-takeaway"><strong>Idea clau:</strong> una còpia només compta quan ja l'has restaurada.</div>
+</section>
+
+<!-- @slot practice -->
+<div class="exercise" data-id="types" data-ref="t-backup" data-hint="des de la completa o des de l'última?">
+  <strong>Completa els dos tipus de còpia</strong>
+  <div class="chip-bank"><span class="chip" data-val="diferencial">diferencial</span><span class="chip" data-val="incremental">incremental</span></div>
+  <p>Canvis des de l'última còpia completa: <span class="slot" data-ans="diferencial"></span></p>
+  <p>Nombre de còpies de la regla: <input class="field" type="text" data-ans="tres|3" aria-label="Nombre de còpies de la regla"></p>
+  <button class="btn primary check" type="button">Comprova</button><div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+ {
+  "id": "n1_q1",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unitat 4",
+  "q": "Què significa l'1 de la regla 3-2-1?",
+  "options": [
+   "Una còpia fora de l'oficina",
+   "Una còpia per cada dia feiner",
+   "Un sol disc per a les còpies",
+   "Una còpia completa cada mes"
+  ],
+  "correct": 0,
+  "why": "L'última xifra és la còpia desada a fora, que sobreviu a un incendi o a un robatori. No diu res de la freqüència de les còpies.",
+  "quote": "La regla 3-2-1 manté tres còpies de les dades, en dos tipus de suport diferents, amb una còpia fora de l'oficina."
+ },
+ {
+  "id": "n1_q2",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unitat 4",
+  "q": "Què desa una còpia incremental?",
+  "options": [
+   "Canvis des de l'última còpia",
+   "Canvis des de l'última completa",
+   "Tots els fitxers del disc dur",
+   "Només els fitxers esborrats ahir"
+  ],
+  "correct": 0,
+  "why": "L'increment parteix de l'última còpia de qualsevol tipus, per això ocupa poc. Comptar des de l'última completa descriu la diferencial.",
+  "quote": "Una còpia incremental desa només allò que ha canviat des de l'última còpia de qualsevol tipus."
+ },
+ {
+  "id": "n2_q1",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unitat 4",
+  "q": "Còpia completa diumenge i increments de dilluns a dimecres. El disc falla dijous: què necessites?",
+  "options": [
+   "Completa i els tres increments",
+   "Completa i l'increment de dimecres",
+   "Només l'increment de dimecres",
+   "Els tres increments, sense completa"
+  ],
+  "correct": 0,
+  "why": "Cada increment conté un sol dia de canvis, així que cal tota la cadena en ordre. Fer servir només l'últim val per a les diferencials, no aquí.",
+  "quote": "Per restaurar còpies incrementals calen la còpia completa i tots els increments posteriors, en ordre."
+ },
+ {
+  "id": "n2_q2",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unitat 4",
+  "q": "Còpia completa diumenge i diferencials de dilluns a dimecres. Què restaures dijous?",
+  "options": [
+   "Completa i la de dimecres",
+   "Completa i les tres diàries",
+   "Només la còpia de dimecres",
+   "Només les tres còpies diàries"
+  ],
+  "correct": 0,
+  "why": "La diferencial de dimecres ja conté tots els canvis des de la còpia completa. Restaurar-les totes tres la confon amb la cadena incremental.",
+  "quote": "Una còpia diferencial desa tot allò que ha canviat des de l'última còpia completa."
+ },
+ {
+  "id": "n3_q1",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unitat 4",
+  "q": "Un ransomware xifra un portàtil que només té una altra còpia en una carpeta sincronitzada. Què passa?",
+  "options": [
+   "El dany arriba al núvol",
+   "El núvol desa una còpia neta",
+   "La sincronització s'atura",
+   "Es continua complint la 3-2-1"
+  ],
+  "correct": 0,
+  "why": "Sincronitzar replica qualsevol canvi, també un esborrat o un fitxer xifrat. Sembla una segona còpia, però és la mateixa vista des de dos llocs.",
+  "quote": "Una carpeta sincronitzada no és una còpia de seguretat, perquè un esborrat es replica a tots els dispositius de la col·lecció."
+ },
+ {
+  "id": "n3_q2",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unitat 4",
+  "q": "Una empresa té tres còpies però mai no n'ha restaurat cap. Quin és el risc principal?",
+  "options": [
+   "Còpies que no es restaurin",
+   "Còpies que ocupin massa espai",
+   "Menys còpies de les exigides",
+   "Còpies fetes massa sovint"
+  ],
+  "correct": 0,
+  "why": "Sense una prova de restauració ningú no sap si la còpia funciona. El nombre de còpies és correcte, així que afegir-ne més no treu el dubte.",
+  "quote": "No es pot confiar en una còpia que mai no s'ha restaurat en una prova."
+ }
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Tipus</th><th>Desa</th><th>Per restaurar</th></tr></thead>
+  <tbody>
+    <tr><td>Incremental</td><td>Canvis des de l'última còpia</td><td>Completa + tots els increments</td></tr>
+    <tr><td>Diferencial</td><td>Canvis des de l'última completa</td><td>Completa + última diferencial</td></tr>
+  </tbody>
+</table>

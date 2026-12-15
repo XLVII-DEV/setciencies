@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIy+hFVgjlye2wGYoKxICGfwSvCmyCy/nB4Mmaj7Ruk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Study Guide · Database Transactions &amp; ACID Guarantees</title>
   <style>
     :root {
@@ -133,6 +133,8 @@
     figure.diagram { margin: 14px 0; }
     figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
     svg text { font-family: var(--font-body); }
+    math { font-size: 1.1em; }
+    math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
     .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
@@ -373,6 +375,27 @@ COMMIT;</code></pre>
   <button class="btn primary check" type="button">Check</button>
   <div class="feedback"></div>
 </div>
+
+<div class="exercise" data-ref="t-isolation" data-hint="go down the table: each level blocks one more anomaly" data-ok="Right: you can read the isolation table in both directions.">
+  <strong>2. Match each isolation level to what it prevents</strong>
+  <div class="chip-bank">
+    <span class="chip" data-val="READ UNCOMMITTED">READ UNCOMMITTED</span>
+    <span class="chip" data-val="READ COMMITTED">READ COMMITTED</span>
+    <span class="chip" data-val="SERIALIZABLE">SERIALIZABLE</span>
+  </div>
+  <p>Lowest level that blocks dirty reads: <span class="slot" data-ans="READ COMMITTED"></span></p>
+  <p>Only level that blocks all three anomalies: <span class="slot" data-ans="SERIALIZABLE"></span></p>
+  <p>Anomaly where a brand-new row appears in the second read:
+    <select class="field" data-ans="phantom" aria-label="Anomaly">
+      <option value="">—</option>
+      <option value="phantom">Phantom read</option>
+      <option value="dirty">Dirty read</option>
+      <option value="nonrepeatable">Non-repeatable read</option>
+    </select>
+  </p>
+  <button class="btn primary check" type="button">Check</button>
+  <div class="feedback"></div>
+</div>
 <!-- @slot-end:practica -->
       </section>
 
@@ -510,7 +533,7 @@ COMMIT;</code></pre>
       "Rebuilds indexes on all locked tables"
     ],
     "correct": 1,
-    "why": "To uphold Atomicity and Consistency, any orphaned uncommitted transaction is automatically rolled back on disconnect or crash."
+    "why": "To uphold Atomicity and Consistency, any orphaned uncommitted transaction is automatically rolled back on disconnect or crash. No timeout ever commits the work: only an explicit COMMIT makes writes permanent."
   },
   {
     "id": "n2_q3",
@@ -570,7 +593,7 @@ COMMIT;</code></pre>
       "Sequential Write-Ahead Logging (WAL)"
     ],
     "correct": 3,
-    "why": "Writing sequential WAL entries on COMMIT is orders of magnitude faster than random data-page I/O and lets crash recovery redo committed changes."
+    "why": "Writing sequential WAL entries on COMMIT is orders of magnitude faster than random data-page I/O and lets crash recovery redo committed changes. Caching dirty pages in RAM is also fast, but on its own it loses them in a power failure."
   },
   {
     "id": "n3_q3",
@@ -585,7 +608,7 @@ COMMIT;</code></pre>
       "Session A sees an uncommitted dirty balance"
     ],
     "correct": 0,
-    "why": "Standard REPEATABLE READ locks existing rows it read, preventing dirty and non-repeatable reads, but does not always lock ranges against newly inserted phantoms."
+    "why": "Standard REPEATABLE READ locks existing rows it read, preventing dirty and non-repeatable reads, but does not always lock ranges against newly inserted phantoms. A changed age in an existing row would be a non-repeatable read, which this level does prevent."
   },
   {
     "id": "n3_q4",
@@ -600,7 +623,7 @@ COMMIT;</code></pre>
       "COMMIT fails because SAVEPOINT ends the block"
     ],
     "correct": 2,
-    "why": "Rolling back to p1 undoes only operations after p1 (Row B) while keeping prior work (Row A) active until COMMIT persists it."
+    "why": "Rolling back to p1 undoes only operations after p1 (Row B) while keeping prior work (Row A) active until COMMIT persists it. Losing both rows would need a plain ROLLBACK, which ignores the savepoint."
   }
 ]</script>
 <script>
@@ -618,6 +641,13 @@ COMMIT;</code></pre>
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
+  const plainText = node => {
+    const copy = node.cloneNode(true);
+    $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
+    return copy.textContent.trim();
+  };
 
   // Progress badge on a sidebar link ("3/5"), green when complete
   function navBadge(anchor, done, total) {
@@ -1223,7 +1253,7 @@ COMMIT;</code></pre>
     $$('details.oral-check').forEach(d => {
       const sum = $('summary', d);
       const ans = $('.oral-ans', d);
-      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
+      if (sum && ans) lines.push(`${esc(plainText(sum))}\t${esc(plainText(ans))}\tstudy-guide oral-check`);
     });
     const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
     const url = URL.createObjectURL(blob);

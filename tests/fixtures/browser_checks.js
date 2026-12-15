@@ -151,6 +151,17 @@
     await tick(60);
     out.copyFallbackSelectsCode = window.getSelection().toString().trim().length > 0;
 
+    // F7 · Anki export writes a formula's alttext, not its glued digits ("12" for 1/2)
+    const realCreate = URL.createObjectURL, realClick = HTMLAnchorElement.prototype.click;
+    let blob = null;
+    URL.createObjectURL = b => { blob = b; return 'blob:test'; };
+    HTMLAnchorElement.prototype.click = () => {};  // no real download in the test
+    $('#btnExportAnki').click();
+    URL.createObjectURL = realCreate;
+    HTMLAnchorElement.prototype.click = realClick;
+    const tsv = await new Response(blob).text();
+    out.ankiFormulaAlttext = tsv.includes('Half?\tIt is 1/2.\t');
+
     // C9 · the 10 s warning is announced even if the clock jumps past exactly 10 (throttled background tab)
     const realNow = Date.now;
     $('#btnExamMode').click();  // examSecs = questions × 60

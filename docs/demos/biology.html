@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIy+hFVgjlye2wGYoKxICGfwSvCmyCy/nB4Mmaj7Ruk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Study Guide · Cellular Respiration &amp; ATP Yield</title>
   <style>
     :root {
@@ -133,6 +133,8 @@
     figure.diagram { margin: 14px 0; }
     figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
     svg text { font-family: var(--font-body); }
+    math { font-size: 1.1em; }
+    math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
     .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
@@ -456,7 +458,7 @@
       "2 net ATP molecules"
     ],
     "correct": 3,
-    "why": "Glycolysis consumes 2 ATP during the energy-investment phase and makes 4 gross ATP, leaving a net gain of 2 ATP."
+    "why": "Glycolysis consumes 2 ATP during the energy-investment phase and makes 4 gross ATP, leaving a net gain of 2 ATP. The tempting 4 counts the gross output and forgets the 2 ATP already spent."
   },
   {
     "id": "bio2_q1",
@@ -486,7 +488,7 @@
       "Sunlight absorption by membrane cytochromes"
     ],
     "correct": 1,
-    "why": "ATP synthase uses the electrochemical H+ gradient across the inner mitochondrial membrane to generate ~28 of the ~32 ATP molecules."
+    "why": "ATP synthase uses the electrochemical H+ gradient across the inner mitochondrial membrane to generate ~28 of the ~32 ATP molecules. Substrate-level transfers are real, but they add only about 4 ATP per glucose."
   },
   {
     "id": "bio2_q3",
@@ -516,7 +518,7 @@
       "It requires an intact inner mitochondrial membrane"
     ],
     "correct": 0,
-    "why": "In glycolysis and the citric acid cycle, a kinase moves phosphate directly from a phosphorylated substrate to ADP without a proton gradient."
+    "why": "In glycolysis and the citric acid cycle, a kinase moves phosphate directly from a phosphorylated substrate to ADP without a proton gradient. Needing an intact inner membrane is the mark of oxidative phosphorylation, not of this one."
   },
   {
     "id": "bio3_q1",
@@ -531,7 +533,7 @@
       "Glycolysis stops even though glucose stays abundant"
     ],
     "correct": 1,
-    "why": "Blocking Complex IV stops electron transfer to O2 and freezes the entire chain upstream, trapping carriers in their reduced NADH form."
+    "why": "Blocking Complex IV stops electron transfer to O2 and freezes the entire chain upstream, trapping carriers in their reduced NADH form. ATP synthase cannot speed up to compensate: without electron flow the proton gradient fades."
   },
   {
     "id": "bio3_q2",
@@ -546,7 +548,7 @@
       "FADH2 skips Complex I proton pumping"
     ],
     "correct": 3,
-    "why": "FADH2 enters at Complex II, which pumps zero protons, so fewer H+ ions cross the inner membrane than when NADH enters at Complex I."
+    "why": "FADH2 enters at Complex II, which pumps zero protons, so fewer H+ ions cross the inner membrane than when NADH enters at Complex I. Both carriers deliver one electron pair, so the number of electrons does not explain the difference."
   },
   {
     "id": "bio3_q3",
@@ -561,7 +563,7 @@
       "Both O2 use and heat fall to zero"
     ],
     "correct": 0,
-    "why": "Uncoupling removes back-pressure from the proton gradient, accelerating NADH oxidation and O2 reduction while dissipating gradient energy as heat instead of ATP."
+    "why": "Uncoupling removes back-pressure from the proton gradient, accelerating NADH oxidation and O2 reduction while dissipating gradient energy as heat instead of ATP. Expecting respiration to stop confuses this with cyanide, which blocks the chain instead of uncoupling it."
   },
   {
     "id": "bio3_q4",
@@ -576,7 +578,7 @@
       "Decreased oxygen partial pressure inside skeletal muscle"
     ],
     "correct": 2,
-    "why": "High ATP and Citrate signal abundant energy reserves and slow glycolysis at PFK; conversely, high AMP activates PFK when ATP runs low."
+    "why": "High ATP and Citrate signal abundant energy reserves and slow glycolysis at PFK; conversely, high AMP activates PFK when ATP runs low. AMP is the tempting choice, but it signals the opposite state of the cell."
   }
 ]</script>
 <script>
@@ -594,6 +596,13 @@
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
+  const plainText = node => {
+    const copy = node.cloneNode(true);
+    $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
+    return copy.textContent.trim();
+  };
 
   // Progress badge on a sidebar link ("3/5"), green when complete
   function navBadge(anchor, done, total) {
@@ -1199,7 +1208,7 @@
     $$('details.oral-check').forEach(d => {
       const sum = $('summary', d);
       const ans = $('.oral-ans', d);
-      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
+      if (sum && ans) lines.push(`${esc(plainText(sum))}\t${esc(plainText(ans))}\tstudy-guide oral-check`);
     });
     const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
     const url = URL.createObjectURL(blob);

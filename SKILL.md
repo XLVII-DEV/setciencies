@@ -65,6 +65,7 @@ description: >-
   <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…","ref":"t-x","quote":"exact sentence from the source"}]
   <!-- @slot cheat-sheet --> <table>…</table>  (pure HTML, 1–2 A4 pages)
   ```
+  **Formulas**: native MathML with a plain-text `alttext` (screen readers and the Anki export use it): `<math display="block" alttext="S = 1/((1−p)+p/n)"><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mrow>…</mrow></mfrac></math>` (drop `display` for inline). No LaTeX, KaTeX or MathJax: they would show as raw text. The quiz, `<h2>` and `data-*` are plain text: write formulas there with Unicode (`x² ≤ √n`).
   Rules: SVG colours only via `var(--ink|--accent|--border-strong)`; escape code as `&lt;`; no external URLs, `<script>`, `on*=`, `<iframe>`; never reuse template ids (`teoria`, `practica`, `xuleta`, `sidebar`, `quiz-data`…); never nest `<section>` inside a card (use `<div>`).
 
 ### Step 2 · Author the 6 Slots ("Master Professor" Pedagogy)

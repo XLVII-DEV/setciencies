@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIy+hFVgjlye2wGYoKxICGfwSvCmyCy/nB4Mmaj7Ruk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Respiració cel·lular i rendiment d&#x27;ATP</title>
   <style>
     :root {
@@ -133,6 +133,8 @@
     figure.diagram { margin: 14px 0; }
     figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
     svg text { font-family: var(--font-body); }
+    math { font-size: 1.1em; }
+    math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
     .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
@@ -456,7 +458,7 @@
       "2 molècules netes d'ATP"
     ],
     "correct": 3,
-    "why": "La glicòlisi consumeix 2 ATP a la fase d'inversió i en produeix 4 bruts, de manera que el guany net és de 2 ATP."
+    "why": "La glicòlisi consumeix 2 ATP a la fase d'inversió i en produeix 4 bruts, de manera que el guany net és de 2 ATP. El 4 tempta perquè és la producció bruta, sense descomptar els 2 ATP ja gastats."
   },
   {
     "id": "bio2_q1",
@@ -486,7 +488,7 @@
       "Absorció de llum pels citocroms de membrana"
     ],
     "correct": 1,
-    "why": "L'ATP sintasa aprofita el gradient electroquímic d'H+ a través de la membrana mitocondrial interna per generar ~28 dels ~32 ATP."
+    "why": "L'ATP sintasa aprofita el gradient electroquímic d'H+ a través de la membrana mitocondrial interna per generar ~28 dels ~32 ATP. La transferència a nivell de substrat existeix, però només aporta uns 4 ATP per glucosa."
   },
   {
     "id": "bio2_q3",
@@ -516,7 +518,7 @@
       "Necessita una membrana mitocondrial interna intacta"
     ],
     "correct": 0,
-    "why": "A la glicòlisi i al cicle de Krebs, una cinasa passa el fosfat directament d'un substrat fosforilat a l'ADP, sense cap gradient de protons."
+    "why": "A la glicòlisi i al cicle de Krebs, una cinasa passa el fosfat directament d'un substrat fosforilat a l'ADP, sense cap gradient de protons. Necessitar una membrana interna intacta és propi de la fosforilació oxidativa, no d'aquesta."
   },
   {
     "id": "bio3_q1",
@@ -531,7 +533,7 @@
       "La glicòlisi s'atura tot i haver-hi glucosa"
     ],
     "correct": 1,
-    "why": "Bloquejar el complex IV atura la transferència d'electrons a l'O2 i congela tota la cadena anterior, de manera que els transportadors queden reduïts com a NADH."
+    "why": "Bloquejar el complex IV atura la transferència d'electrons a l'O2 i congela tota la cadena anterior, de manera que els transportadors queden reduïts com a NADH. L'ATP sintasa no pot accelerar-se per compensar-ho: sense flux d'electrons el gradient de protons s'esgota."
   },
   {
     "id": "bio3_q2",
@@ -546,7 +548,7 @@
       "El FADH2 no passa pel bombament del complex I"
     ],
     "correct": 3,
-    "why": "El FADH2 entra pel complex II, que no bomba protons, així que creuen menys H+ la membrana interna que quan el NADH entra pel complex I."
+    "why": "El FADH2 entra pel complex II, que no bomba protons, així que creuen menys H+ la membrana interna que quan el NADH entra pel complex I. Tots dos transportadors cedeixen un parell d'electrons, així que el seu nombre no explica la diferència."
   },
   {
     "id": "bio3_q3",
@@ -561,7 +563,7 @@
       "L'ús d'O2 i la calor cauen a zero"
     ],
     "correct": 0,
-    "why": "El desacoblament treu la contrapressió del gradient de protons, accelera l'oxidació del NADH i la reducció de l'O2, i l'energia del gradient es dissipa com a calor en lloc d'ATP."
+    "why": "El desacoblament treu la contrapressió del gradient de protons, accelera l'oxidació del NADH i la reducció de l'O2, i l'energia del gradient es dissipa com a calor en lloc d'ATP. Esperar que la respiració s'aturi ho confon amb el cianur, que bloqueja la cadena en lloc de desacoblar-la."
   },
   {
     "id": "bio3_q4",
@@ -576,7 +578,7 @@
       "Menys pressió parcial d'oxigen al múscul esquelètic"
     ],
     "correct": 2,
-    "why": "Molt ATP i citrat indiquen reserves d'energia abundants i frenen la glicòlisi a la PFK; en canvi, molt AMP activa la PFK quan falta ATP."
+    "why": "Molt ATP i citrat indiquen reserves d'energia abundants i frenen la glicòlisi a la PFK; en canvi, molt AMP activa la PFK quan falta ATP. L'AMP és l'opció temptadora, però assenyala l'estat contrari de la cèl·lula."
   }
 ]</script>
 <script>
@@ -594,6 +596,13 @@
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
+  const plainText = node => {
+    const copy = node.cloneNode(true);
+    $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
+    return copy.textContent.trim();
+  };
 
   // Progress badge on a sidebar link ("3/5"), green when complete
   function navBadge(anchor, done, total) {
@@ -1199,7 +1208,7 @@
     $$('details.oral-check').forEach(d => {
       const sum = $('summary', d);
       const ans = $('.oral-ans', d);
-      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
+      if (sum && ans) lines.push(`${esc(plainText(sum))}\t${esc(plainText(ans))}\tstudy-guide oral-check`);
     });
     const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
     const url = URL.createObjectURL(blob);

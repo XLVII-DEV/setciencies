@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIy+hFVgjlye2wGYoKxICGfwSvCmyCy/nB4Mmaj7Ruk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia de prova · Fils (threads) en Java</title>
   <style>
     :root {
@@ -133,6 +133,8 @@
     figure.diagram { margin: 14px 0; }
     figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
     svg text { font-family: var(--font-body); }
+    math { font-size: 1.1em; }
+    math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
     .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
@@ -246,7 +248,7 @@
       </nav>
       <p class="muted nav-empty" id="navEmpty" hidden>Cap coincidència.</p>
     </div>
-    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">Reiniciar tot el progrés</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">Reiniciar? No es pot desfer.</span><button class="btn danger" type="button" data-confirm>Confirmar el reinici</button><button class="btn" type="button" data-cancel>Cancel·lar</button></span></div></div>Guia de prova Setciències · v4 (F4)</div>
+    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">Reiniciar tot el progrés</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">Reiniciar? No es pot desfer.</span><button class="btn danger" type="button" data-confirm>Confirmar el reinici</button><button class="btn" type="button" data-cancel>Cancel·lar</button></span></div></div>Guia de prova Setciències · v7 (F7)</div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
@@ -268,7 +270,7 @@
 <h1>Fils en Java: crear-los, controlar-los i sincronitzar-los</h1>
 <p>Un programa amb un sol fil fa les coses una darrere l'altra: si una tasca espera la xarxa, tot s'atura. Els fils permeten fer diverses tasques alhora dins del mateix procés, compartint memòria. Aquesta guia cobreix com es creen, el seu cicle de vida i com evitar que es trepitgin les dades.</p>
 <div class="summary-strip">
-  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v4 · F4</strong></div>
+  <div class="pill-box"><span class="pill-label">Versió de prova</span><strong>v7 · F7</strong></div>
   <div class="pill-box"><span class="pill-label">Crear</span><code>Runnable</code> + <code>new Thread(r)</code></div>
   <div class="pill-box"><span class="pill-label">Arrencar</span><code>start()</code>, mai <code>run()</code></div>
   <div class="pill-box"><span class="pill-label">Esperar</span><code>join()</code></div>
@@ -329,6 +331,14 @@ System.out.println("Fi");</code></pre>
       Cridar <code>a.start()</code>, que crea el fil i és ell qui executa <code>run()</code>. Preferir <code>Runnable</code> a heretar de <code>Thread</code>: la classe pot heretar d'una altra.
     </div>
   </div>
+  <h3>Quant s'hi guanya · Llei d'Amdahl</h3>
+  <p>Afegir fils només accelera la part paral·lelitzable <math alttext="p"><mi>p</mi></math> del programa. Amb <math alttext="n"><mi>n</mi></math> fils, l'acceleració màxima és:</p>
+  <math display="block" alttext="S = 1 / ((1 − p) + p/n)"><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo><mo>+</mo><mfrac><mi>p</mi><mi>n</mi></mfrac></mrow></mfrac></math>
+  <p>Amb <math alttext="p = 0,8"><mi>p</mi><mo>=</mo><mn>0,8</mn></math> i 4 fils surt 1 / (0,2 + 0,2) = 2,5. Ni amb infinits fils passaria de 5, perquè el 20&nbsp;% seqüencial no s'escurça.</p>
+  <details class="oral-check">
+    <summary>Defensa oral: per què doblar els fils no dobla la velocitat?</summary>
+    <div class="oral-ans">Per la part seqüencial: <math alttext="S = 1 / ((1 − p) + p/n)"><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo><mo>+</mo><mfrac><mi>p</mi><mi>n</mi></mfrac></mrow></mfrac></math>. Quan n creix, p/n tendeix a 0 i queda el límit 1 / (1 − p).</div>
+  </details>
   <details class="oral-check">
     <summary>Defensa oral: què passa si crides start() dues vegades sobre el mateix objecte Thread?</summary>
     <div class="oral-ans">La segona crida llança <code>IllegalThreadStateException</code>. Un fil només es pot arrencar una vegada; per tornar a executar la tasca cal crear un <code>Thread</code> nou (o fer servir un <code>ExecutorService</code>).</div>
@@ -462,6 +472,7 @@ System.out.println("Fi");</code></pre>
     <tr><td>Estats</td><td>NEW → RUNNABLE → BLOCKED/WAITING → TERMINATED.</td><td>BLOCKED = espera monitor; WAITING = <code>wait()</code>/<code>join()</code>.</td></tr>
     <tr><td><code>synchronized</code></td><td>Un sol fil a la vegada per objecte (monitor).</td><td>Objectes diferents no s'exclouen.</td></tr>
     <tr><td><code>volatile</code></td><td>Visibilitat entre fils.</td><td>No fa atòmic <code>x++</code>.</td></tr>
+    <tr><td>Llei d'Amdahl</td><td><math alttext="S = 1 / ((1 − p) + p/n)"><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo><mo>+</mo><mfrac><mi>p</mi><mi>n</mi></mfrac></mrow></mfrac></math></td><td>El límit el posa la part seqüencial: 1 / (1 − p).</td></tr>
     <tr><td><code>wait()</code>/<code>notify()</code></td><td>Dins de <code>synchronized</code>, amb <code>while</code>.</td><td>Fora del monitor: <code>IllegalMonitorStateException</code>.</td></tr>
   </tbody>
 </table>
@@ -471,7 +482,7 @@ System.out.println("Fi");</code></pre>
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v4 (F4)", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "slate-tech", "title": "Guia de prova · Fils (threads) en Java", "topbarMeta": "DAM2 · Programació de Serveis i Processos · UF2", "storageKey": "setciencies_prova_v1", "sidebarFoot": "Guia de prova Setciències · v7 (F7)", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Xuleta A4", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Xuleta del professor", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "n1_q1",
@@ -669,6 +680,13 @@ System.out.println("Fi");</code></pre>
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
+  const plainText = node => {
+    const copy = node.cloneNode(true);
+    $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
+    return copy.textContent.trim();
+  };
 
   // Progress badge on a sidebar link ("3/5"), green when complete
   function navBadge(anchor, done, total) {
@@ -1274,7 +1292,7 @@ System.out.println("Fi");</code></pre>
     $$('details.oral-check').forEach(d => {
       const sum = $('summary', d);
       const ans = $('.oral-ans', d);
-      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
+      if (sum && ans) lines.push(`${esc(plainText(sum))}\t${esc(plainText(ans))}\tstudy-guide oral-check`);
     });
     const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
     const url = URL.createObjectURL(blob);

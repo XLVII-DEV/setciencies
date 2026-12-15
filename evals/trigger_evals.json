@@ -12,5 +12,15 @@
   {"query": "Arregla el bug del quiz de mi app Android: siempre marca la opción B", "should_trigger": false},
   {"query": "Pasa estos apuntes de clase a Markdown limpio", "should_trigger": false},
   {"query": "Fes servir Setciències per fer una guia del tema 5 de Programació de serveis i processos", "should_trigger": true},
-  {"query": "Usa setciencies para crear una guía de estudio de Bases de Datos con test por niveles", "should_trigger": true}
+  {"query": "Usa setciencies para crear una guía de estudio de Bases de Datos con test por niveles", "should_trigger": true},
+  {"query": "Genera solo una hoja de actividades de SQL con soluciones ordenadas de mejor a peor; la guía ya la tengo", "should_trigger": true},
+  {"query": "Fes-me 6 activitats complementàries de fils en Java a partir dels exercicis de classe", "should_trigger": true},
+  {"query": "Our class only repeats the same exercise: make harder practice activities on pointers with hidden solutions", "should_trigger": true},
+  {"query": "Añade una actividad de casos límite a Activities_SQL.html", "should_trigger": true},
+  {"query": "Hazme un PDF con los apuntes del tema 2", "should_trigger": false},
+  {"query": "Converteix aquest Word a PDF", "should_trigger": false},
+  {"query": "Resuélveme el ejercicio 3 de la hoja de SQL", "should_trigger": false},
+  {"query": "Corrige las actividades que he entregado y dime la nota", "should_trigger": false},
+  {"query": "Planifica actividades para el fin de semana con mis primos", "should_trigger": false},
+  {"query": "Write a quiz component in React with three difficulty levels", "should_trigger": false}
 ]

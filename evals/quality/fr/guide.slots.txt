@@ -1,0 +1,142 @@
+<!-- @slot meta -->
+{"lang": "fr", "themePreset": "slate-tech", "title": "Sauvegardes et règle 3-2-1", "topbarMeta": "Unité 4", "storageKey": "eval_backup_fr_v1", "sidebarFoot": "Eval · fr"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Unité 4</div>
+<h1>Sauvegardes et règle 3-2-1</h1>
+<p>Un disque finit toujours par tomber en panne, et la question est de savoir ce que l'on récupère le lendemain matin. La règle 3-2-1 y répond avant la panne.</p>
+
+<!-- @slot theory -->
+<section class="card" id="t-backup">
+  <h2 id="h-backup">Bloc 1 · 01 Sauvegardes et règle 3-2-1</h2>
+  <span class="src-tag" data-quote="La règle 3-2-1 conserve trois copies des données, sur deux types de support différents, avec une copie hors site.">Source: Unité 4</span>
+  <p>Un disque finit toujours par tomber en panne, et la question est de savoir ce que l'on récupère le lendemain matin. La règle 3-2-1 y répond avant la panne.</p>
+  <ol class="step-trace">
+    <li>Faites une sauvegarde complète le dimanche.</li>
+    <li>N'enregistrez que les changements du jour, du lundi au mercredi.</li>
+    <li>Le jeudi, le disque lâche : restaurez la copie du dimanche puis chaque incrément, dans l'ordre.</li>
+  </ol>
+  <div class="compare-grid">
+    <div class="compare-box bad"><strong>Erreur fréquente</strong>Prendre un dossier synchronisé pour une sauvegarde : la suppression voyage aussi.</div>
+    <div class="compare-box good"><strong>Bonne méthode</strong>Garder une copie indépendante hors site et vérifier qu'elle se restaure.</div>
+  </div>
+  <div class="key-takeaway"><strong>À retenir:</strong> une sauvegarde ne compte qu'une fois restaurée.</div>
+</section>
+
+<!-- @slot practice -->
+<div class="exercise" data-id="types" data-ref="t-backup" data-hint="depuis la complète ou depuis la dernière ?">
+  <strong>Complétez les deux types de sauvegarde</strong>
+  <div class="chip-bank"><span class="chip" data-val="différentielle">différentielle</span><span class="chip" data-val="incrémentale">incrémentale</span></div>
+  <p>Changements depuis la dernière complète: <span class="slot" data-ans="différentielle"></span></p>
+  <p>Nombre de copies de la règle: <input class="field" type="text" data-ans="trois|3" aria-label="Nombre de copies de la règle"></p>
+  <button class="btn primary check" type="button">Vérifier</button><div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+ {
+  "id": "n1_q1",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unité 4",
+  "q": "Que signifie le 1 de la règle 3-2-1 ?",
+  "options": [
+   "Une copie conservée hors site",
+   "Une copie par jour travaillé",
+   "Un seul disque pour les copies",
+   "Une sauvegarde complète par mois"
+  ],
+  "correct": 0,
+  "why": "Le dernier chiffre est la copie gardée hors site, qui survit à un incendie ou à un vol. Il ne dit rien de la fréquence des copies.",
+  "quote": "La règle 3-2-1 conserve trois copies des données, sur deux types de support différents, avec une copie hors site."
+ },
+ {
+  "id": "n1_q2",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unité 4",
+  "q": "Qu'enregistre une sauvegarde incrémentale ?",
+  "options": [
+   "Ce qui a changé depuis la dernière",
+   "Ce qui a changé depuis la complète",
+   "Tous les fichiers présents sur le disque",
+   "Seulement les fichiers supprimés la veille"
+  ],
+  "correct": 0,
+  "why": "L'incrément part de la dernière sauvegarde, quel que soit son type, et reste donc léger. Compter depuis la complète décrit la différentielle.",
+  "quote": "Une sauvegarde incrémentale n'enregistre que ce qui a changé depuis la dernière sauvegarde, quel qu'en soit le type."
+ },
+ {
+  "id": "n2_q1",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unité 4",
+  "q": "Sauvegarde complète le dimanche, incréments du lundi au mercredi. Le disque lâche le jeudi : que faut-il ?",
+  "options": [
+   "La complète et les trois incréments",
+   "La complète et l'incrément du mercredi",
+   "Seulement l'incrément du mercredi",
+   "Les trois incréments sans la complète"
+  ],
+  "correct": 0,
+  "why": "Chaque incrément ne contient qu'un jour de changements, il faut donc toute la chaîne dans l'ordre. Le dernier seul suffit pour les différentielles, pas ici.",
+  "quote": "Pour restaurer des sauvegardes incrémentales, il faut la sauvegarde complète et tous les incréments suivants, dans l'ordre."
+ },
+ {
+  "id": "n2_q2",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unité 4",
+  "q": "Sauvegarde complète le dimanche, différentielles du lundi au mercredi. Que restaurer le jeudi ?",
+  "options": [
+   "La complète et celle du mercredi",
+   "La complète et les trois du jour",
+   "Seulement la copie du mercredi",
+   "Seulement les trois copies du jour"
+  ],
+  "correct": 0,
+  "why": "La différentielle du mercredi contient déjà tous les changements depuis la complète. Restaurer les trois la confond avec la chaîne incrémentale.",
+  "quote": "Une sauvegarde différentielle enregistre tout ce qui a changé depuis la dernière sauvegarde complète."
+ },
+ {
+  "id": "n3_q1",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unité 4",
+  "q": "Un rançongiciel chiffre un portable dont la seule autre copie est un dossier synchronisé. Que se passe-t-il ?",
+  "options": [
+   "Les dégâts atteignent le cloud",
+   "Le cloud garde une copie saine",
+   "La synchronisation s'interrompt",
+   "La règle 3-2-1 reste respectée"
+  ],
+  "correct": 0,
+  "why": "Synchroniser répercute tout changement, y compris une suppression ou un fichier chiffré. On croit avoir une deuxième copie, mais c'est la même vue de deux endroits.",
+  "quote": "Un dossier synchronisé n'est pas une sauvegarde, car une suppression est répercutée sur tous les appareils."
+ },
+ {
+  "id": "n3_q2",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unité 4",
+  "q": "Une entreprise a trois copies mais n'en a jamais restauré aucune. Quel est le risque principal ?",
+  "options": [
+   "Des copies impossibles à lire",
+   "Des copies trop volumineuses",
+   "Un nombre de copies insuffisant",
+   "Des copies faites trop souvent"
+  ],
+  "correct": 0,
+  "why": "Sans test de restauration, personne ne sait si la sauvegarde fonctionne. Le nombre de copies est bon, en ajouter ne lève pas le doute.",
+  "quote": "On ne peut pas se fier à une sauvegarde qui n'a jamais été restaurée lors d'un test."
+ }
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Type</th><th>Enregistre</th><th>Pour restaurer</th></tr></thead>
+  <tbody>
+    <tr><td>Incrémentale</td><td>Changements depuis la dernière sauvegarde</td><td>Complète + tous les incréments</td></tr>
+    <tr><td>Différentielle</td><td>Changements depuis la dernière complète</td><td>Complète + dernière différentielle</td></tr>
+  </tbody>
+</table>

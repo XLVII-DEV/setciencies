@@ -1,0 +1,142 @@
+<!-- @slot meta -->
+{"lang": "pt", "themePreset": "slate-tech", "title": "Cópias de segurança e a regra 3-2-1", "topbarMeta": "Unidade 4", "storageKey": "eval_backup_pt_v1", "sidebarFoot": "Eval · pt"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Unidade 4</div>
+<h1>Cópias de segurança e a regra 3-2-1</h1>
+<p>Um disco falha sempre algum dia, e a questão é o que se consegue recuperar na manhã seguinte. A regra 3-2-1 responde antes de a falha acontecer.</p>
+
+<!-- @slot theory -->
+<section class="card" id="t-backup">
+  <h2 id="h-backup">Bloco 1 · 01 Cópias de segurança e a regra 3-2-1</h2>
+  <span class="src-tag" data-quote="A regra 3-2-1 mantém três cópias dos dados, em dois tipos de suporte diferentes, com uma cópia fora das instalações.">Fonte: Unidade 4</span>
+  <p>Um disco falha sempre algum dia, e a questão é o que se consegue recuperar na manhã seguinte. A regra 3-2-1 responde antes de a falha acontecer.</p>
+  <ol class="step-trace">
+    <li>Faça uma cópia completa no domingo.</li>
+    <li>Guarde apenas as mudanças diárias de segunda a quarta.</li>
+    <li>Na quinta o disco falha: restaure a cópia de domingo e depois cada incremento, por ordem.</li>
+  </ol>
+  <div class="compare-grid">
+    <div class="compare-box bad"><strong>Erro comum</strong>Tratar uma pasta sincronizada como cópia: a eliminação também viaja.</div>
+    <div class="compare-box good"><strong>Forma correta</strong>Guardar uma cópia independente fora e testar que se restaura.</div>
+  </div>
+  <div class="key-takeaway"><strong>Ideia-chave:</strong> uma cópia só conta depois de restaurada.</div>
+</section>
+
+<!-- @slot practice -->
+<div class="exercise" data-id="types" data-ref="t-backup" data-hint="desde a completa ou desde a última?">
+  <strong>Complete os dois tipos de cópia</strong>
+  <div class="chip-bank"><span class="chip" data-val="diferencial">diferencial</span><span class="chip" data-val="incremental">incremental</span></div>
+  <p>Mudanças desde a última cópia completa: <span class="slot" data-ans="diferencial"></span></p>
+  <p>Número de cópias da regra: <input class="field" type="text" data-ans="três|3" aria-label="Número de cópias da regra"></p>
+  <button class="btn primary check" type="button">Verificar</button><div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+ {
+  "id": "n1_q1",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unidade 4",
+  "q": "O que significa o 1 da regra 3-2-1?",
+  "options": [
+   "Uma cópia fora das instalações",
+   "Uma cópia por cada dia de trabalho",
+   "Um único disco para as cópias",
+   "Uma cópia completa todos os meses"
+  ],
+  "correct": 0,
+  "why": "O último algarismo é a cópia guardada fora, que sobrevive a um incêndio ou a um roubo. Não diz nada sobre a frequência das cópias.",
+  "quote": "A regra 3-2-1 mantém três cópias dos dados, em dois tipos de suporte diferentes, com uma cópia fora das instalações."
+ },
+ {
+  "id": "n1_q2",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unidade 4",
+  "q": "O que guarda uma cópia incremental?",
+  "options": [
+   "Mudanças desde a última cópia",
+   "Mudanças desde a última completa",
+   "Todos os ficheiros do disco",
+   "Só os ficheiros eliminados ontem"
+  ],
+  "correct": 0,
+  "why": "O incremento parte da última cópia de qualquer tipo, por isso ocupa pouco. Contar desde a última completa descreve a diferencial.",
+  "quote": "Uma cópia incremental guarda apenas o que mudou desde a última cópia de qualquer tipo."
+ },
+ {
+  "id": "n2_q1",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unidade 4",
+  "q": "Cópia completa no domingo e incrementos de segunda a quarta. O disco falha na quinta: o que é preciso?",
+  "options": [
+   "Completa e os três incrementos",
+   "Completa e o incremento de quarta",
+   "Apenas o incremento de quarta",
+   "Os três incrementos, sem a completa"
+  ],
+  "correct": 0,
+  "why": "Cada incremento contém só um dia de mudanças, logo é precisa toda a cadeia por ordem. Usar só o último serve para as diferenciais, não aqui.",
+  "quote": "Para restaurar cópias incrementais são precisos a cópia completa e todos os incrementos posteriores, por ordem."
+ },
+ {
+  "id": "n2_q2",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unidade 4",
+  "q": "Cópia completa no domingo e diferenciais de segunda a quarta. O que se restaura na quinta?",
+  "options": [
+   "Completa e a de quarta-feira",
+   "Completa e as três cópias diárias",
+   "Apenas a cópia de quarta-feira",
+   "Apenas as três cópias diárias"
+  ],
+  "correct": 0,
+  "why": "A diferencial de quarta já contém todas as mudanças desde a cópia completa. Restaurar as três confunde-a com a cadeia incremental.",
+  "quote": "Uma cópia diferencial guarda tudo o que mudou desde a última cópia completa."
+ },
+ {
+  "id": "n3_q1",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unidade 4",
+  "q": "Um ransomware cifra um portátil cuja única outra cópia é uma pasta sincronizada. O que acontece?",
+  "options": [
+   "O dano chega à nuvem",
+   "A nuvem guarda uma cópia limpa",
+   "A sincronização é interrompida",
+   "A regra 3-2-1 continua cumprida"
+  ],
+  "correct": 0,
+  "why": "Sincronizar replica qualquer mudança, também uma eliminação ou um ficheiro cifrado. Parece uma segunda cópia, mas é a mesma vista de dois sítios.",
+  "quote": "Uma pasta sincronizada não é uma cópia de segurança, porque uma eliminação é replicada em todos os dispositivos."
+ },
+ {
+  "id": "n3_q2",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unidade 4",
+  "q": "Uma empresa tem três cópias mas nunca restaurou nenhuma. Qual é o risco principal?",
+  "options": [
+   "Cópias que não se restaurem",
+   "Cópias que ocupem demasiado",
+   "Menos cópias do que as exigidas",
+   "Cópias feitas demasiadas vezes"
+  ],
+  "correct": 0,
+  "why": "Sem um teste de restauro ninguém sabe se a cópia funciona. O número de cópias está certo, por isso juntar mais não tira a dúvida.",
+  "quote": "Não se pode confiar numa cópia que nunca foi restaurada num teste."
+ }
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Tipo</th><th>Guarda</th><th>Para restaurar</th></tr></thead>
+  <tbody>
+    <tr><td>Incremental</td><td>Mudanças desde a última cópia</td><td>Completa + todos os incrementos</td></tr>
+    <tr><td>Diferencial</td><td>Mudanças desde a última completa</td><td>Completa + última diferencial</td></tr>
+  </tbody>
+</table>

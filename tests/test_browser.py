@@ -42,6 +42,7 @@ FIXTURE_EXERCISES = """
   <div class="chip-bank"><span class="chip" data-val="alpha">alpha</span><span class="chip" data-val="beta">beta</span></div>
   <button class="btn primary check" type="button">Check</button><div class="feedback"></div>
 </div>
+<details class="oral-check"><summary>Half?</summary><div class="oral-ans">It is <math alttext="1/2"><mfrac><mn>1</mn><mn>2</mn></mfrac></math>.</div></details>
 <div class="exercise" id="exB" data-ref="t-lifecycle">
   <p>B: <span class="slot" data-ans="gamma"></span>
   <select class="field" data-ans="x"><option value="x">x</option><option value="y">y</option></select></p>
@@ -188,6 +189,9 @@ class BrowserRuntime(unittest.TestCase):
 
     def test_block2_keys_are_stable_and_legacy_migrates(self) -> None:  # F4
         self._check("savedByDataIdRestored", "legacyPositionMigrated", "practiceKeysUnique")
+
+    def test_anki_export_keeps_formulas_readable(self) -> None:  # F7
+        self._check("ankiFormulaAlttext")
 
     def test_copy_without_clipboard_api(self) -> None:  # R4
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")

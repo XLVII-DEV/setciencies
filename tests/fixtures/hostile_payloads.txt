@@ -48,3 +48,9 @@
 <a href="data:text/html,<script>alert(1)</script>">x</a>
 <svg><a><animate attributeName="href" to="javascript:alert(1)"/></a></svg>
 <div onclick="x()">x</div>
+# --- MathML [F7]: HTML and CSS come back to life inside <mtext>/<annotation-xml>
+<math><mtext><style><img src=//evil.example/f.png></style></mtext></math>
+<math><mtext><style>@import url(https://evil.example/a.css);</style></mtext></math>
+<math><mtext><img src=x onerror=alert(1)></mtext></math>
+<math href="javascript:alert(1)"><mi>x</mi></math>
+<math><annotation-xml encoding="text/html"><script>eval(1)</script></annotation-xml></math>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4jyx7L2TRYjbVbdkWhGEn8qNTVhJhKfn9/nKJOruDhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VIy+hFVgjlye2wGYoKxICGfwSvCmyCy/nB4Mmaj7Ruk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guía de estudio · Respiración celular y rendimiento de ATP</title>
   <style>
     :root {
@@ -133,6 +133,8 @@
     figure.diagram { margin: 14px 0; }
     figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
     svg text { font-family: var(--font-body); }
+    math { font-size: 1.1em; }
+    math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
     .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
@@ -456,7 +458,7 @@
       "2 moléculas netas de ATP"
     ],
     "correct": 3,
-    "why": "La glucólisis consume 2 ATP en la fase de inversión y produce 4 brutos, así que la ganancia neta es de 2 ATP."
+    "why": "La glucólisis consume 2 ATP en la fase de inversión y produce 4 brutos, así que la ganancia neta es de 2 ATP. El 4 tienta porque es la producción bruta, sin descontar los 2 ATP ya gastados."
   },
   {
     "id": "bio2_q1",
@@ -486,7 +488,7 @@
       "Absorción de luz por los citocromos de membrana"
     ],
     "correct": 1,
-    "why": "La ATP sintasa aprovecha el gradiente electroquímico de H+ a través de la membrana mitocondrial interna para generar ~28 de los ~32 ATP."
+    "why": "La ATP sintasa aprovecha el gradiente electroquímico de H+ a través de la membrana mitocondrial interna para generar ~28 de los ~32 ATP. La transferencia a nivel de sustrato existe, pero solo aporta unos 4 ATP por glucosa."
   },
   {
     "id": "bio2_q3",
@@ -516,7 +518,7 @@
       "Necesita una membrana mitocondrial interna intacta"
     ],
     "correct": 0,
-    "why": "En la glucólisis y el ciclo de Krebs, una quinasa pasa el fosfato directamente de un sustrato fosforilado al ADP, sin ningún gradiente de protones."
+    "why": "En la glucólisis y el ciclo de Krebs, una quinasa pasa el fosfato directamente de un sustrato fosforilado al ADP, sin ningún gradiente de protones. Necesitar una membrana interna intacta es propio de la fosforilación oxidativa, no de esta."
   },
   {
     "id": "bio3_q1",
@@ -531,7 +533,7 @@
       "La glucólisis se detiene aunque haya glucosa"
     ],
     "correct": 1,
-    "why": "Bloquear el complejo IV detiene la transferencia de electrones al O2 y congela toda la cadena anterior, de modo que los transportadores quedan reducidos como NADH."
+    "why": "Bloquear el complejo IV detiene la transferencia de electrones al O2 y congela toda la cadena anterior, de modo que los transportadores quedan reducidos como NADH. La ATP sintasa no puede acelerarse para compensar: sin flujo de electrones el gradiente de protones se agota."
   },
   {
     "id": "bio3_q2",
@@ -546,7 +548,7 @@
       "El FADH2 no pasa por el bombeo del complejo I"
     ],
     "correct": 3,
-    "why": "El FADH2 entra por el complejo II, que no bombea protones, así que cruzan menos H+ la membrana interna que cuando el NADH entra por el complejo I."
+    "why": "El FADH2 entra por el complejo II, que no bombea protones, así que cruzan menos H+ la membrana interna que cuando el NADH entra por el complejo I. Los dos transportadores ceden un par de electrones, así que su número no explica la diferencia."
   },
   {
     "id": "bio3_q3",
@@ -561,7 +563,7 @@
       "El uso de O2 y el calor caen a cero"
     ],
     "correct": 0,
-    "why": "El desacoplamiento elimina la contrapresión del gradiente de protones, acelera la oxidación del NADH y la reducción del O2, y la energía del gradiente se disipa como calor en lugar de ATP."
+    "why": "El desacoplamiento elimina la contrapresión del gradiente de protones, acelera la oxidación del NADH y la reducción del O2, y la energía del gradiente se disipa como calor en lugar de ATP. Esperar que la respiración se pare lo confunde con el cianuro, que bloquea la cadena en vez de desacoplarla."
   },
   {
     "id": "bio3_q4",
@@ -576,7 +578,7 @@
       "Menos presión parcial de oxígeno en el músculo"
     ],
     "correct": 2,
-    "why": "Mucho ATP y citrato indican reservas de energía abundantes y frenan la glucólisis en la PFK; en cambio, mucho AMP activa la PFK cuando falta ATP."
+    "why": "Mucho ATP y citrato indican reservas de energía abundantes y frenan la glucólisis en la PFK; en cambio, mucho AMP activa la PFK cuando falta ATP. El AMP es la opción tentadora, pero señala el estado contrario de la célula."
   }
 ]</script>
 <script>
@@ -594,6 +596,13 @@
   };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), patch))); } catch (e) {} };
   const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
+  const plainText = node => {
+    const copy = node.cloneNode(true);
+    $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
+    return copy.textContent.trim();
+  };
 
   // Progress badge on a sidebar link ("3/5"), green when complete
   function navBadge(anchor, done, total) {
@@ -1199,7 +1208,7 @@
     $$('details.oral-check').forEach(d => {
       const sum = $('summary', d);
       const ans = $('.oral-ans', d);
-      if (sum && ans) lines.push(`${esc(sum.textContent)}\t${esc(ans.textContent)}\tstudy-guide oral-check`);
+      if (sum && ans) lines.push(`${esc(plainText(sum))}\t${esc(plainText(ans))}\tstudy-guide oral-check`);
     });
     const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/tab-separated-values;charset=utf-8' });
     const url = URL.createObjectURL(blob);

@@ -1,0 +1,142 @@
+<!-- @slot meta -->
+{"lang": "en", "themePreset": "slate-tech", "title": "Backups and the 3-2-1 rule", "topbarMeta": "Unit 4", "storageKey": "eval_backup_en_v1", "sidebarFoot": "Eval · en"}
+
+<!-- @slot hero -->
+<div class="eyebrow">Unit 4</div>
+<h1>Backups and the 3-2-1 rule</h1>
+<p>A disk always fails one day, and the question is what you can recover the morning after. The 3-2-1 rule answers it before the failure happens.</p>
+
+<!-- @slot theory -->
+<section class="card" id="t-backup">
+  <h2 id="h-backup">Block 1 · 01 Backups and the 3-2-1 rule</h2>
+  <span class="src-tag" data-quote="The 3-2-1 rule keeps three copies of the data, on two different types of storage, with one copy off site.">Source: Unit 4</span>
+  <p>A disk always fails one day, and the question is what you can recover the morning after. The 3-2-1 rule answers it before the failure happens.</p>
+  <ol class="step-trace">
+    <li>Make a full backup on Sunday.</li>
+    <li>Save only the daily changes from Monday to Wednesday.</li>
+    <li>On Thursday the disk fails: restore Sunday's copy and then each increment, in order.</li>
+  </ol>
+  <div class="compare-grid">
+    <div class="compare-box bad"><strong>Common mistake</strong>Treating a synchronised folder as a backup: the deletion travels too.</div>
+    <div class="compare-box good"><strong>Right way</strong>Keep an independent copy off site and test that it restores.</div>
+  </div>
+  <div class="key-takeaway"><strong>Key takeaway:</strong> a backup only counts once you have restored it.</div>
+</section>
+
+<!-- @slot practice -->
+<div class="exercise" data-id="types" data-ref="t-backup" data-hint="full or last of any kind?">
+  <strong>Complete the two kinds of backup</strong>
+  <div class="chip-bank"><span class="chip" data-val="differential">differential</span><span class="chip" data-val="incremental">incremental</span></div>
+  <p>Changes since the last full backup: <span class="slot" data-ans="differential"></span></p>
+  <p>Number of copies in the rule: <input class="field" type="text" data-ans="three|3" aria-label="Number of copies in the rule"></p>
+  <button class="btn primary check" type="button">Check</button><div class="feedback"></div>
+</div>
+
+<!-- @slot quiz -->
+[
+ {
+  "id": "n1_q1",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unit 4",
+  "q": "What does the 1 in the 3-2-1 rule stand for?",
+  "options": [
+   "One copy off site",
+   "One copy per working day",
+   "One disk for all the copies",
+   "One full backup a month"
+  ],
+  "correct": 0,
+  "why": "The last digit is the copy kept off site, which survives a fire or a theft. It says nothing about how often copies are made.",
+  "quote": "The 3-2-1 rule keeps three copies of the data, on two different types of storage, with one copy off site."
+ },
+ {
+  "id": "n1_q2",
+  "level": 1,
+  "ref": "t-backup",
+  "src": "Unit 4",
+  "q": "What does an incremental backup save?",
+  "options": [
+   "Changes since the last backup",
+   "Changes since the last full backup",
+   "Every file on the whole disk",
+   "Only files the users deleted"
+  ],
+  "correct": 0,
+  "why": "An increment starts from the last backup of any kind, so it is small. Counting from the last full backup describes a differential one.",
+  "quote": "An incremental backup saves only what has changed since the last backup of any kind."
+ },
+ {
+  "id": "n2_q1",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unit 4",
+  "q": "Full backup on Sunday and increments from Monday to Wednesday. The disk fails on Thursday: what do you need?",
+  "options": [
+   "Full plus the three increments",
+   "Full plus Wednesday's increment",
+   "Only Wednesday's increment file",
+   "The three increments, not the full"
+  ],
+  "correct": 0,
+  "why": "Each increment holds only one day of changes, so the whole chain is needed in order. Using just the last one works with differential backups, not here.",
+  "quote": "To restore incremental backups you need the full backup and every later increment, in order."
+ },
+ {
+  "id": "n2_q2",
+  "level": 2,
+  "ref": "t-backup",
+  "src": "Unit 4",
+  "q": "Full backup on Sunday and differentials from Monday to Wednesday. What do you restore on Thursday?",
+  "options": [
+   "Full plus Wednesday's copy",
+   "Full plus all three daily copies",
+   "Only Wednesday's daily copy",
+   "All three daily copies alone"
+  ],
+  "correct": 0,
+  "why": "Wednesday's differential already holds every change since the full backup. Restoring all three repeats work and confuses it with the incremental chain.",
+  "quote": "A differential backup saves everything that has changed since the last full backup."
+ },
+ {
+  "id": "n3_q1",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unit 4",
+  "q": "Ransomware encrypts a laptop whose only other copy is a synchronised folder. What happens?",
+  "options": [
+   "The damage reaches the cloud",
+   "The cloud keeps a clean copy",
+   "Sync stops when files change",
+   "The 3-2-1 rule is still met"
+  ],
+  "correct": 0,
+  "why": "Synchronising copies every change, including a deletion or an encrypted file. It feels like a second copy, but it is the same one seen from two places.",
+  "quote": "A synchronised folder is not a backup, because a deletion is copied to every device."
+ },
+ {
+  "id": "n3_q2",
+  "level": 3,
+  "ref": "t-backup",
+  "src": "Unit 4",
+  "q": "A company keeps three copies but has never restored one. What is its main risk?",
+  "options": [
+   "Copies that may not restore",
+   "Copies that use too much space",
+   "Too few copies for the rule",
+   "Copies that are made too often"
+  ],
+  "correct": 0,
+  "why": "Without a restore test nobody knows whether the backup works. The number of copies is right, so adding more does not remove the doubt.",
+  "quote": "A backup that has never been restored in a test cannot be trusted."
+ }
+]
+
+<!-- @slot cheat-sheet -->
+<table>
+  <thead><tr><th>Type</th><th>Saves</th><th>To restore</th></tr></thead>
+  <tbody>
+    <tr><td>Incremental</td><td>Changes since the last backup</td><td>Full + every increment</td></tr>
+    <tr><td>Differential</td><td>Changes since the last full backup</td><td>Full + last differential</td></tr>
+  </tbody>
+</table>
