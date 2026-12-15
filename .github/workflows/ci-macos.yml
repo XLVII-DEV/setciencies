@@ -1,0 +1,24 @@
+name: CI macOS
+
+# Separate from CI on purpose: GitHub often has no macOS runner to give ("job was not acquired by Runner") and
+# cancels the job, which turns the whole run red even with continue-on-error. Here that red says nothing about CI.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Run unit tests (Chrome and WebKit)
+        env:
+          REQUIRE_CHROME: "1"
+        run: python -m unittest discover -s tests -v
