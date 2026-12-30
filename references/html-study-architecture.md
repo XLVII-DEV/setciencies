@@ -15,7 +15,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
 - `<h3>` + the code or trace after it stay together. Tables and lists are split by rows; a `<pre>`, `<figure>` or box is never split, so keep each under ~20 lines.
 - The `key-takeaway` is shown right under the title of its card.
 
-**Activity sheets** share the same look, one ink per activity; they scroll as a single sheet. `themePreset` only tints the printed headings.
+**Activity sheets** share the same look, one ink per activity, and are read page by page too. `themePreset` only tints the printed headings.
 
 > **Critical SVG rule**: inside inline `<svg>`, **always** use CSS variables via `style="fill:var(--ink)"`, `style="stroke:var(--border-strong)"`, `style="fill:var(--accent)"`. **Never** use hardcoded `#000`, `#1f2421`, or `black` (invisible in dark mode and rejected by `--strict-guide`).
 

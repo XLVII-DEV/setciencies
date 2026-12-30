@@ -233,6 +233,7 @@ SHARED_SHELL_UI_KEYS = (
     "index", "closeIndex", "skipToContent", "filterPlaceholder", "noMatches",
     "dark", "light", "copy", "copied", "resetAll", "resetAsk", "confirmReset",
     "cancel", "resetDone", "nothingToReset", "start",
+    "page", "of", "prevPage", "nextPage",
 )
 
 ACTIVITIES_UI_DEFAULTS: Dict[str, Dict[str, str]] = {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-neiwEkrVBlVL6sqSt1gWWPpD5i/CsJrh0QH5B6MGVTc='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PwA0ANuAjOZ9WMoRNkcTV3XUgEaj+YRRmXlXzTd+vU4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Activities · ACID Transactions &amp; Concurrency</title>
   <style>
     :root {
@@ -237,6 +237,35 @@
       .solutions-panel { border: 0; padding: 0; background: transparent; }
       pre { border: 0; }
     }
+    /* Pages, as in the study guides: one sheet at a time, turned with the arrows. Screen only, so printing keeps the whole text. */
+    .pager { display: none; }
+    @media screen {
+      body.paged { overflow: clip; }
+      .paged .shell { height: 100dvh; min-height: 0; }
+      .paged .sidebar { height: 100dvh; }
+      .paged .main-col { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 0 12px 12px 0; }
+      body.paged.sidebar-collapsed .main-col { padding-left: 12px; }
+      .paged .content-wrap, body.paged.sidebar-collapsed .content-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0; max-width: none; min-height: 0; margin: 0; padding: 0; background: var(--bg); border-radius: 20px; overflow: clip; }
+      /* It only scrolls when a single block is taller than the window. */
+      .stage { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 28px max(20px, (100% - 820px) / 2) 8px; }
+      .stage:not(.measuring) { display: flex; flex-direction: column; }
+      .stage:not(.measuring) > .sheet-body { flex: none; margin-block: auto; }
+      .stage.measuring { border-bottom: 4px solid transparent; }
+      .measuring, .measuring *, .measuring *::details-content { transition: none !important; }
+      .paged .off { display: none !important; }
+      .paged .card { padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+      .paged .block { gap: 0; }
+      .paged .first { margin-top: 0 !important; border-top: 0; padding-top: 0; }
+      .paged #inici { text-align: center; }
+      .paged #inici .summary-strip { text-align: left; }
+      .paged #inici p { margin-inline: auto; }
+      .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px max(20px, (100% - 820px) / 2) 18px; font-variant-numeric: tabular-nums; }
+      .turn-count { color: var(--ink-muted); font-size: 15px; }
+      .turn { justify-content: center; width: 72px; height: 52px; }
+      .turn .ico { width: 20px; height: 20px; }
+      .turn.turn-next { background: var(--accent); color: var(--on-accent); }
+      .turn:disabled { opacity: 0.4; cursor: default; }
+    }
     @media print {
       :root, html[data-theme], html[data-preset], html[data-preset][data-theme] {
         color-scheme: light;
@@ -250,6 +279,8 @@
       .solutions-panel[hidden] { display: none !important; }
       html, body { background: #ffffff !important; color: #111111 !important; font-size: 13px; line-height: 1.45; }
       .content-wrap { max-width: 100%; padding: 0; gap: 12px; }
+      .stage { display: contents; }
+      .sheet-body { display: grid; gap: 12px; }
       .card { border: 1px solid #cccccc !important; background: #ffffff !important; padding: 14px 16px; }
       .activity, .sol-item, figure.diagram, .callout { break-inside: avoid; }
       pre, code { background: #f4f4f4 !important; font-size: 11px; }
@@ -462,7 +493,7 @@ RETURNING balance;</code></pre>
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "en", "themePreset": "slate-tech", "title": "Activities · ACID Transactions & Concurrency", "topbarMeta": "Databases · Complementary Practice", "companion": "acid.html", "storageKey": "act_acid_en_v1", "sidebarFoot": "Databases · Exam Challenge Set", "ui": {"index": "Contents", "closeIndex": "Close contents", "skipToContent": "Skip to content", "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.", "dark": "Dark mode", "light": "Light mode", "copy": "Copy", "copied": "Copied ✓", "resetAll": "Reset all progress", "resetAsk": "Reset? This cannot be undone.", "confirmReset": "Confirm reset", "cancel": "Cancel", "resetDone": "Progress reset.", "nothingToReset": "Nothing to reset.", "start": "Start", "activities": "Activities", "activitiesEyebrow": "Complementary practice · High effort", "activitiesTitle": "Challenge activities", "approachHint": "How to approach it", "showSolutions": "Possible solutions", "hideSolutions": "Hide solutions", "markDone": "Mark as solved", "markReview": "Needs review", "statusPending": "Pending", "statusDone": "Solved", "statusReview": "To review", "filterAll": "All", "filterPending": "Pending / Review", "noPendingActivities": "No pending or review activities.", "companion": "Study guide"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "en", "themePreset": "slate-tech", "title": "Activities · ACID Transactions & Concurrency", "topbarMeta": "Databases · Complementary Practice", "companion": "acid.html", "storageKey": "act_acid_en_v1", "sidebarFoot": "Databases · Exam Challenge Set", "ui": {"index": "Contents", "closeIndex": "Close contents", "skipToContent": "Skip to content", "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.", "dark": "Dark mode", "light": "Light mode", "copy": "Copy", "copied": "Copied ✓", "resetAll": "Reset all progress", "resetAsk": "Reset? This cannot be undone.", "confirmReset": "Confirm reset", "cancel": "Cancel", "resetDone": "Progress reset.", "nothingToReset": "Nothing to reset.", "start": "Start", "page": "Page", "of": "of", "prevPage": "Previous page", "nextPage": "Next page", "activities": "Activities", "activitiesEyebrow": "Complementary practice · High effort", "activitiesTitle": "Challenge activities", "approachHint": "How to approach it", "showSolutions": "Possible solutions", "hideSolutions": "Hide solutions", "markDone": "Mark as solved", "markReview": "Needs review", "statusPending": "Pending", "statusDone": "Solved", "statusReview": "To review", "filterAll": "All", "filterPending": "Pending / Review", "noPendingActivities": "No pending or review activities.", "companion": "Study guide"}}</script>
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -510,12 +541,12 @@ RETURNING balance;</code></pre>
     if ('inert' in sidebar) sidebar.inert = c;
     backdrop.hidden = c || !mobile.matches;
   };
-  setCollapsed(mobile.matches);
+  setCollapsed(true);  // like the guides: the sheet opens without the index; the button brings it up
   btnIndex.addEventListener('click', () => setCollapsed(!document.body.classList.contains('sidebar-collapsed')));
   $('#btnCloseIndex').addEventListener('click', () => setCollapsed(true));
   backdrop.addEventListener('click', () => setCollapsed(true));
   $$('.nav-link').forEach(a => a.addEventListener('click', () => { if (mobile.matches) setCollapsed(true); }));
-  mobile.addEventListener('change', () => setCollapsed(mobile.matches));
+  mobile.addEventListener('change', () => setCollapsed(true));
 
   const navFilter = $('#navFilter');
   const navEmpty = $('#navEmpty');
@@ -580,15 +611,6 @@ RETURNING balance;</code></pre>
     });
     wrap.append(btn);
   });
-
-  const links = $$('.nav-link');
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
-    });
-  }, { rootMargin: '-18% 0px -65% 0px' });
-  links.forEach(l => { const t = document.getElementById(l.getAttribute('href').slice(1)); if (t) spy.observe(t); });
 
   const srLive = $('#srLive');
   const announce = msg => { srLive.textContent = ''; setTimeout(() => { srLive.textContent = msg; }, 50); };
@@ -721,6 +743,166 @@ RETURNING balance;</code></pre>
   });
 
   syncUI();
+
+  // --- Pages: the cover, the progress sheet, then each activity dealt over as many sheets as it needs ---
+  const main = $('#mainContent');
+  const stage = el('div', { className: 'stage', tabindex: '-1' });
+  const sheetBody = el('div', { className: 'sheet-body' });
+  sheetBody.append(...main.children);
+  stage.append(sheetBody);
+  const arrow = d => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'ico');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+    return svg;
+  };
+  const turnBtn = (dir, label, d) => el('button', { type: 'button', className: `btn turn ${dir > 0 ? 'turn-next' : 'turn-prev'}`, 'aria-label': label, title: label, onclick: () => go(at + dir) }, arrow(d));
+  const prev = turnBtn(-1, UI.prevPage, 'M19 12H5M11 6l-6 6 6 6');
+  const next = turnBtn(1, UI.nextPage, 'M5 12h14M13 6l6 6-6 6');
+  const count = el('span', { className: 'turn-count' });
+  main.append(stage, el('nav', { className: 'pager no-print', 'aria-label': `${UI.prevPage} / ${UI.nextPage}` }, [prev, count, next]));
+  document.body.classList.add('paged');
+
+  const cover = $('#inici');
+  const summary = $('#activitats-head');
+  const list = $('#activitats');
+  const blocksOf = card => Array.from(card.children).flatMap(n => (n.matches('.solutions-panel') && !n.hidden && $('.sol-item', n) ? $$('.sol-item', n) : [n]));
+  let steps = [];
+  let at = 0;
+  let size = '';
+
+  const showSheet = i => {
+    at = Math.min(Math.max(i, 0), steps.length - 1);
+    const step = steps[at];
+    const card = step.root.matches('.activity') ? step.root : null;
+    cover.classList.toggle('off', step.root !== cover);
+    summary.classList.toggle('off', step.root !== summary);
+    list.classList.toggle('off', !card && step.root !== actEmpty);
+    cards.forEach(c => c.classList.toggle('off', c !== card));
+    if (card) {
+      const shown = new Set(step.nodes);
+      blocksOf(card).forEach(n => n.classList.toggle('off', !shown.has(n)));
+      blocksOf(card).forEach(n => n.classList.toggle('first', n === step.nodes[0]));
+      $$('.solutions-panel', card).forEach(p => p.classList.toggle('off', !step.nodes.some(n => p.contains(n))));
+    }
+    // The pager takes the ink of the activity on show.
+    const ink = card ? getComputedStyle(card) : null;
+    ['--accent', '--on-accent'].forEach(v => next.style.setProperty(v, ink ? ink.getPropertyValue(v) : ''));
+    const anchor = card ? card.id : step.root === cover ? 'inici' : 'activitats';
+    $$('.nav-link').forEach(l => {
+      const on = l.getAttribute('href') === '#' + anchor;
+      l.classList.toggle('active', on);
+      if (on) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+    });
+    prev.disabled = at === 0;
+    next.disabled = at === steps.length - 1;
+    count.textContent = `${UI.page} ${at + 1} ${UI.of} ${steps.length}`;
+    stage.scrollTop = 0;
+  };
+
+  // More than 1px over: with browser zoom, rounding alone can read 1px too tall.
+  const tooTall = () => stage.scrollHeight - stage.clientHeight > 1;
+  const deal = card => {
+    const blocks = blocksOf(card);
+    cards.forEach(c => c.classList.toggle('off', c !== card));
+    blocks.forEach(n => n.classList.add('off'));
+    $$('.solutions-panel', card).forEach(p => p.classList.remove('off'));
+    const hints = $$('details:not([open])', card);  // measured open, so opening one never overflows the sheet
+    hints.forEach(d => { d.open = true; });
+    const leaves = [];
+    let leaf = [];
+    const headOnly = () => leaf.every(n => n.matches('.act-head, h2, h3, h4'));
+    blocks.forEach(n => {
+      n.classList.remove('off');
+      if (leaf.length && !headOnly() && tooTall()) {
+        leaf.forEach(x => x.classList.add('off'));
+        leaves.push(leaf);
+        leaf = [];
+      }
+      leaf.push(n);
+    });
+    leaves.push(leaf);
+    hints.forEach(d => { d.open = false; });
+    return leaves.map(nodes => ({ root: card, nodes }));
+  };
+  const paginate = target => {
+    const keep = steps[at];
+    size = stage.clientWidth + 'x' + stage.clientHeight;
+    stage.classList.add('measuring');
+    cover.classList.add('off');
+    summary.classList.add('off');
+    list.classList.remove('off');
+    const shown = cards.filter(c => !c.hidden);
+    steps = [{ root: cover, nodes: [] }, { root: summary, nodes: [] }, ...shown.flatMap(deal), ...(actEmpty.hidden ? [] : [{ root: actEmpty, nodes: [] }])];
+    stage.classList.remove('measuring');
+    let i = -1;
+    const node = target || keep?.nodes[0];
+    if (node) i = steps.findIndex(s => s.root === node || s.nodes.includes(node));
+    if (i < 0 && keep) i = steps.findIndex(s => s.root === keep.root);
+    showSheet(i < 0 ? at : i);
+  };
+  const go = (i, record = true) => {
+    if (i < 0 || i >= steps.length || i === at) return;
+    const dir = Math.sign(i - at);
+    showSheet(i);
+    const root = steps[at].root;
+    if (record) try { history.replaceState(null, '', '#' + (root.id || 'activitats')); } catch (e) {}
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sheetBody.animate?.([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+  };
+  const locate = hash => {
+    const id = hash.slice(1);
+    if (id === 'inici') return 0;
+    if (id === 'activitats') return 1;
+    const node = id && document.getElementById(id);
+    return node ? steps.findIndex(s => s.root === node || s.nodes.some(n => n.contains(node))) : -1;
+  };
+  // Following a link ourselves: the browser's own jump would also scroll a page that embeds this one.
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#"]:not(.skip-link)');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const i = locate(a.getAttribute('href'));
+    if (i < 0) return;
+    e.preventDefault();
+    go(i);
+  });
+  window.addEventListener('hashchange', () => { const i = locate(location.hash); if (i >= 0) go(i, false); });
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const dir = { ArrowRight: 1, ArrowLeft: -1, PageDown: 1, PageUp: -1 }[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    go(at + dir);
+  });
+  let touch = null;
+  stage.addEventListener('touchstart', e => { touch = e.touches.length === 1 && !e.target.closest('pre, table, math') ? e.touches[0] : null; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(e.changedTouches[0].clientY - touch.clientY)) go(at + (dx < 0 ? 1 : -1));
+    touch = null;
+  });
+
+  // Whatever changes which blocks exist deals the pages again.
+  cards.forEach(card => {
+    const toggle = $('.sol-toggle', card);
+    const panel = $('.solutions-panel', card);
+    toggle?.addEventListener('click', () => paginate(panel.hidden ? toggle.closest('.act-footer') : $('.sol-item', panel) || panel));
+  });
+  [btnFilterAll, btnFilterPending, $('[data-confirm]', box)].forEach(b => b.addEventListener('click', () => paginate()));
+  $$('.status-done').forEach(b => b.addEventListener('click', () => { if (filterMode === 'pending') paginate(); }));
+  paginate();
+  const first = locate(location.hash);
+  if (first >= 0) showSheet(first);
+  const remeasure = () => { if (stage.clientWidth + 'x' + stage.clientHeight !== size) paginate(); };
+  let timer = 0;
+  new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(remeasure, 120); }).observe(stage);
+  document.fonts?.ready.then(() => paginate());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) paginate(); });
+  window.addEventListener('pageshow', () => paginate());
 })();
 </script>
 </body>
