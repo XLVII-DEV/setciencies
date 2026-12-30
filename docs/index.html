@@ -62,6 +62,7 @@ nav a { text-decoration: none; padding-block: 8px; color: var(--muted); }
 figure { margin: 0; }
 .shot { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 18px 44px -22px oklch(0.3 0.04 70 / 0.5); }
 :root[data-theme="dark"] .shot { filter: brightness(0.86); }
+:root[data-theme="light"] .ico-sun, :root[data-theme="dark"] .ico-moon { display: none; }
 .sheet { background: var(--paper); border-radius: 24px; padding: clamp(28px, 5vw, 64px); margin-bottom: 28px; scroll-margin-top: 16px; }
 .sheet > h2 { max-width: 18em; }
 .sub { margin-top: 14px; max-width: 40em; color: var(--muted); }
@@ -199,7 +200,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
     <div class="tools" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.aria"><button type="button" class="btn" data-set-lang="en" aria-pressed="true" title="English">EN</button><button type="button" class="btn" data-set-lang="ca" aria-pressed="false" title="Català">CA</button><button type="button" class="btn" data-set-lang="es" aria-pressed="false" title="Castellano">ES</button></div>
   </div>
   <div class="tools">
-    <button type="button" class="btn" id="theme" aria-pressed="false" aria-label="Light or dark" title="Light or dark" data-i18n-attr="aria-label:theme;title:theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <button type="button" class="btn" id="theme" aria-pressed="false" aria-label="Light or dark" title="Light or dark" data-i18n-attr="aria-label:theme;title:theme"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="ico-sun" stroke-linecap="round" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
     <button type="button" class="btn" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-i18n-attr="aria-label:menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
