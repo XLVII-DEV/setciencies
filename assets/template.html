@@ -1864,6 +1864,7 @@
 
   let steps = [];
   let at = 0;
+  let size = '';  // the window the pages were last dealt for
   const stepsOf = sec => sec.leaves.map((nodes, i) => ({
     sec, nodes, i, id: sec.page.id, key: sec.key, hue: sec.page.hue, title: sec.page.title,
     hash: '#' + [sec.page.id, sec.key, i ? i + 1 : ''].filter(Boolean).join('/'),
@@ -1876,6 +1877,7 @@
   const paginate = () => {
     const keep = steps[at];
     const anchor = keep && keep.nodes[keep.nodes.length > 1 && keep.nodes[0].matches('table, ol, ul, section') ? 1 : 0];
+    size = stage.clientWidth + 'x' + stage.clientHeight;
     stage.classList.add('measuring');
     const folded = $$('details:not([open])', stage);  // measured open, so opening one never overflows the sheet
     folded.forEach(d => { d.open = true; });
@@ -2017,7 +2019,8 @@
     flashOpen = false;
     renderFlash(true);
   };
-  const turn = (dir, pointer) => { if (onFlash()) passCard(dir); else go(at + dir, { pointer }); };
+  // Turning first checks the window: pages dealt for another size are dealt again.
+  const turn = (dir, pointer) => { measure(); if (onFlash()) passCard(dir); else go(at + dir, { pointer }); };
 
   const parse = () => {
     let parts = [''];
@@ -2149,19 +2152,19 @@
   sync();
   paginate();
   showSheet(Math.max(locate(), 0));
-  let size = '';
   let timer = 0;
   const measure = () => {
     const box = stage.clientWidth + 'x' + stage.clientHeight;
     if (box === size) return;
     // The on-screen keyboard only takes height away while typing: do not turn the page under the student.
     if (document.activeElement?.matches('.field') && box.split('x')[0] === size.split('x')[0]) return;
-    size = box;
     paginate();
   };
-  size = stage.clientWidth + 'x' + stage.clientHeight;
   new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(measure, 120); }).observe(stage);
   document.fonts?.ready.then(() => paginate());
+  // A tab loading or resting out of sight may have no real height yet, and reports no resize: deal again when it is seen.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) paginate(); });
+  window.addEventListener('pageshow', () => paginate());
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('live')));
 })();
 </script>
