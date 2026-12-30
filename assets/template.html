@@ -2048,6 +2048,15 @@
     const a = e.target.closest?.('a[href^="#"]');
     byPointer = Boolean(a && e.detail);
   }, true);
+  // Following a link ourselves: the browser's own jump to the target also scrolls a page that embeds the guide.
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#"]:not(.skip-link)');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const hash = a.getAttribute('href');
+    try { if (location.hash !== hash) history.pushState(null, '', hash); } catch (err) { return; /* let the browser do it */ }
+    e.preventDefault();
+    route();
+  });
 
   // "See the theory" and "back to the activity": the way back waits in the pager.
   let backTopic = '';
