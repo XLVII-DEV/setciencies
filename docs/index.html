@@ -145,7 +145,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 .panel > p, .leaf p { margin-top: 10px; margin-inline: auto; }
 .flip { display: grid; flex: 1; align-content: center; background: var(--paper); border-radius: 14px; padding: 24px; min-height: 180px; }
 .leaf { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateX(16px); transition: opacity 160ms ease, transform 240ms var(--ease-out), visibility 160ms; }
-.leaf.on { visibility: visible; opacity: 1; transform: none; transition: opacity 240ms ease, transform 240ms var(--ease-out), visibility 0s; }
+.leaf.on { visibility: inherit; opacity: 1; transform: none; transition: opacity 240ms ease, transform 240ms var(--ease-out), visibility 0s; }
 .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-variant-numeric: tabular-nums; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 20px; }
 .chips .btn { background: var(--paper); }
