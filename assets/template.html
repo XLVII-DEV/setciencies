@@ -1780,7 +1780,8 @@
   });
 
   const PARTS = { TABLE: 'tbody > tr', OL: ':scope > li', UL: ':scope > li', SECTION: ':scope > *' };
-  const tooTall = () => stage.scrollHeight > stage.clientHeight;
+  // More than 1px over: with browser zoom (Safari at 125%), rounding alone reads 1px too tall, even for an empty page.
+  const tooTall = () => stage.scrollHeight - stage.clientHeight > 1;
   const deal = sec => {
     sec.managed?.forEach(n => n.classList.remove('off', 'first', 'last'));  // start from the whole text each time
     const managed = new Set();
