@@ -48,7 +48,7 @@
     </div>
   </div>
   <details class="oral-check">
-    <summary>Active Recall: What happens to ATP yield and pH inside the intermembrane space if DNP pokes proton holes in the inner mitochondrial membrane?</summary>
+    <summary>Question: What happens to ATP yield and pH inside the intermembrane space if DNP pokes proton holes in the inner mitochondrial membrane?</summary>
     <div class="oral-ans">Protons leak back into the matrix without passing through ATP synthase, collapsing the H⁺ gradient (pH rises toward matrix pH), stopping oxidative ATP synthesis while electron transport speeds up and releases energy as heat.</div>
   </details>
   <div class="key-takeaway"><strong>Key takeaway:</strong> Oxygen never enters glycolysis or the Krebs cycle directly—it simply clears the Electron Transport Chain so <code>NADH</code> can unload electrons.</div>

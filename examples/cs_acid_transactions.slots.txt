@@ -54,7 +54,7 @@ COMMIT;</code></pre>
     </div>
   </div>
   <details class="oral-check">
-    <summary>Exam Defense: Power is lost 1 ms after the client receives COMMIT confirmation. Are the rows safe?</summary>
+    <summary>Question: Power is lost 1 ms after the client receives COMMIT confirmation. Are the rows safe?</summary>
     <div class="oral-ans">Yes. Thanks to <strong>Durability</strong> and <strong>Write-Ahead Logging (WAL)</strong>, the engine guarantees log records hit non-volatile disk <em>before</em> reporting COMMIT success, allowing crash recovery to redo any un-flushed data pages on restart.</div>
   </details>
   <div class="key-takeaway"><strong>Key takeaway:</strong> Never confuse <em>Atomicity</em> (all-or-nothing execution) with <em>Durability</em> (surviving crashes once committed).</div>

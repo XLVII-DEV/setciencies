@@ -24,30 +24,8 @@
       --accent: #e5a94c; --accent-soft: #2e2414; --on-accent: #1d1b17;
       --ok: #4ade80; --ok-bg: #132c1f; --err: #fb7185; --err-bg: #33161b;
     }
-    html[data-preset="ink-editorial"] {
-      --bg: #fcfaf7; --surface: #ffffff; --surface-low: #f3efe8; --surface-code: #ebe5da;
-      --border: #dcd5c7; --border-strong: #857b68; --ink: #18181b; --ink-muted: #52525b;
-      --accent: #881337; --accent-soft: #ffe4e6; --on-accent: #ffffff;
-    }
-    html[data-preset="ink-editorial"][data-theme="dark"] {
-      --bg: #121214; --surface: #1a1a1e; --surface-low: #242429; --surface-code: #2a2a30;
-      --border: #383842; --border-strong: #71717a; --ink: #f4f4f5; --ink-muted: #a1a1aa;
-      --accent: #fb7185; --accent-soft: #3b131d; --on-accent: #18181b;
-    }
-    html[data-preset="slate-tech"] {
-      --bg: #f6f8fa; --surface: #ffffff; --surface-low: #eaeef2; --surface-code: #e2e8f0;
-      --border: #d0d7de; --border-strong: #6e7781; --ink: #1f2328; --ink-muted: #57606a;
-      --accent: #0f5c73; --accent-soft: #ddf4ff; --on-accent: #ffffff;
-      --font-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    }
-    html[data-preset="slate-tech"][data-theme="dark"] {
-      --bg: #0d1117; --surface: #161b22; --surface-low: #21262d; --surface-code: #262c36;
-      --border: #30363d; --border-strong: #6e7681; --ink: #e6edf3; --ink-muted: #8b949e;
-      --accent: #58a6ff; --accent-soft: #13233a; --on-accent: #0d1117;
-    }
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; transition: background-color 180ms ease, color 180ms ease; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 60; padding: 8px 14px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); font-weight: 600; text-decoration: none; }
@@ -81,9 +59,6 @@
     .nav-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
     .nav-empty { font-size: 13px; margin: 10px 8px 0; }
     .nav-link { display: block; padding: 8px 12px; border-radius: var(--radius); text-decoration: none; color: var(--ink-muted); font-size: 14px; font-weight: 500; border-left: 3px solid transparent; transition: background-color 150ms ease, color 150ms ease; }
-    .nav-badge { float: right; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 18px; background: var(--surface-low); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-    .nav-badge.full { background: var(--ok-bg); color: var(--ok); }
-    .nav-link.sub { padding: 5px 12px 5px 24px; font-size: 13px; font-weight: 400; }
     .nav-link:hover, .nav-link.active { background: var(--surface); color: var(--ink); border-left-color: var(--accent); }
     .sidebar-foot { padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-muted); }
 
@@ -137,7 +112,6 @@
     math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
 
     .exercise { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 14px; background: var(--bg); }
-    .card.ref-flash { outline: 2px solid var(--accent); outline-offset: 4px; transition: outline-color 600ms ease; }
     .exercise > strong:first-child { display: block; margin-bottom: 6px; }
     .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .chip { padding: 6px 12px; background: var(--surface-low); border: 1px solid var(--border-strong); border-radius: var(--radius); font-family: var(--font-mono); font-size: 13px; cursor: grab; user-select: none; }
@@ -149,14 +123,12 @@
     .ex-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
     .ex-ref { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
     .ex-ref-btn { font-size: .9em; }
-    .card .ref-back { margin-top: 12px; }
     .ok { border-style: solid !important; border-color: var(--ok) !important; background: var(--ok-bg) !important; color: var(--ok) !important; }
     .err { border-style: solid !important; border-color: var(--err) !important; background: var(--err-bg) !important; color: var(--err) !important; }
     .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 20px; }
     .feedback.good { color: var(--ok); }
     .feedback.bad { color: var(--err); }
 
-    .block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .reset-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .reset-ask { font-size: 13px; font-weight: 600; color: var(--err); }
     .btn.danger { background: var(--err); border-color: var(--err); color: var(--surface); }
@@ -185,12 +157,10 @@
     .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
     .quiz-opt.picked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
     .quiz-opt:disabled { cursor: default; }
-    .quiz-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .quiz-card:focus { outline: none; }
     .flash-card { border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--bg); padding: 22px; min-height: 170px; display: flex; flex-direction: column; gap: 14px; }
     .flash-front { font-weight: 600; font-size: 17px; }
     .flash-back { padding-top: 12px; border-top: 1px dashed var(--border-strong); }
-    .flash-back:focus { outline: none; }
     .flash-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
     .kbd-help { margin-top: 12px; font-size: 13px; color: var(--ink-muted); }
     .kbd-help summary { cursor: pointer; font-weight: 600; }
@@ -211,7 +181,6 @@
       table { display: block; overflow-x: auto; }
     }
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; }
     }
     @media print {
@@ -221,8 +190,6 @@
         --border: #cccccc; --border-strong: #888888; --ink: #111111; --ink-muted: #444444;
         --accent: #8c5214; --on-accent: #ffffff; --ok: #146c53; --err: #b42318;
       }
-      html[data-preset="ink-editorial"][data-theme] { --accent: #881337; }
-      html[data-preset="slate-tech"][data-theme] { --accent: #0f5c73; }
       .sidebar, .sidebar-backdrop, .topbar, .skip-link, #practica, #autoavaluacio, .copy-btn, .ref-back, .no-print { display: none !important; }
       #teoria, #inici > p { display: none !important; }
       html, body { background: #ffffff !important; color: #111111 !important; font-size: 13px; line-height: 1.45; }
@@ -234,9 +201,495 @@
       th, td { padding: 6px 9px; font-size: 12px; }
       pre, code { background: #f4f4f4 !important; font-size: 11px; }
     }
+
+    /* ===== The book: how the guide looks on screen =====
+       Every sheet fits the window and is turned with the arrows, so nothing scrolls. All text starts on one left edge; tinted boxes
+       hang outside it (--hang) so their text keeps that edge too. Warm yellowish paper and warm dark ink, the same on every page: a
+       topic only changes --h and --c, used in small marks, buttons and the key idea. Green and red are kept for answers.
+       The rules above are the plain page that printing and no-JavaScript readers get. */
+    /* Atkinson Hyperlegible Next, (c) 2020-2024 its Project Authors, SIL Open Font License 1.1 (assets/fonts/OFL.txt) */
+    @font-face {
+      font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-style: normal; font-display: swap;
+      src: url(data:font/woff2;base64,{{FONT_WOFF2}}) format("woff2");
+    }
+    @media screen {
+      /* --- Tokens. --h and --c are the only thing a topic changes. --- */
+      html[data-preset] {
+        --font-body: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", system-ui, sans-serif;
+        --font-serif: var(--font-body);
+        --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+        --radius: 12px; --sidebar-w: 268px; --bar-h: 56px; --col: 800px; --hang: 24px;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+        --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      }
+
+      /* Six topic inks of the same darkness, so none shouts over another. Pages outside a topic use plain ink. */
+      html [data-topic="0"], html[data-topic="0"] { --h: 70; --c: 0.16; }
+      html [data-topic="1"], html[data-topic="1"] { --h: 258; --c: 1; }
+      html [data-topic="2"], html[data-topic="2"] { --h: 58; --c: 0.86; }
+      html [data-topic="3"], html[data-topic="3"] { --h: 345; --c: 1; }
+      html [data-topic="4"], html[data-topic="4"] { --h: 205; --c: 0.66; }
+      html [data-topic="5"], html[data-topic="5"] { --h: 300; --c: 1; }
+      html [data-topic="6"], html[data-topic="6"] { --h: 105; --c: 0.76; }
+      html[data-preset][data-theme="light"], html[data-preset][data-theme="light"] [data-topic] {
+        --accent: oklch(0.44 calc(0.12 * var(--c)) var(--h)); --accent-soft: color-mix(in oklab, var(--accent) 11%, oklch(0.962 0.027 92)); --band: var(--accent); --band-hover: oklch(0.38 calc(0.11 * var(--c)) var(--h));
+        --on-band: oklch(0.975 0.018 92); --on-accent: var(--on-band);
+      }
+      html[data-preset][data-theme="light"] {
+        --ground: oklch(0.925 0.03 90); --bg: oklch(0.962 0.027 92); --surface: var(--bg);
+        --surface-low: oklch(0.932 0.027 90); --surface-code: oklch(0.932 0.027 90);
+        --border: oklch(0.86 0.03 88); --border-strong: oklch(0.58 0.03 80);
+        --ink: oklch(0.27 0.018 70); --ink-muted: oklch(0.45 0.025 75);
+        --ok: oklch(0.44 0.095 150); --ok-bg: oklch(0.925 0.05 135); --err: oklch(0.48 0.145 30); --err-bg: oklch(0.915 0.045 50);
+      }
+      html[data-preset][data-theme="dark"], html[data-preset][data-theme="dark"] [data-topic] {
+        --accent: oklch(0.8 calc(0.09 * var(--c)) var(--h)); --accent-soft: color-mix(in oklab, var(--accent) 13%, oklch(0.238 0.01 75)); --band: var(--accent); --band-hover: oklch(0.85 calc(0.08 * var(--c)) var(--h));
+        --on-band: oklch(0.22 0.02 75); --on-accent: var(--on-band);
+      }
+      html[data-preset][data-theme="dark"] {
+        --ground: oklch(0.2 0.009 75); --bg: oklch(0.238 0.01 75); --surface: var(--bg);
+        --surface-low: oklch(0.28 0.012 75); --surface-code: oklch(0.28 0.012 75);
+        --border: oklch(0.35 0.014 75); --border-strong: oklch(0.6 0.02 75);
+        --ink: oklch(0.88 0.022 88); --ink-muted: oklch(0.71 0.022 85);
+        --ok: oklch(0.79 0.1 150); --ok-bg: oklch(0.31 0.035 150); --err: oklch(0.76 0.1 32); --err-bg: oklch(0.31 0.035 32);
+      }
+
+      /* --- Base --- */
+      html { scrollbar-color: var(--border-strong) transparent; }
+      body { background: var(--ground); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+      body.live { transition: background-color 320ms ease; }
+      ::selection { background: var(--accent); color: var(--on-accent); }
+      input, select, textarea { caret-color: var(--accent); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      [tabindex="-1"]:focus { outline: none; }  /* focus moved by a page turn, not by Tab */
+      h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+      h1 { font-size: 38px; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 18px; }
+      h2 { font-size: 30px; line-height: 1.14; letter-spacing: -0.025em; margin-bottom: 10px; }
+      .whole { white-space: nowrap; }
+      h3 { font-size: 21px; line-height: 1.3; letter-spacing: -0.01em; margin: 0 0 20px; }
+      p { text-wrap: pretty; }
+      p, li { max-width: none; }
+      a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+      code { font-size: 0.86em; padding: 0.12em 0.36em; background: var(--surface-code); border-radius: 5px; }
+      pre { border: 0; background: var(--surface-code); border-radius: var(--radius); padding: 20px var(--hang); font-size: 14.5px; line-height: 1.6; }
+      pre code { font-size: inherit; }
+      .pre-wrap pre { padding-right: 88px; }
+      .copy-btn { top: 12px; right: 12px; height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; font-size: 13px; }
+      .copy-btn:hover { background: var(--surface); }
+
+      /* --- Shell: tinted ground, tabs, sheet --- */
+      .sidebar { background: transparent; border: 0; padding: calc(var(--bar-h) + 28px) 0 20px 16px; }
+      body:not(.live) .sidebar { transition: none; }
+      .sidebar-head { display: none; }
+      .nav-filter { width: calc(100% - 16px); height: 38px; margin: 0 0 12px; border-color: var(--border-strong); border-radius: 10px; font-size: 15px; }
+      .nav-filter.spare:not(.wanted) { display: none; }
+      .nav-list { margin: 0; gap: 2px; }
+      .nav-list li { max-width: none; }
+      .page-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 9px 16px 9px 12px; border-radius: 12px 0 0 12px; text-decoration: none; color: var(--ink-muted); font-size: 15.5px; line-height: 1.3; }
+      .page-link[aria-current] { background: var(--bg); color: var(--ink); font-weight: 700; }
+      .mark { position: relative; flex: none; width: 14px; height: 24px; border-radius: 4px; overflow: hidden; }
+      .mark::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: inherit; }
+      .mark-none::after { display: none; }
+      .mark-fill { position: absolute; inset: 0; background: var(--band); transform: scaleY(0); transform-origin: bottom; transition: transform 420ms var(--ease-out); }
+      .sidebar-foot { border: 0; padding: 12px 12px 0; font-size: 13.5px; }
+      .sidebar-foot .btn:not(.danger) { margin-left: -12px; }
+
+      .main-col { padding: 0 12px 12px 0; }
+      body.sidebar-collapsed .main-col { padding-left: 12px; }
+      .topbar { height: var(--bar-h); padding: 0 6px 0 4px; background: var(--ground); border: 0; }
+      body.live .topbar { transition: background-color 320ms ease; }
+      .topbar .topbar-meta { font-size: 14.5px; font-weight: 400; }
+      body.paged { overflow: clip; }
+      .paged .shell { height: 100dvh; min-height: 0; }
+      .paged .sidebar { height: 100dvh; }
+      .paged .main-col { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+      .paged .content-wrap, body.sidebar-collapsed.paged .content-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0; max-width: none; min-height: 0; margin: 0; padding: 0; background: var(--bg); border-radius: 20px; overflow: clip; }
+      /* The scrollbar only ever shows when a single block is taller than the window. */
+      .stage { min-height: 0; padding: 28px max(calc(var(--hang) + 16px), calc((100% - var(--col)) / 2)) 8px; overflow: hidden auto; overscroll-behavior: contain; }
+      .stage:focus { outline: none; }
+      /* While a page turns, the text going out and the text coming in travel across the same sheet, apart from each other. */
+      body.paged .content-wrap { position: relative; }
+      .turn-ghost { position: absolute; overflow: hidden; pointer-events: none; }
+      /* The cover and the list of topics read from the middle. */
+      .page-home { text-align: center; }
+      .page-home #inici :is(h1, p) { margin-inline: auto; }
+      .page-home #inici .eyebrow { justify-content: center; }
+      .page-home .summary-strip { width: fit-content; max-width: 100%; margin-inline: auto; text-align: left; }
+      /* A sheet that does not fill the window sits in the middle of it, topic tabs and progress included.
+         Not while measuring: pages are dealt in normal flow. */
+      .stage:not(.measuring) { display: flex; flex-direction: column; }
+      .stage:not(.measuring) > .page.on { flex: none; margin-block: auto; }
+      .paged .off { display: none !important; }
+      .paged .first { margin-top: 0 !important; }
+      .paged .last { margin-bottom: 0 !important; }
+      .stage.measuring { border-bottom: 4px solid transparent; }  /* slack for sub-pixel rounding */
+      .measuring, .measuring *, .measuring *::details-content { transition: none !important; }
+      .paged .page:not(.on), .paged .pane:not(.on), .paged .gone { display: none; }
+      .card { background: none; border: 0; border-radius: 0; padding: 0; }
+
+      /* --- Buttons: one filled action, the rest quiet --- */
+      .btn { height: 42px; padding: 0 16px; gap: 9px; border: 0; border-radius: 10px; background: var(--surface-low); font-size: 15px; font-weight: 600; }
+      .btn, .qpip, .chip, .quiz-opt, .level-tab, .band, .copy-btn { transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease; }
+      .btn:active, .qpip:active, .chip:active, .level-tab:active { transform: scale(0.97); }
+      .quiz-opt:active:not(:disabled), .band:active { transform: scale(0.99); }
+      .btn.primary { background: var(--band); color: var(--on-band); }
+      .btn.primary:hover { filter: none; background: var(--band-hover); }
+      .btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+      .btn.danger { background: var(--err); color: var(--bg); }
+      .topbar .btn, .sidebar .btn:not(.danger), .quiz-tools .btn, .reset-ex, .ex-ref-btn, #btnResetPractice { background: transparent; color: var(--ink-muted); }
+      .topbar .btn { color: var(--ink); }
+      #btnTheme { width: 42px; padding: 0; justify-content: center; }
+      #btnTheme .ico { width: 18px; height: 18px; }
+      #themeLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .ico-box { display: inline-grid; flex: none; }
+      .ico-box.flip .ico { transform: scaleX(-1); }
+      .ico { stroke-width: 2; width: 17px; height: 17px; }
+
+      /* --- Cover --- */
+      .eyebrow { margin: 0 0 22px; color: var(--ink-muted); font-size: 14.5px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+      #inici .eyebrow { display: flex; flex-wrap: wrap; gap: 0 18px; }
+      #inici > p { font-size: inherit; }
+      .eyebrow-label { display: none; }
+      #inici .eyebrow-label { display: inline; }
+      .src-tag { padding: 0; margin: 0; background: none; border: 0; color: var(--ink-muted); font-size: 14.5px; font-weight: 400; letter-spacing: 0; }
+      .summary-strip { grid-template-columns: repeat(2, 1fr); gap: 12px 32px; margin-top: 26px; }
+      /* Label column as wide as it needs, and the value beside it; the author may leave the value as bare text */
+      .pill-box { padding: 0; background: none; border: 0; border-radius: 0; font-size: 15.5px; }
+      .pill-label { float: left; min-width: 88px; padding-right: 14px; color: var(--ink-muted); font-size: 15.5px; letter-spacing: 0; text-transform: none; }
+      .cta-row { margin: 32px 0 0; max-width: none; }
+      .cta { height: auto; min-height: 50px; padding: 11px 22px; font-size: 17px; text-decoration: none; white-space: normal; }
+      .toc-title { margin: 56px 0 16px; font-size: 28px; letter-spacing: -0.015em; }
+      .toc-legend { margin: -8px 0 20px; color: var(--ink-muted); font-size: 15.5px; }
+      .bands { display: grid; gap: 8px; margin: 0 calc(-1 * var(--hang)); padding: 0; list-style: none; }
+      .bands li { max-width: none; }
+      .band { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 84px; padding: 16px var(--hang); border-radius: 14px; background: var(--band); color: var(--on-band); text-decoration: none; }
+      .band-title { font-size: 23px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+      .band-side { display: flex; flex: none; align-items: center; gap: 14px; font-size: 15px; font-variant-numeric: tabular-nums; }
+      .band-arrow { transition: transform 200ms var(--ease-out); }
+
+      /* Progress pips: a bar for an exercise, a dot for a question */
+      .pips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+      .pip { width: 9px; height: 9px; border-radius: 5px; background: var(--accent); opacity: 0.24; transition: opacity 200ms ease; }
+      .pip-ex { width: 20px; }
+      .pip.on { opacity: 1; }
+      .band .pip { background: var(--on-band); opacity: 0.34; }
+      .band .pip.on { opacity: 1; }
+
+      /* --- Topic page --- */
+      .topic-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
+      .subtabs { display: flex; gap: 26px; }
+      .subtabs a { padding: 8px 0; color: var(--ink-muted); font-size: 16px; font-weight: 600; text-decoration: none; transition: background-color 150ms ease, color 150ms ease; }
+      .subtabs a[aria-current] { color: var(--accent); text-decoration: underline 2px; text-underline-offset: 7px; }
+      .topic-status { display: inline-flex; align-items: center; gap: 12px; color: var(--ink-muted); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+      .topic-count:empty, .band-count:empty { display: none; }
+
+      .key-takeaway { margin: 0 calc(-1 * var(--hang)) 28px; padding: 18px var(--hang) 20px; border: 0; border-radius: 14px; background: var(--accent-soft); font-size: inherit; line-height: inherit; text-wrap: pretty; }
+      .key-takeaway strong:first-child { display: block; margin-bottom: 2px; color: var(--accent); font-size: inherit; }
+      .key-takeaway code { background: var(--bg); }
+      .card > p { margin-bottom: 20px; }
+      .card > figure.diagram { margin-block: 0 24px; }
+      .card > table { margin-block: 28px; }
+      .card > .pre-wrap, .card > .callout, .card > .compare-grid { margin: 24px calc(-1 * var(--hang)); }
+      .card > .pre-wrap pre { margin: 0; }
+      .card > h3 + .pre-wrap { margin-top: 0; }
+
+      figure.diagram figcaption { max-width: none; text-wrap: pretty; margin-top: 8px; font-size: 15px; line-height: 1.5; }
+      figure.diagram { --surface: var(--accent-soft); }
+
+      table { border: 0; font-variant-numeric: tabular-nums; }
+      th { padding: 0 16px 10px 0; background: none; border-bottom: 1.5px solid var(--ink); font-size: 14.5px; font-weight: 600; }
+      td { padding: 12px 20px 12px 0; font-size: 16px; line-height: 1.5; }
+      td code { overflow-wrap: anywhere; }
+      td:first-child code { white-space: nowrap; }
+
+      .callout, .callout.trap { padding: 20px var(--hang); border: 0; border-radius: 14px; background: var(--surface-low); }
+      .callout.trap { background: var(--err-bg); }
+      .compare-grid { gap: 12px; }
+      .compare-box { padding: 20px var(--hang); border: 0; border-radius: 14px; font-size: 16px; line-height: 1.55; }
+      .compare-box.bad { background: var(--err-bg); }
+      .compare-box.good { background: var(--ok-bg); }
+      .compare-box code, .callout.trap code { background: var(--bg); }
+      .compare-box strong:first-child { margin-bottom: 8px; }
+      .compare-box.bad strong:first-child::before, .compare-box.good strong:first-child::before { width: 19px; height: 19px; border: 0; background: var(--err); color: var(--bg); font-size: 12px; }
+      .compare-box.good strong:first-child::before { background: var(--ok); }
+
+      /* Things to open: worked example and oral checks */
+      details.oral-check { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
+      details.oral-check:last-of-type { border-bottom: 1px solid var(--border); }
+      details.oral-check summary, .kbd-help summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; list-style: none; cursor: pointer; font-size: 17px; font-weight: 600; line-height: 1.4; transition: color 150ms ease; }
+      summary::-webkit-details-marker { display: none; }
+      details.oral-check summary::after, .kbd-help summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 5px 0 0; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 200ms var(--ease-out); }
+      details.oral-check[open] > summary::after, .kbd-help[open] > summary::after { transform: translateY(5px) rotate(225deg); }
+      details.oral-check .oral-ans { margin: 0; padding: 0 0 24px; border: 0; font-size: inherit; }
+      @supports (interpolate-size: allow-keywords) {
+        details.oral-check { interpolate-size: allow-keywords; }
+        details.oral-check::details-content { height: 0; opacity: 0; overflow: clip; transition: height 220ms var(--ease-out), opacity 220ms var(--ease-out), content-visibility 220ms allow-discrete; }
+        details.oral-check[open]::details-content { height: auto; opacity: 1; }
+      }
+      ol.step-trace { grid-template-columns: 1fr 1fr; gap: 18px 36px; margin: 24px 0 0; font-size: 16px; line-height: 1.5; }
+      ol.step-trace > li { padding: 0 0 0 40px; border: 0; border-radius: 0; background: none; }
+      ol.step-trace > li::before { left: 0; top: 0; width: 28px; height: 28px; background: var(--accent-soft); color: var(--accent); font-size: 14.5px; }
+      .turn-middle .ref-back { background: var(--accent-soft); color: var(--accent); }
+      .turn-middle:has(.ref-back) .turn-count { display: none; }
+
+      /* --- Exercises --- */
+      .pane > p { color: var(--ink-muted); margin-bottom: 18px; font-size: 16px; }
+      .pane > p kbd, .pane > p code { color: var(--ink); }
+      .exercise { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+      .exercise > strong:first-child { margin-bottom: 20px; font-size: 22px; line-height: 1.25; letter-spacing: -0.015em; }
+      .exercise p { max-width: none; margin-bottom: 14px; line-height: 2.7; }
+      .chip-bank { gap: 10px; margin: 0 0 20px; }
+      .chip { padding: 9px 16px; border: 0; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 600; line-height: 1.4; }
+      .chip.selected { background: var(--band); color: var(--on-band); }
+      .chip.used:not(.selected) { opacity: 1; background: transparent; color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--border); }
+      .chip-ghost { position: fixed; z-index: 60; margin: 0; background: var(--band); color: var(--on-band); pointer-events: none; }
+      .slot, .field { height: 42px; border: 1.5px solid var(--border-strong); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 15px; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+      .slot { min-width: 132px; justify-content: center; padding: 0 14px; border-style: dashed; cursor: pointer; line-height: 1; }
+      .slot:not(:empty) { border-style: solid; }
+      .slot.landing { color: transparent; }
+      .exercise:has(.chip.selected) .slot:empty { border-color: var(--accent); background: var(--accent-soft); }
+      .slot.over { border-color: var(--accent); background: var(--accent-soft); }
+      .field { padding: 0 14px; margin-inline: 4px; }
+      .field:focus { border-color: var(--accent); }
+      .field::placeholder { color: var(--ink-muted); opacity: 1; }
+      .ex-actions { gap: 4px; margin-top: 22px; }
+      .feedback { min-height: 0; margin-top: 16px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+      .feedback:not(:empty) { margin-inline: calc(-1 * var(--hang)); padding: 14px var(--hang); border-radius: 12px; }
+      .feedback.good:not(:empty) { background: var(--ok-bg); }
+      .feedback.bad:not(:empty) { background: var(--err-bg); color: var(--ink); }
+      .ex-ref { margin: 14px 0 0; padding: 0; border: 0; }
+      .ex-actions .ex-ref { margin: 0 0 0 auto; }
+      .ex-actions .ex-ref-btn { margin: 0 -16px 0 0; }
+      .ex-ref-btn { height: auto; min-height: 42px; margin-left: -16px; padding: 8px 16px; font-size: 15px; text-align: left; white-space: normal; }
+
+      /* --- Self-assessment --- */
+      .quiz-toolbar { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 28px 0 0; }
+      .level-tabs { display: grid; grid-template-columns: repeat(4, auto); gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-low); }
+      .level-tab, .level-tab.mock { min-height: 42px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; font-family: var(--font-body); font-size: 15px; line-height: 1.25; }
+      .level-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+      .quiz-actions { gap: 4px; margin-left: -14px; }
+      .quiz-actions .btn:not([aria-pressed="true"]) { background: transparent; color: var(--ink-muted); }
+      .quiz-actions .btn { padding: 0 14px; }
+      .exam-bar { display: none; }
+      .is-exam .exam-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 calc(-1 * var(--hang)) 20px; padding: 8px 8px 8px var(--hang); border-radius: 14px; background: var(--accent); }
+      .exam-bar .quiz-timer { color: var(--on-accent); font-size: 17px; gap: 9px; }
+      .exam-bar .btn.primary { background: var(--bg); color: var(--ink); }
+      .quiz-pips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 32px; }
+      .qpip { width: 38px; height: 38px; padding: 0; border: 0; border-radius: 10px; background: var(--surface-low); color: var(--ink-muted); font: 600 15px/1 var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
+      .qpip[data-state="good"] { background: var(--ok); color: var(--bg); }
+      .qpip[data-state="bad"] { background: var(--err-bg); color: var(--err); box-shadow: inset 0 0 0 1.5px var(--err); }
+      .qpip[data-state="set"] { background: var(--accent); color: var(--on-accent); }
+      /* The question on screen: a ring that reads over any of the states above. */
+      .qpip[aria-current] { outline: 2.5px solid var(--ink); outline-offset: 2px; color: var(--ink); font-weight: 800; }
+      .qpip[aria-current][data-state="good"], .qpip[aria-current][data-state="set"] { color: var(--bg); }
+      .qpip[aria-current][data-state="bad"] { color: var(--err); }
+      .quiz-score { margin: 0 0 8px; font-size: 14.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
+      .is-fresh .quiz-score { display: none; }
+      .is-flash .quiz-score { margin: 0 0 14px; line-height: 42px; }
+      .close-flash { float: right; }
+
+      .quiz-card { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+      .quiz-head { gap: 20px; margin-bottom: 22px; }
+      .quiz-q { font-size: 21px; line-height: 1.38; letter-spacing: -0.005em; text-wrap: pretty; }
+      .quiz-head .src-tag { flex: none; }
+      .quiz-head .src-tag::before { content: ""; display: inline-block; width: 8px; height: 14px; margin-right: 8px; border-radius: 2.5px; background: var(--band); box-shadow: inset 0 0 0 1px var(--accent); vertical-align: -1.5px; }
+      .quiz-opt { min-height: 54px; padding: 13px var(--hang); border: 1px solid var(--border); border-radius: 11px; background: var(--bg); font-size: 17px; line-height: 1.4; }
+      .quiz-opts { grid-template-columns: 1fr; margin-inline: calc(-1 * var(--hang)); }
+      .quiz-opt.picked { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+      .quiz-opt.ok, .quiz-opt.err { font-weight: 600; }
+      .quiz-opt:disabled:not(.ok, .err) { color: var(--ink-muted); }
+      .quiz-why { margin-top: 16px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 17px; line-height: 1.55; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+      @starting-style { .quiz-why:not([hidden]) { opacity: 0; transform: translateY(-6px); } }
+      .quiz-quote { margin: 10px 0 0; padding: 0; border: 0; color: var(--ink-muted); }
+      .quiz-why .ex-ref { margin-top: 4px; }
+      .quiz-why .ex-ref-btn { color: var(--accent); }
+      .quiz-tools { display: flex; flex-wrap: wrap; gap: 4px; margin: 28px 0 0 -16px; }
+      .is-exam .quiz-tools { display: none; }
+
+      .exam-report { margin: 0 calc(-1 * var(--hang)); padding: 26px var(--hang); border: 0; border-radius: 16px; background: var(--surface-low); font-size: 16px; }
+      .exam-report:focus { outline: none; }
+      .exam-report h3 { margin-bottom: 16px; font-size: 21px; }
+      .exam-report .ex-ref { margin: 0; }
+      .exam-report td { padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 0; }
+
+      #quizHost { position: relative; clear: both; }
+      .flash-card { position: relative; z-index: 1; min-height: 330px; margin: 0 calc(-1 * var(--hang)) 26px !important; padding: 32px var(--hang) 28px; gap: 20px; border: 0; border-radius: 20px; background: var(--accent-soft); }
+      .flash-card::before, .flash-card::after { content: ""; position: absolute; z-index: -1; left: 18px; right: 18px; bottom: -9px; height: 40px; border-radius: 0 0 18px 18px; background: color-mix(in oklch, var(--accent) 20%, var(--bg)); clip-path: inset(31px 0 0 0 round 0 0 18px 18px); }
+      .flash-card::after { left: 38px; right: 38px; bottom: -18px; background: color-mix(in oklch, var(--accent) 11%, var(--bg)); }
+      .flash-front { font-size: 22px; font-weight: 700; line-height: 1.28; letter-spacing: -0.018em; text-wrap: balance; }
+      .flash-back { padding: 0; border: 0; font-size: 17px; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+      @starting-style { .flash-back { opacity: 0; transform: translateY(8px); } }
+      .flash-back strong { color: var(--accent); font-size: 18px; }
+      .flash-back p { margin: 8px 0 0; }
+      .flash-back code { background: var(--bg); }
+      .flash-actions .btn:not(.primary) { background: var(--bg); }
+      .flash-gone { position: absolute; z-index: 2; top: 0; left: 0; right: 0; pointer-events: none; }
+      .flash-gone::before, .flash-gone::after { display: none; }
+
+      .kbd-help { margin-top: 20px; }
+      .kbd-help summary { display: inline-flex; justify-content: flex-start; gap: 10px; padding: 8px 0; color: var(--ink-muted); font-size: 15px; }
+      .kbd-help summary::after { width: 7px; height: 7px; border-color: currentColor; }
+      .kbd-help ul { gap: 10px; font-size: 15px; }
+      kbd { padding: 2px 7px; border: 0; border-radius: 5px; background: var(--surface-code); font-size: 13px; }
+
+      /* --- The page turn: one bar, always in the same place, on the text column --- */
+      .pager { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 8px max(calc(var(--hang) + 16px), calc((100% - var(--col)) / 2)) 16px; }
+      .turn { display: grid; place-items: center; width: 64px; height: 48px; padding: 0; border: 0; border-radius: 14px; background: var(--accent-soft); color: var(--accent); cursor: pointer; transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, opacity 150ms ease; }
+      .turn-next { background: var(--band); color: var(--on-band); }
+      .turn .ico { width: 22px; height: 22px; }
+      .turn:active:not(:disabled) { transform: scale(0.97); }
+      .turn:disabled { background: var(--surface-low); color: var(--ink-muted); opacity: 0.5; cursor: default; }
+      .turn-middle { justify-self: center; color: var(--ink-muted); font-size: 16px; font-variant-numeric: tabular-nums; }
+      .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+      .sheet-head h2 { margin: 0; }
+
+      @media (hover: hover) and (pointer: fine) {
+        .page-link:not([aria-current]):hover { background: color-mix(in oklch, var(--bg) 55%, transparent); color: var(--ink); }
+        .btn:not(.primary, .danger, [aria-pressed="true"]):hover { background: var(--accent-soft); color: var(--ink); filter: none; }
+        .topbar .btn:hover { background: color-mix(in oklch, var(--bg) 60%, transparent); }
+        .band:hover { background: var(--band-hover); }
+        .band:hover .band-arrow, .cta:hover .ico-box { transform: translateX(4px); }
+        .turn-next:hover:not(:disabled) { background: var(--band-hover); }
+        .turn-prev:hover:not(:disabled) { background: color-mix(in oklch, var(--accent) 18%, var(--bg)); }
+        .cta .ico-box { transition: transform 200ms var(--ease-out); }
+        .subtabs a:not([aria-current]):hover, .level-tab:not([aria-selected="true"]):hover { color: var(--ink); }
+        .level-tab:not([aria-selected="true"]):hover { background: var(--bg); }
+        .chip:not(.selected, .chip-ghost):hover { background: color-mix(in oklch, var(--accent) 18%, var(--bg)); color: var(--accent); }
+        .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+        details.oral-check summary:hover { color: var(--accent); }
+      }
+      @media (hover: none) {
+        .chip:not(.selected, .used):hover { background: var(--accent-soft); color: var(--accent); }
+        .quiz-opt:hover:not(:disabled, .picked) { border-color: var(--border); background: var(--bg); }
+      }
+
+      @media (min-width: 1600px) {
+        html[data-preset] { --col: 900px; }
+        body { font-size: 18px; }
+      }
+
+      /* --- Short laptop windows: a little denser, so exercises and questions still fit whole --- */
+      @media (min-width: 861px) and (max-height: 740px) {
+        body { font-size: 16.5px; }
+        h1 { font-size: 34px; }
+        h2 { font-size: 28px; }
+        .stage { padding-top: 20px; }
+        .pager { padding-block: 4px 10px; }
+        .turn { height: 44px; }
+        .topic-bar { margin-bottom: 12px; }
+        .pane > p { margin-bottom: 10px; font-size: 16px; }
+        .exercise > strong:first-child { margin-bottom: 12px; font-size: 20px; }
+        .exercise p { margin-bottom: 4px; line-height: 2.5; }
+        .chip-bank { margin-bottom: 8px; }
+        .chip { padding-block: 6px; }
+        .slot, .field { height: 36px; }
+        .ex-actions { margin-top: 12px; }
+        .feedback { margin-top: 10px; }
+        .quiz-pips { margin-bottom: 18px; }
+        .quiz-q { font-size: 19px; }
+        .quiz-head { margin-bottom: 14px; }
+        .quiz-opts { grid-template-columns: 1fr 1fr; }
+        .exam-bar { margin-bottom: 12px !important; }
+      }
+
+      /* --- Small screens --- */
+      @media (max-width: 860px) {
+        html[data-preset] { --hang: 16px; }
+        body { font-size: 17px; }
+        h1 { font-size: 30px; }
+        h2 { font-size: 26px; }
+        .sidebar { z-index: 40; width: min(300px, 86vw); background: var(--ground); transition: transform 320ms var(--ease-drawer), visibility 320ms; }
+        body.sidebar-collapsed .sidebar { margin-left: 0; opacity: 1; transform: translateX(-100%); transition: transform 240ms var(--ease-drawer), visibility 240ms; }
+        .close-sidebar.btn { width: 42px; height: 42px; margin-right: 6px; justify-content: center; }
+        .main-col, body.sidebar-collapsed .main-col { padding: 0; }
+        .topbar { padding: 0 8px; }
+        .paged .content-wrap, body.sidebar-collapsed.paged .content-wrap { border-radius: 20px 20px 0 0; }
+        .stage { padding: 24px calc(var(--hang) + 8px) 12px; }
+        .pager { padding: 10px calc(var(--hang) + 8px) max(14px, env(safe-area-inset-bottom)); }
+        ol.step-trace { grid-template-columns: 1fr; }
+        .ex-actions .ex-ref { margin-left: -16px; }
+        .quiz-q { font-size: 20px; }
+        .exercise > strong:first-child { font-size: 21px; }
+        .band { display: grid; grid-template-columns: 1fr; padding: 20px; }
+        .band-title { font-size: 21px; }
+        .band-side { width: 100%; }
+        .band-arrow { margin-left: auto; }
+        .topic-bar { margin-bottom: 20px; }
+        figure.diagram { overflow-x: auto; }
+        figure.diagram svg { min-width: 540px; }
+        figure.diagram figcaption { position: sticky; left: 0; }
+        .level-tabs { grid-template-columns: 1fr 1fr; }
+        .sidebar { padding-top: 14px; }
+        .sidebar-head { display: flex; border: 0; padding: 0 0 14px 12px; font-size: 16px; }
+        .page-link { min-height: 48px; }
+        .quiz-actions { margin-inline: -14px; gap: 0; }
+        .quiz-head { display: block; }
+        .quiz-head .src-tag { display: block; margin-top: 4px; }
+        .qpip { width: 42px; height: 42px; }
+        .flash-card { min-height: 300px; padding: 26px var(--hang) 22px; }
+        .flash-front { font-size: 20px; }
+        .summary-strip { grid-template-columns: 1fr; }
+        .exam-report { padding: 22px 20px; }
+        #xuleta table:not(.stacks) td { min-width: 150px; }
+        .stacks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .stacks, .stacks tbody { display: block; }
+        .stacks tr { display: block; padding: 20px 0; border-top: 1px solid var(--border); }
+        .stacks tr:first-child { padding-top: 4px; border-top: 0; }
+        .stacks td { display: block; padding: 0; border: 0; }
+        .stacks td:first-child { margin-bottom: 8px; font-size: 18px; font-weight: 700; }
+        .stacks td:first-child code { padding-left: 0; background: none; font-size: 1em; }
+        .stacks td:nth-child(n + 3) { margin-top: 8px; color: var(--ink-muted); }
+        .stacks td:nth-child(n + 3)::before { content: attr(data-label) ": "; color: var(--ink); font-weight: 600; }
+      }
+
+      /* Reduced motion: state changes keep their colour and fade, nothing travels. */
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active, .qpip:active, .chip:active, .level-tab:active, .quiz-opt:active:not(:disabled), .band:active, .turn:active:not(:disabled) { transform: none; }
+        .band:hover .band-arrow, .cta:hover .ico-box { transform: none; }
+      }
+
+      /* --- Study look: tone and hairlines separate, colour only marks the topic --- */
+      /* The first page: the title is the one big thing. */
+      #inici h1 { margin-bottom: 26px; font-size: 68px; font-weight: 800; line-height: 1; letter-spacing: -0.038em; }
+      #inici > p { max-width: 700px; font-size: 18px; }
+
+      /* Fewer filled shapes: tone and hairlines separate, colour does not. */
+      .band { min-height: 58px; padding: 10px var(--hang); border-radius: 10px; background: none; color: var(--ink); }
+      .bands { gap: 0; }
+      .bands li + li { border-top: 1px solid var(--border); }
+      .band-title { font-size: 19px; font-weight: 600; }
+      .band-title::before { content: ""; display: inline-block; width: 8px; height: 20px; margin-right: 14px; border-radius: 3px; background: var(--accent); vertical-align: -3px; }
+      .band .pip { background: var(--accent); }
+      .band-side { color: var(--ink-muted); }
+      .callout.trap, .compare-box.bad, .compare-box.good { background: var(--surface-low); }
+      .key-takeaway code, .callout code, .callout.trap code, .compare-box code { background: var(--bg); }
+      .chip { background: var(--surface-low); color: var(--ink); }
+      .turn-prev { background: var(--surface-low); color: var(--ink); }
+      .quiz-opt { background: transparent; border-color: color-mix(in oklch, var(--border-strong) 55%, var(--border)); }
+      .quiz-opt.ok { background: var(--ok-bg); border-color: var(--ok) !important; }
+      .quiz-opt.err { background: var(--err-bg); border-color: var(--err) !important; }
+      .quiz-head .src-tag::before { width: 6px; background: var(--accent); box-shadow: none; }
+      .mark { width: 8px; height: 20px; border-radius: 3px; }
+      .mark::after { border: 1.5px solid var(--accent); }
+      @media (hover: hover) and (pointer: fine) {
+        .band:hover { background: var(--surface-low); }
+        .turn-prev:hover:not(:disabled) { background: var(--border); }
+        .chip:not(.selected, .chip-ghost):hover { background: var(--border); color: var(--ink); }
+      }
+      @media (min-width: 861px) and (max-height: 740px) { #inici h1 { margin-bottom: 18px; font-size: 52px; } #inici > p { font-size: 16.5px; } }
+      @media (min-width: 861px) and (max-width: 1140px) { #inici h1 { font-size: 46px; } }
+      @media (max-width: 860px) { #inici h1 { margin-bottom: 16px; font-size: 38px; } #inici > p { font-size: 16px; } .band { padding-block: 12px; } }
+    }
+
+    /* Paper gets the cover and the cheat-sheet only, as the production template does. */
+    @media print {
+      .page-topic, .page-review, .page-mock, .page-home > :not(#inici), .print-btn, .pager { display: none !important; }
+      .stage { opacity: 1 !important; transform: none !important; }  /* printing in the middle of a page turn */
+    }
   </style>
 </head>
-<body>
+<body class="sidebar-collapsed">
 <a class="skip-link" href="#mainContent">{{ui.skipToContent}}</a>
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="{{ui.index}}">
@@ -253,7 +706,7 @@
       </nav>
       <p class="muted nav-empty" id="navEmpty" hidden>{{ui.noMatches}}</p>
     </div>
-    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">{{ui.resetAll}}</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">{{ui.resetAsk}}</span><button class="btn danger" type="button" data-confirm>{{ui.confirmReset}}</button><button class="btn" type="button" data-cancel>{{ui.cancel}}</button></span></div></div>{{SIDEBAR_FOOT}}</div>
+    <div class="sidebar-foot"><div class="sidebar-reset"><div class="reset-group no-print"><button class="btn" type="button" id="btnResetPractice">{{ui.resetPractice}}</button><span class="reset-group" id="resetPracticeConfirm" role="group" aria-labelledby="resetPracticeAsk" hidden><span class="reset-ask" id="resetPracticeAsk">{{ui.resetAsk}}</span><button class="btn danger" type="button" data-confirm>{{ui.confirmReset}}</button><button class="btn" type="button" data-cancel>{{ui.cancel}}</button></span></div><div class="reset-group no-print"><button class="btn" type="button" id="btnResetAll">{{ui.resetAll}}</button><span class="reset-group" id="resetAllConfirm" role="group" aria-labelledby="resetAllAsk" hidden><span class="reset-ask" id="resetAllAsk">{{ui.resetAsk}}</span><button class="btn danger" type="button" data-confirm>{{ui.confirmReset}}</button><button class="btn" type="button" data-cancel>{{ui.cancel}}</button></span></div></div>{{SIDEBAR_FOOT}}</div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
@@ -283,10 +736,7 @@
 
       <section class="card" id="practica">
         <div class="eyebrow">{{ui.practiceEyebrow}}</div>
-        <div class="block-head">
-          <h2>{{ui.practiceTitle}}</h2>
-          <div class="reset-group no-print"><button class="btn" type="button" id="btnResetPractice">{{ui.resetPractice}}</button><span class="reset-group" id="resetPracticeConfirm" role="group" aria-labelledby="resetPracticeAsk" hidden><span class="reset-ask" id="resetPracticeAsk">{{ui.resetAsk}}</span><button class="btn danger" type="button" data-confirm>{{ui.confirmReset}}</button><button class="btn" type="button" data-cancel>{{ui.cancel}}</button></span></div>
-        </div>
+        <h2>{{ui.practiceTitle}}</h2>
 <!-- @slot-begin:practica -->
 {{slot.practica}}
 <!-- @slot-end:practica -->
@@ -296,7 +746,7 @@
         <div class="eyebrow">{{ui.quizEyebrow}}</div>
         <h2>{{ui.quizTitle}}</h2>
         <div class="quiz-toolbar">
-          <div class="level-tabs" role="tablist" aria-label="{{ui.quizTitle}}">
+          <div class="level-tabs" role="tablist" aria-orientation="vertical" aria-label="{{ui.quizTitle}}">
             <button class="level-tab" type="button" role="tab" data-lvl="1" aria-selected="true" aria-controls="quizHost">{{ui.level1}}</button>
             <button class="level-tab" type="button" role="tab" data-lvl="2" aria-selected="false" aria-controls="quizHost" tabindex="-1">{{ui.level2}}</button>
             <button class="level-tab" type="button" role="tab" data-lvl="3" aria-selected="false" aria-controls="quizHost" tabindex="-1">{{ui.level3}}</button>
@@ -315,7 +765,7 @@
         <div class="quiz-score" id="quizScore" aria-live="polite"></div>
         <div class="exam-report" id="examReport" tabindex="-1" hidden></div>
         <div id="quizHost" role="tabpanel"></div>
-        <details class="kbd-help no-print" id="kbdHelp"><summary>{{ui.shortcuts}}</summary><ul><li><kbd>1</kbd>–<kbd>4</kbd> {{ui.keyPick}}</li><li><kbd>→</kbd> <kbd>←</kbd> {{ui.keyMove}}</li><li><kbd>1</kbd> <kbd>2</kbd> {{ui.keyFlash}}</li><li><kbd>/</kbd> {{ui.keyFilter}}</li><li><kbd>?</kbd> {{ui.keyHelp}}</li></ul></details>
+        <details class="kbd-help no-print" id="kbdHelp"><summary>{{ui.shortcuts}}</summary><ul><li><kbd>1</kbd>–<kbd>4</kbd> {{ui.keyPick}}</li><li><kbd>←</kbd> <kbd>→</kbd> {{ui.keyPage}}</li><li><kbd>↑</kbd> <kbd>↓</kbd> {{ui.keyTab}}</li><li><kbd>1</kbd> <kbd>2</kbd> {{ui.keyFlash}}</li><li><kbd>/</kbd> {{ui.keyFilter}}</li><li><kbd>?</kbd> {{ui.keyHelp}}</li></ul></details>
         <div class="sr-only" id="srLive" aria-live="polite"></div>
       </section>
 
@@ -355,44 +805,14 @@
     return copy.textContent.trim();
   };
 
-  // Progress badge on a sidebar link ("3/5"), green when complete
-  function navBadge(anchor, done, total) {
-    const link = $(`.nav-link[href="#${anchor}"]`);
-    if (!link || !total) return;
-    let b = $('.nav-badge', link);
-    if (!b) { b = el('span', { className: 'nav-badge' }); link.append(b); }
-    b.textContent = `${done}/${total}`;
-    b.classList.toggle('full', done === total);
-  }
-
-  // Row with a button that jumps to a Block 1 theory card (by id) and leaves a "back" button there,
-  // returning to `origin` (a practice exercise or a quiz question). null when the card does not exist.
-  const scrollMode = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-  function theoryLink(refId, origin) {
+  // Button that opens a Block 1 theory card (by id); the pager then offers the way back. null when the card does not exist.
+  let openTheory = () => {};  // set by the pages, at the end
+  function theoryLink(refId) {
     const refCard = refId ? document.getElementById(refId) : null;
     if (!refCard) return null;
     const h2 = refCard.querySelector('h2');
-    const label = '↑ ' + UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
-    const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, 'aria-controls': refCard.id });
-    refBtn.addEventListener('click', () => {
-      refCard.scrollIntoView({ behavior: scrollMode(), block: 'start' });
-      const h = refCard.querySelector('h2') || refCard;
-      h.tabIndex = -1;
-      h.focus({ preventScroll: true });  // keyboard / screen-reader users land on the card too
-      refCard.classList.add('ref-flash');
-      setTimeout(() => refCard.classList.remove('ref-flash'), 1600);
-      let back = refCard.querySelector('.ref-back');
-      if (!back) {
-        back = el('button', { type: 'button', className: 'btn ref-back', text: '↓ ' + UI.backToActivity });
-        refCard.append(back);
-      }
-      back.onclick = () => {
-        origin.scrollIntoView({ behavior: scrollMode(), block: 'center' });
-        if (!origin.hasAttribute('tabindex')) origin.tabIndex = -1;
-        origin.focus({ preventScroll: true });
-        back.remove();
-      };
-    });
+    const label = UI.goTheory + (h2 ? ' · ' + h2.textContent.trim() : '');
+    const refBtn = el('button', { type: 'button', className: 'btn ex-ref-btn', text: label, onclick: () => openTheory(refCard.id) });
     return el('div', { className: 'ex-ref' }, refBtn);
   }
 
@@ -419,13 +839,13 @@
     if ('inert' in sidebar) sidebar.inert = c;
     backdrop.hidden = c || !mobile.matches;
   };
-  setCollapsed(mobile.matches);
+  setCollapsed(true);  // the guide opens without the index; the button brings it up
   btnIndex.addEventListener('click', () => setCollapsed(!document.body.classList.contains('sidebar-collapsed')));
   $('#btnCloseIndex').addEventListener('click', () => setCollapsed(true));
   backdrop.addEventListener('click', () => setCollapsed(true));
   $$('.nav-link').forEach(a => a.addEventListener('click', () => { if (mobile.matches) setCollapsed(true); }));
   // Crossing the breakpoint (rotate/resize) must never leave the mobile backdrop blocking the page
-  mobile.addEventListener('change', () => setCollapsed(mobile.matches));
+  mobile.addEventListener('change', () => setCollapsed(true));
 
   const navFilter = $('#navFilter');
   const navEmpty = $('#navEmpty');
@@ -493,16 +913,6 @@
     wrap.append(btn);
   });
 
-  // Scroll-spy over full target cards/sections
-  const links = $$('.nav-link');
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
-    });
-  }, { rootMargin: '-18% 0px -65% 0px' });
-  links.forEach(l => { const t = document.getElementById(l.getAttribute('href').slice(1)); if (t) spy.observe(t); });
-
   // Block 2 · exercises (.chip[data-val] + .slot[data-ans] | input/select[data-ans]) + auto Reset + Enter key
   let picked = null;
   let dragged = null;  // chip being dragged: drops only accept chips of their own exercise, never free text
@@ -555,7 +965,6 @@
     delete practiceState[k];
   });
   if (legacy.length) savePractice();
-  const practiceProgress = () => navBadge('practica', exKeys.filter(k => practiceState[k]?.done).length, exercises.length);
   const practiceResets = [];  // one clear-the-DOM function per exercise; callers save once
   exercises.forEach((ex, exIdx) => {
     const exKey = exKeys[exIdx];
@@ -607,7 +1016,6 @@
     function remember(done) {
       practiceState[exKey] = { slots: slots.map(x => x.textContent), inputs: inputs.map(x => x.value), done };
       savePractice();
-      practiceProgress();
     }
     const btn = $('.check', ex);
     const fb = $('.feedback', ex);
@@ -646,8 +1054,9 @@
     inputs.forEach(inp => {
       if (inp.tagName === 'INPUT') inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); validate(); } });
       const keep = () => { inp.classList.remove('ok', 'err'); remember(false); };
-      inp.addEventListener('input', keep);  // C10: typing is saved even if the page reloads before blur
-      inp.addEventListener('change', keep);
+      // C10: typing is saved on every keystroke. Text fields skip `change`: it fires late, on blur, and would mark an
+      // exercise solved with Enter as unsolved again.
+      inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', keep);
     });
     // Restore saved answers (ignored if the exercise changed shape since they were saved)
     const prevState = practiceState[exKey];
@@ -663,14 +1072,12 @@
     const actions = el('div', { className: 'ex-actions' });
     btn.parentNode.insertBefore(actions, btn);
     const resetBtn = el('button', { type: 'button', className: 'btn reset-ex', text: UI.resetEx });
-    resetBtn.addEventListener('click', () => { clearEx(); savePractice(); practiceProgress(); });
+    resetBtn.addEventListener('click', () => { clearEx(); savePractice(); });
     actions.append(btn, resetBtn);
     // Link back to the related Block 1 theory card (.exercise[data-ref="t-..."])
-    const refRow = theoryLink(ex.dataset.ref, ex);
-    if (refRow) ex.append(refRow);
+    const refRow = theoryLink(ex.dataset.ref);
+    if (refRow) actions.append(refRow);
   });
-
-  practiceProgress();
 
   // Block 3 · 3-level quiz, persistent answers, active error retry, timed exam mode & 1-click Anki (.tsv) export
   const QUIZ = JSON.parse($('#quiz-data').textContent);
@@ -822,7 +1229,7 @@
       ]);
       table.append(tr);
     });
-    const weak = topics.filter(r => r.ok / r.total < 0.6).map(r => theoryLink(r.refId, reportEl)).filter(Boolean);
+    const weak = topics.filter(r => r.ok / r.total < 0.6).map(r => theoryLink(r.refId)).filter(Boolean);
     const grade = subset.length ? ((okAll / subset.length) * 10).toFixed(1) : '0.0';
     reportEl.replaceChildren(
       el('h3', { text: `${UI.breakdown} · ${UI.grade}: ${grade}/10 (${okAll} / ${subset.length})` }), table, ...weak);
@@ -836,7 +1243,6 @@
     const ok = ids.filter(id => answered[id]?.ok === true).length;
     const done = ids.filter(id => id in answered).length;
     const totalOk = QUIZ.filter(q => answered[q.id]?.ok === true).length;
-    navBadge('autoavaluacio', totalOk, QUIZ.length);
     const pending = ids.filter(id => wrong.has(id)).length;
     const grade = ids.length ? ((ok / ids.length) * 10).toFixed(1) : '0.0';
     scoreEl.textContent = examMode
@@ -899,7 +1305,7 @@
         q.src ? el('span', { className: 'src-tag', text: q.src }) : null,
       ]);
       const card = el('div', { className: 'quiz-card', role: 'group', 'aria-label': `${n + 1}. ${q.q}` }, [head, wrap, why]);
-      const refRow = theoryLink(q.ref, card);
+      const refRow = theoryLink(q.ref);
       if (refRow) why.append(refRow);
       host.append(card);
     });
@@ -916,9 +1322,9 @@
       level = Number(tab.dataset.lvl);
       render();
     });
-    // WAI-ARIA tabs: arrows / Home / End move between levels
+    // WAI-ARIA tabs: up / down / Home / End move between levels (left and right turn the page everywhere)
     tab.addEventListener('keydown', e => {
-      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (to === undefined) return;
       e.preventDefault();
       const next = tabs[(to + tabs.length) % tabs.length];
@@ -984,58 +1390,12 @@
     render();
   });
 
-  // Shortcuts: → / ← highlight a question, 1–4 answer it (never an unhighlighted one), ? toggles the help.
-  // Only while Block 3 is on screen, never while typing and never over a browser shortcut.
-  const quizBox = $('#autoavaluacio');
-  const onScreen = node => { const r = node.getBoundingClientRect(); return r.bottom > 60 && r.top < window.innerHeight; };
-  const setCurrent = card => $$('.quiz-card', host).forEach(c => c.classList.toggle('current', c === card));
-  host.addEventListener('focusin', e => { const c = e.target.closest('.quiz-card'); if (c) setCurrent(c); });
-  host.addEventListener('click', e => { const c = e.target.closest('.quiz-card'); if (c) setCurrent(c); });
-  const goTo = card => {
-    setCurrent(card);
-    card.tabIndex = -1;
-    card.focus({ preventScroll: true });
-    card.scrollIntoView({ behavior: scrollMode(), block: 'center' });
-  };
-  document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    if (e.key === '?') {
-      const help = $('#kbdHelp');
-      e.preventDefault();
-      help.open = !help.open;
-      if (help.open) { $('summary', help).focus({ preventScroll: true }); help.scrollIntoView({ behavior: scrollMode(), block: 'center' }); }
-      return;
-    }
-    if (!onScreen(quizBox)) return;
-    const digit = /^[1-9]$/.test(e.key) ? Number(e.key) : 0;
-    if (flashMode) {
-      if (flashOpen && (digit === 1 || digit === 2)) { e.preventDefault(); gradeFlash(digit === 2); }
-      return;
-    }
-    const cards = $$('.quiz-card', host);
-    const found = cards.findIndex(c => c.classList.contains('current'));
-    const at = found >= 0 && onScreen(cards[found]) ? found : -1;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      const next = at >= 0 ? cards[at + (e.key === 'ArrowRight' ? 1 : -1)] : cards.find(onScreen) || cards[0];
-      if (next) { e.preventDefault(); goTo(next); }
-    } else if (digit && at >= 0) {
-      const opt = $$('.quiz-opt', cards[at])[digit - 1];
-      if (!opt || opt.disabled) return;
-      e.preventDefault();
-      opt.click();
-      cards[at].tabIndex = -1;
-      cards[at].focus({ preventScroll: true });  // the clicked option is now disabled and would drop the focus
-    }
-  });
-
   // Reset buttons: Block 2 only, or every activity (Blocks 2 and 3). The theme is kept.
   const resetPractice = () => {
     practiceResets.forEach(fn => fn());
     Object.keys(practiceState).forEach(k => delete practiceState[k]);  // also stale entries
     if (picked) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); picked = null; }
     savePractice();
-    practiceProgress();
   };
   const resetQuizAll = () => {
     stopExam();
@@ -1099,6 +1459,710 @@
   });
 
   render();
+
+  // --- Pages: the guide is a book. Every section is dealt out over sheets that fit the window; arrows turn them ---
+  const main = $('#mainContent');
+  const HUES = 6;
+  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const icon = (d, cls = '') => {
+    const make = (tag, attrs, kids = []) => {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      node.append(...kids);
+      return node;
+    };
+    return el('span', { className: 'ico-box ' + cls, 'aria-hidden': 'true' },
+      make('svg', { class: 'ico', viewBox: '0 0 24 24' }, [make('path', { pathLength: 1, d })]));
+  };
+  const ARROW = 'M5 12h14M13 6l6 6-6 6';
+  const PRINTER = 'M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z';
+
+  // --- Build the pages ---
+  const pages = [];
+  const addPage = (id, title, nodes, kind, hue = 0) => {
+    const node = el('div', { className: 'page page-' + kind, id: 'page-' + id, 'data-topic': hue }, nodes);
+    main.append(node);
+    const page = { id, title, node, hue, panes: null };
+    pages.push(page);
+    return page;
+  };
+  // The source line reads after the title, not as a label above it.
+  const sourceBelow = section => {
+    const line = $('.eyebrow', section);
+    const head = $('h1, h2', section);
+    if (!line || !head) return;
+    const label = el('span', { className: 'eyebrow-label' });
+    [...line.childNodes].filter(n => n.nodeType === 3).forEach(n => label.append(n));
+    line.prepend(label);
+    head.after(line);
+  };
+
+  // Catalan and Spanish titles carry hyphenated words ("crear-los"): never break a title inside one.
+  $$('h1, h2').forEach(h => {
+    if (h.children.length || !/\S-\S/.test(h.textContent)) return;
+    h.replaceChildren(...h.textContent.split(/(\S+-\S+)/).map(w => (/\S-\S/.test(w) ? el('span', { className: 'whole', text: w }) : w)));
+  });
+  // Narrow screens stack the cheat-sheet rows, so each cell needs its column name.
+  $$('#xuleta table').forEach(t => {
+    const heads = $$('thead th', t).map(th => th.textContent.trim());
+    if (heads.length) { t.classList.add('stacks'); $$('tbody tr', t).forEach(tr => [...tr.cells].forEach((c, i) => { c.dataset.label = heads[i] || ''; })); }
+  });
+
+  // Theory: one page per section. Anything loose stays with the card before it (or opens the first one): nothing is lost.
+  const wrapText = box => {  // bare text and inline tags become paragraphs, so they can be dealt out over the sheets
+    let run = [];
+    const flush = () => {
+      if (run.some(n => n.nodeType === 3 && n.data.trim())) { const p = el('p'); run[0].before(p); p.append(...run); }
+      run = [];
+    };
+    [...box.childNodes].forEach(n => {
+      if (n.nodeType === 3 || n.nodeType === 1 && n.matches('a, b, code, em, i, kbd, mark, math:not([display="block"]), small, span, strong, sub, sup')) run.push(n);
+      else if (n.nodeType === 1) flush();
+    });
+    flush();
+  };
+  wrapText($('#teoria'));
+  const cards = [];
+  const before = [];
+  [...$('#teoria').children].forEach(n => {
+    if (n.matches('section')) cards.push(n); else if (cards.length) cards[cards.length - 1].append(n); else before.push(n);
+  });
+  if (before.length) { if (!cards.length) cards.push(el('section', { className: 'card' })); cards[0].prepend(...before); }
+  cards.forEach((card, i) => { if (!card.id) card.setAttribute('id', 'page-topic-' + (i + 1)); wrapText(card); });
+  const topics = cards.map((card, i) => ({
+    id: card.id, hue: i % HUES + 1, title: $('h2, h3', card)?.textContent.trim() || `${UI.theoryTab} ${i + 1}`,
+    ex: exercises.filter(x => x.dataset.ref === card.id),
+    quiz: QUIZ.filter(q => q.ref === card.id),
+  }));
+  const hueOf = id => topics.find(t => t.id === id)?.hue || 0;
+  // Flashcards made from an oral check belong to the topic that asks it.
+  const flashHue = new Map(QUIZ.map(q => ['q:' + q.id, hueOf(q.ref)]));
+  cards.forEach(card => $$('details.oral-check summary', card).forEach(s => flashHue.set('o:' + hashStr(plainText(s)), hueOf(card.id))));
+
+  [$('#inici'), ...cards, $('#practica'), $('#autoavaluacio'), $('#xuleta')].forEach(sourceBelow);
+
+  const pipRow = t => {
+    const pips = [...t.ex.map(() => 'ex'), ...t.quiz.map(() => 'quiz')].map(k => el('i', { className: 'pip pip-' + k }));
+    return el('span', { className: 'pips', 'aria-hidden': 'true' }, pips);
+  };
+  const cta = el('a', { className: 'btn primary cta', href: '#' + (topics[0]?.id || 'autoavaluacio') });
+  const bands = topics.map(t => {
+    t.pips = [];
+    const row = pipRow(t);
+    t.pips.push(row);
+    t.count = el('span', { className: 'band-count' });
+    return el('li', {}, el('a', { className: 'band', href: '#' + t.id, 'data-topic': t.hue },
+      [el('span', { className: 'band-title', text: t.title }), el('span', { className: 'band-side' }, [row, t.count, icon(ARROW, 'band-arrow')])]));
+  });
+  addPage('inici', UI.start, [$('#inici'), el('p', { className: 'cta-row' }, cta),
+    el('h2', { className: 'toc-title', text: UI.topics }), el('p', { className: 'toc-legend', text: UI.topicsLegend }), el('ol', { className: 'bands' }, bands)], 'home');
+
+  // What the author writes between exercises (an intro, a heading, a worked case) travels with the exercise that follows it.
+  const lead = new Map();
+  let loose = [];
+  wrapText($('#practica'));
+  [...$('#practica').children].slice(2).forEach(n => {  // after the eyebrow and the title
+    if (n.matches('.exercise')) { lead.set(n, loose); loose = []; } else if (!$('.exercise', n)) loose.push(n); else loose = [];
+  });
+
+  cards.forEach((card, i) => {
+    const t = topics[i];
+    // The key idea goes up front.
+    const takeaway = $('.key-takeaway', card);
+    if (takeaway) ($('.eyebrow', card) || $('h2', card))?.after(takeaway);
+    const panes = [{ key: '', label: UI.theoryTab, node: el('div', { className: 'pane' }, card) }];
+    if (t.ex.length) {
+      panes.push({ key: 'ex', label: UI.exercisesTab, node: el('div', { className: 'pane' },
+        [el('h2', { className: 'sr-only', text: `${t.title} · ${UI.exercisesTab}` }), ...t.ex.flatMap(x => [...(lead.get(x) || []), x])]) });
+    }
+    const bar = el('nav', { className: 'subtabs', 'aria-label': t.title }, panes.map(p =>
+      el('a', { href: '#' + t.id + (p.key ? '/' + p.key : ''), 'data-pane': p.key, text: p.label })));
+    const row = pipRow(t);
+    t.pips.push(row);
+    t.status = el('span', { className: 'topic-status' }, [row, el('span', { className: 'topic-count' })]);
+    addPage(t.id, t.title, [el('div', { className: 'topic-bar' }, [bar, t.status]), ...panes.map(p => p.node)], 'topic', t.hue).panes = panes;
+  });
+
+  // Exercises tied to no topic, and whatever closes the block, get a page of their own.
+  const rest = $('#practica');
+  if ([...rest.children].slice(2).some(n => n.textContent.trim() || $('svg, img', n))) addPage('practica', UI.review, [rest], 'review');
+  else { rest.classList.add('gone'); main.append(rest); }
+
+  // Quiz: level, then how to practise, then the questions; one-off tools go last.
+  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportAnki'), $('#btnResetQuiz')]);
+  const examBar = el('div', { className: 'exam-bar' }, [$('#examTimer'), $('#btnSubmitExam')]);
+  const quizPips = el('div', { className: 'quiz-pips', role: 'group', 'aria-label': UI.selfTest });
+  $('.quiz-actions').append(btnFlash, btnExamMode, btnOnlyWrong);
+  $('.quiz-toolbar').after(examBar, quizPips);
+  host.after(quizTools);
+  addPage('autoavaluacio', UI.selfTest, [$('#autoavaluacio')], 'mock');
+
+  const printBtn = el('button', { type: 'button', className: 'btn print-btn', onclick: () => window.print() }, [icon(PRINTER), UI.printSheet]);
+  const sheetTitle = $('#xuleta h2');
+  const sheetHead = el('div', { className: 'sheet-head' });
+  sheetTitle.replaceWith(sheetHead);
+  sheetHead.append(sheetTitle, printBtn);
+  addPage('xuleta', UI.sheetTab, [$('#xuleta')], 'sheet');
+  $('#teoria').remove();
+  // --- Index: one divider tab per topic ---
+  const navList = $('#navList');
+  const external = $$('li', navList).filter(li => $('a[target="_blank"]', li));
+  const navLinks = pages.map(p => {
+    const fill = el('span', { className: 'mark-fill' });
+    const t = topics.find(x => x.id === p.id);
+    if (t) t.fill = fill;
+    return el('a', { className: 'page-link', href: '#' + p.id, 'data-topic': p.hue }, [
+      el('span', { className: 'mark' + (t ? '' : ' mark-none'), 'aria-hidden': 'true' }, t ? fill : []),
+      el('span', { className: 'page-name', text: p.title })]);
+  });
+  navList.replaceChildren(...navLinks.map(a => el('li', {}, a)), ...external);
+  navLinks.forEach(a => a.addEventListener('click', () => { if (mobile.matches) setCollapsed(true); }));
+  if (pages.length < 9) navFilter.classList.add('spare');  // few sections: "/" still reveals it
+  navFilter.addEventListener('blur', () => { if (!navFilter.value) navFilter.classList.remove('wanted'); });
+  window.addEventListener('keydown', e => { if (e.key === '/') navFilter.classList.add('wanted'); }, true);
+  $('#btnTheme').title = themeLabel.textContent;
+  btnTheme.addEventListener('click', () => { btnTheme.title = themeLabel.textContent; });
+
+  // --- Progress: only exercises solved and questions answered right count ---
+  const settle = (node, frames, opts) => { if (!calm.matches && node.animate) node.animate(frames, { easing: EASE, ...opts }); };
+  let ready = false;
+  const syncProgress = () => {
+    let next = null;
+    let any = false;
+    topics.forEach(t => {
+      const state = [...t.ex.map(x => Boolean(practiceState[x.dataset.saveKey]?.done)), ...t.quiz.map(q => answered[q.id]?.ok === true)];
+      const ok = state.filter(Boolean).length;
+      const full = state.length > 0 && ok === state.length;
+      const text = state.length ? `${ok} ${UI.of} ${state.length}` : '';
+      t.pips.forEach(row => [...row.children].forEach((pip, i) => {
+        if (state[i] && !pip.classList.contains('on') && ready) settle(pip, [{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 280 });
+        pip.classList.toggle('on', state[i]);
+      }));
+      [t.count, $('.topic-count', t.status)].forEach(n => n.replaceChildren(text, text && el('span', { className: 'sr-only', text: ' ' + UI.doneRight })));
+      t.status.title = text && `${text} ${UI.doneRight}`;
+      t.fill.style.transform = `scaleY(${state.length ? ok / state.length : 0})`;
+      t.fill.parentNode.classList.toggle('full', full);
+      if (full && t.full === false && ready) announce(UI.topicDone + ': ' + t.title);
+      t.full = full;
+      any = any || ok > 0;
+      if (state.length && !full && !next) next = t;
+    });
+    if (!any) next = topics[0];
+    cta.href = '#' + (next ? next.id : 'autoavaluacio');
+    cta.replaceChildren(next ? (any ? `${UI.continueWith}: ${next.title}` : UI.begin) : UI.takeTest, icon(ARROW));
+    ready = true;
+  };
+
+  // --- Quiz strip: one mark per question of the level, also the way to jump to it ---
+  const markQuestion = () => {
+    const on = $$('.quiz-card', host).findIndex(c => !c.classList.contains('off'));
+    [...quizPips.children].forEach((pip, i) => { if (i === on) pip.setAttribute('aria-current', 'step'); else pip.removeAttribute('aria-current'); });
+  };
+  const paintQuiz = () => {
+    const list = $$('.quiz-card', host);
+    const box = $('#autoavaluacio');
+    box.classList.toggle('is-exam', examMode);
+    box.classList.toggle('is-flash', flashMode);
+    box.classList.toggle('is-fresh', !examMode && !flashMode && !QUIZ.some(q => q.id in answered));
+    quizPips.hidden = flashMode || list.length < 2;
+    if (quizPips.children.length !== list.length) {
+      quizPips.replaceChildren(...list.map((c, i) => el('button', { type: 'button', className: 'qpip', text: i + 1, 'aria-label': `${UI.question} ${i + 1}` })));
+    }
+    list.forEach((c, i) => {
+      const q = QUIZ.find(x => c.getAttribute('aria-label') === `${i + 1}. ${x.q}`);
+      if (q) c.dataset.topic = hueOf(q.ref);
+      const opts = $$('.quiz-opt', c);
+      // From the results, not the option colours: a blank exam question also shows its right answer in green.
+      const res = q && answered[q.id];
+      const retry = opts.length && !opts[0].disabled;
+      const state = examMode ? (q && q.id in examPicks ? 'set' : '') : res && !retry ? (res.ok ? 'good' : 'bad') : '';
+      const pip = quizPips.children[i];
+      if (state === 'good' && ready && pip.dataset.state === '') settle(pip, [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260 });
+      pip.dataset.state = state;
+    });
+    markQuestion();
+    const flash = $('.flash-card', host);
+    if (flash) flash.dataset.topic = flashQueue.length ? flashHue.get(flashQueue[0].id) || 0 : 0;
+  };
+  const sync = () => { syncProgress(); paintQuiz(); };
+  let queued = false;
+  const later = () => { if (!queued) { queued = true; setTimeout(() => { queued = false; sync(); }); } };
+  ['click', 'input', 'change', 'drop', 'keydown'].forEach(type => document.addEventListener(type, later));
+  new MutationObserver(later).observe(scoreEl, { childList: true, characterData: true, subtree: true });
+
+  // --- Feedback on the user's own actions. Pointer only: the keyboard path stays instant ---
+  // The chip travels to the gap it fills.
+  document.addEventListener('click', e => {
+    const slot = e.target.closest?.('.slot');
+    if (!slot || !e.detail || !picked || calm.matches || !picked.closest('.exercise')?.contains(slot)) return;
+    const from = picked.getBoundingClientRect();
+    const ghost = picked.cloneNode(true);
+    requestAnimationFrame(() => {
+      if (!slot.textContent) return;
+      const to = slot.getBoundingClientRect();
+      ghost.className = 'chip chip-ghost';
+      ghost.dataset.topic = document.documentElement.dataset.topic;
+      ghost.removeAttribute('tabindex');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.left = from.left + 'px';
+      ghost.style.top = from.top + 'px';
+      document.body.append(ghost);
+      slot.classList.add('landing');
+      ghost.animate([{ transform: 'none' }, { transform: `translate(${to.left + (to.width - from.width) / 2 - from.left}px, ${to.top + (to.height - from.height) / 2 - from.top}px)` }],
+        { duration: 220, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' }).onfinish = () => { ghost.remove(); slot.classList.remove('landing'); };
+    });
+  }, true);
+  // Checking: wrong answers nudge once; right ones just turn green.
+  document.addEventListener('click', e => {
+    if (!e.detail) return;
+    const check = e.target.closest?.('.check');
+    if (check) $$('.err', check.closest('.exercise')).forEach(f => settle(f, [0, -4, 4, -2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 260 }));
+  });
+  // Flashcards: "I know it" leaves to the right, "review" goes back to the left of the pile.
+  host.addEventListener('click', e => {
+    const btn = e.target.closest('.flash-actions .btn');
+    const card = $('.flash-card', host);
+    if (!btn || !e.detail || !flashMode || !$('.flash-back', card)) return;
+    const known = btn.classList.contains('primary');
+    const gone = card.cloneNode(true);
+    gone.inert = true;
+    gone.classList.add('flash-gone');
+    gone.setAttribute('aria-hidden', 'true');
+    gone.style.height = card.offsetHeight + 'px';
+    setTimeout(() => {
+      host.append(gone);
+      const x = known ? 1 : -1;
+      const end = calm.matches ? { opacity: 0 } : { opacity: 0, transform: `translateX(${x * 45}%) rotate(${x * 5}deg)` };
+      gone.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, offset: 0.35 }, end], { duration: 260, easing: EASE }).onfinish = () => gone.remove();
+    });
+  }, true);
+
+  // --- Leaves: every section is dealt out over sheets that fit the window ---
+  const stage = el('div', { className: 'stage' });
+  main.prepend(stage);
+  stage.append(...pages.map(p => p.node));
+  const mock = pages.find(p => p.id === 'autoavaluacio');
+  const startBtn = el('a', { className: 'btn primary cta', href: '#autoavaluacio/2' });
+  const startRow = el('p', { className: 'cta-row' }, startBtn);
+  const closeFlash = el('button', { type: 'button', className: 'btn close-flash', text: UI.closeCards, onclick: () => btnFlash.click() });
+  $('#quizScore').after(startRow);
+  scoreEl.before(closeFlash);
+
+  // A unit is a list of blocks that read together. It moves to a new sheet whole when it can.
+  const cardUnits = card => {
+    const kids = [...card.children];
+    const units = [];
+    const top = ['h2', '.eyebrow', '.sheet-head', '.key-takeaway'].map(s => kids.find(n => n.matches(s))).filter(Boolean);
+    if (top.length) units.push(top);
+    let open = false;
+    kids.filter(n => !top.includes(n)).forEach(n => {
+      const worked = n.matches('pre, .pre-wrap, ol.step-trace');
+      if (n.matches('h2, h3, h4')) { units.push([n]); open = true; }
+      else if (open && worked) units[units.length - 1].push(n);
+      else { if (open && units[units.length - 1].length === 1) units[units.length - 1].push(n); else units.push([n]); open = false; }
+    });
+    return units;
+  };
+  const sections = pages.flatMap(p => {
+    const sec = (key, pane, units, single) => ({ page: p, key, pane, units, single, leaves: [] });
+    if (p.id === 'inici') return [sec('', null, [[...p.node.children].slice(0, 2), [...p.node.children].slice(2)])];
+    if (p.id === 'xuleta') return [sec('', null, [...cardUnits($('#xuleta'))])];
+    if (p.id === 'practica') return [sec('', null, [...$('#practica').children].map(n => [n]))];
+    if (p === mock) return [sec('', null, null)];
+    return p.panes.map(pane => (pane.key
+      ? sec('ex', pane, [...pane.node.children].reduce((all, n) => {
+        const last = all[all.length - 1];
+        if (last && !last.some(x => x.matches('.exercise'))) last.push(n); else all.push([n]);
+        return all;
+      }, []), true)
+      : sec('', pane, cardUnits(pane.node.firstElementChild))));
+  });
+
+  const PARTS = { TABLE: 'tbody > tr', OL: ':scope > li', UL: ':scope > li', SECTION: ':scope > *' };
+  const tooTall = () => stage.scrollHeight > stage.clientHeight;
+  const deal = sec => {
+    sec.managed?.forEach(n => n.classList.remove('off', 'first', 'last'));  // start from the whole text each time
+    const managed = new Set();
+    const leaves = [];
+    let leaf;
+    const newLeaf = () => { leaf?.forEach(n => n.classList.add('off')); leaf = []; leaves.push(leaf); };
+    // The space under the last block does not count: it is only there to separate it from the next one.
+    const put = n => { managed.add(n); leaf[leaf.length - 1]?.classList.remove('last'); n.classList.remove('off'); n.classList.add('last'); leaf.push(n); n.classList.toggle('first', leaf.length === 1 && leaves.length > 1); };
+    const take = n => { leaf.splice(leaf.indexOf(n), 1); n.classList.add('off'); n.classList.remove('first', 'last'); leaf[leaf.length - 1]?.classList.add('last'); };
+    sec.units.flat().forEach(n => { managed.add(n); n.classList.add('off'); });
+    const headOnly = (but = null) => { const rest = leaf.filter(n => n !== but); return rest.length > 0 && rest.every(n => n.matches('h1, h2, h3, h4, .eyebrow, .sheet-head, .toc-title, .toc-legend')); };
+    const single = n => {
+      put(n);
+      if (!tooTall()) return;
+      const parts = PARTS[n.tagName] ? $$(PARTS[n.tagName], n) : [];
+      if (leaf.length > 1 && !(headOnly(n) && parts.length > 1)) {
+        take(n);
+        newLeaf();
+        put(n);
+        if (!tooTall()) return;
+      }
+      if (parts.length < 2) return;  // one block taller than the window: that sheet scrolls
+      parts.forEach(x => { managed.add(x); x.classList.add('off'); });
+      parts.forEach((x, i) => {
+        x.classList.remove('off');
+        leaf.push(x);
+        if (i && tooTall()) {
+          leaf.pop();
+          x.classList.add('off');
+          newLeaf();
+          put(n);
+          x.classList.remove('off');
+          leaf.push(x);
+        }
+      });
+    };
+    newLeaf();
+    sec.units.forEach(unit => {
+      if (sec.single) {  // one exercise per sheet, with whatever introduces it
+        if (leaf.length) newLeaf();
+        unit.forEach(put);
+        return;
+      }
+      const before = leaf.length;
+      unit.forEach(put);
+      if (!tooTall()) return;
+      [...unit].reverse().forEach(take);
+      // A half-empty sheet takes the start of the unit (title and code) and the rest follows on the next one.
+      const used = before ? leaf[leaf.length - 1].getBoundingClientRect().bottom - stage.getBoundingClientRect().top : 0;
+      if (before && unit.length > 2 && used < stage.clientHeight * 0.55) {
+        let n = unit.length - 1;
+        for (; n > 1; n--) {
+          const head = unit.slice(0, n);
+          head.forEach(put);
+          if (!tooTall()) break;
+          [...head].reverse().forEach(take);
+        }
+        if (n > 1) { newLeaf(); unit.slice(n).forEach(single); return; }
+      }
+      if (before && !headOnly()) newLeaf();
+      unit.forEach(put);
+      if (!tooTall()) return;
+      [...unit].reverse().forEach(take);
+      unit.forEach(single);
+    });
+    sec.leaves = leaves.filter(l => l.length);
+    sec.managed = managed;
+  };
+  // The quiz is dealt by meaning, not by height: set-up, report, then one question per sheet.
+  const dealQuiz = sec => {
+    const box = $('#autoavaluacio');
+    const cards = [...host.children].filter(n => !n.matches('.flash-gone'));
+    const pinned = flashMode ? [closeFlash, scoreEl] : [$('.exam-bar', box), quizPips];
+    const setup = [...box.children].filter(n => !n.matches('#quizHost, #examReport, .exam-bar, .quiz-pips, .close-flash, .sr-only'));
+    sec.leaves = [setup, ...(reportEl.hidden ? [] : [[reportEl]]), ...cards.map(c => [...pinned, c])];
+    sec.managed = new Set([...setup, ...pinned, closeFlash, scoreEl, $('.exam-bar', box), quizPips, reportEl, ...cards]);
+    startRow.hidden = !cards.length;
+    startBtn.href = '#autoavaluacio/' + (reportEl.hidden ? 2 : 3);
+    startBtn.replaceChildren(UI.begin, icon(ARROW));
+  };
+
+  let steps = [];
+  let at = 0;
+  const stepsOf = sec => sec.leaves.map((nodes, i) => ({
+    sec, nodes, i, id: sec.page.id, key: sec.key, hue: sec.page.hue, title: sec.page.title,
+    hash: '#' + [sec.page.id, sec.key, i ? i + 1 : ''].filter(Boolean).join('/'),
+  }));
+  const listSteps = () => { steps = sections.flatMap(stepsOf); };
+  const open = sec => {
+    pages.forEach(p => p.node.classList.toggle('on', p === sec.page));
+    sec.page.panes?.forEach(p => p.node.classList.toggle('on', p.key === sec.key));
+  };
+  const paginate = () => {
+    const keep = steps[at];
+    const anchor = keep && keep.nodes[keep.nodes.length > 1 && keep.nodes[0].matches('table, ol, ul, section') ? 1 : 0];
+    stage.classList.add('measuring');
+    const folded = $$('details:not([open])', stage);  // measured open, so opening one never overflows the sheet
+    folded.forEach(d => { d.open = true; });
+    sections.forEach(sec => { open(sec); if (sec.units) deal(sec); else dealQuiz(sec); });
+    folded.forEach(d => { d.open = false; });
+    stage.classList.remove('measuring');
+    listSteps();
+    if (!keep) return;
+    let i = keep.sec.units ? steps.findIndex(s => s.sec === keep.sec && s.nodes.includes(anchor)) : -1;
+    if (i < 0) i = find(keep.id, keep.key, keep.i + 1);
+    showSheet(i);
+  };
+
+  // --- Pager: always in the same place, on screen and on the arrow keys ---
+  const prev = el('button', { type: 'button', className: 'turn turn-prev', onclick: () => turn(-1, true) }, icon(ARROW, 'flip'));
+  const next = el('button', { type: 'button', className: 'turn turn-next', onclick: () => turn(1, true) }, icon(ARROW));
+  const count = el('span', { className: 'turn-count' });
+  const middle = el('span', { className: 'turn-middle' }, count);
+  main.append(el('nav', { className: 'pager no-print', 'aria-label': `${UI.prevPage} / ${UI.nextPage}` }, [prev, middle, next]));
+
+  const docTitle = document.title;
+  const meta = $('.topbar-meta');
+  const course = meta.textContent;
+  const find = (id, key = '', n = 1) => {
+    let first = steps.findIndex(s => s.id === id && s.key === key);
+    if (first < 0) first = steps.findIndex(s => s.id === id);
+    if (first < 0) return -1;
+    return first + Math.min(Math.max(n, 1), steps[first].sec.leaves.length) - 1;
+  };
+  const onFlash = () => flashMode && steps[at].id === 'autoavaluacio' && steps[at].i > 0;
+  const paintPager = () => {
+    const cards = onFlash();
+    for (const [btn, to, label] of [[prev, steps[at - 1], UI.prevPage], [next, steps[at + 1], UI.nextPage]]) {
+      btn.disabled = cards ? flashQueue.length < 2 : !to;
+      const text = cards ? (btn === next ? UI.nextCard : UI.prevCard) : label;
+      btn.title = text;
+      btn.setAttribute('aria-label', text);
+    }
+    count.textContent = cards ? `${flashQueue.length} ${UI.cardsLeft}` : `${UI.page} ${at + 1} ${UI.of} ${steps.length}`;
+  };
+  const mark = (a, on) => { if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
+  const showSheet = i => {
+    at = Math.min(Math.max(i, 0), steps.length - 1);
+    const s = steps[at];
+    const page = s.sec.page;
+    document.documentElement.dataset.topic = page.hue;
+    open(s.sec);
+    const shown = new Set(s.nodes);
+    s.sec.managed.forEach(n => n.classList.toggle('off', !shown.has(n)));
+    s.sec.managed.forEach(n => n.classList.toggle('first', s.i > 0 && n === s.nodes[0]));
+    const last = s.nodes.filter(n => !n.matches('tr, li')).pop();
+    s.sec.managed.forEach(n => n.classList.toggle('last', n === last));
+    // Numbered steps carried to the next sheet keep their number.
+    s.nodes.filter(n => n.matches('ol.step-trace')).forEach(ol => {
+      const from = [...ol.children].findIndex(li => !li.classList.contains('off'));
+      ol.style.counterReset = `step ${Math.max(from, 0)}`;
+    });
+    $$('.subtabs a', page.node).forEach(a => mark(a, a.dataset.pane === s.key));
+    navLinks.forEach((a, n) => mark(a, pages[n] === page));
+    document.title = page.id === 'inici' ? docTitle : `${page.title} · ${docTitle}`;
+    meta.textContent = page.hue ? page.title : course;
+    const back = $('.ref-back', middle);
+    if (back && page.id !== backTopic) back.remove();
+    stage.scrollTop = 0;
+    markQuestion();
+    paintPager();
+  };
+  // Focus follows the sheet: the question (so 1-4 answers it), or the heading.
+  const land = () => {
+    const s = steps[at];
+    const card = s.nodes.find(n => n.matches('.quiz-card'));
+    const head = card || s.nodes.flatMap(n => (n.matches('h1, h2, h3') ? [n] : $$('h1, h2, h3', n))).find(n => n.offsetParent) || s.nodes.find(n => n.offsetParent && !n.matches('.exam-bar, .quiz-pips'));
+    if (!head) return;
+    if (!head.hasAttribute('tabindex')) head.tabIndex = -1;
+    head.focus({ preventScroll: true });
+    if (!card && !head.matches('h1, h2, h3')) announce(`${s.title}. ${count.textContent}`);
+  };
+  // Both texts travel together: a picture of the old one leaves while the new one arrives from the other side. The copy
+  // lives in a shadow root, so it looks the same but the guide never finds it (no twin ids, questions or exercises).
+  let ghost = null, looks = null;
+  const clearTurn = () => { ghost?.remove(); ghost = null; };
+  const contents = (tag, from) => {
+    const node = document.createElement(tag);
+    [...(from?.attributes || [])].forEach(a => node.setAttribute(a.name, a.value));
+    node.style.setProperty('display', 'contents', 'important');
+    return node;
+  };
+  const copySheet = () => {
+    clearTurn();
+    if (calm.matches || !stage.animate) return null;
+    try {
+      if (!looks) { looks = new CSSStyleSheet(); looks.replaceSync($$('style').map(n => n.textContent).join('\n')); }
+      const veil = el('div', { className: 'turn-ghost no-print', 'aria-hidden': 'true' });
+      veil.inert = true;
+      const root = veil.attachShadow({ mode: 'open' });
+      root.adoptedStyleSheets = [looks];
+      const page = contents('html', document.documentElement), body = contents('body', document.body), wrap = contents('div', main);
+      const copy = stage.cloneNode(true);
+      copy.style.cssText = 'height: 100%; box-sizing: border-box;';
+      const picks = $$('select', stage);
+      $$('select', copy).forEach((n, i) => { n.value = picks[i].value; });
+      wrap.append(copy); body.append(wrap); page.append(body); root.append(page);
+      Object.assign(veil.style, { top: stage.offsetTop + 'px', left: stage.offsetLeft + 'px', width: stage.offsetWidth + 'px', height: stage.offsetHeight + 'px' });
+      return { veil, copy, scrolled: stage.scrollTop };
+    } catch (e) { return null; /* older browser: only the new sheet moves */ }
+  };
+  const slide = (old, dir, quick) => {
+    const away = sign => ({ transform: `translateX(calc(${sign * 100}% + ${sign * 28}px))` });
+    // Eases in and out, no jolt at the start. Turning one page after another, each one is shorter but still seen.
+    const opts = { duration: quick ? 280 : 500, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' };
+    if (old) {
+      ghost = old.veil;
+      main.append(old.veil);
+      old.copy.scrollTop = old.scrolled;
+      old.veil.animate([{ transform: 'none' }, away(-dir)], { ...opts, fill: 'both' });
+      setTimeout(() => { if (ghost === old.veil) clearTurn(); }, opts.duration + 40);  // a timer: it also runs when no frame is drawn
+    }
+    settle(stage, [away(dir), { transform: 'none' }], opts);
+  };
+  let turnedAt = -1000;
+  const go = (i, { record = true } = {}) => {
+    if (i < 0 || i >= steps.length) return;
+    const from = steps[at];
+    const dir = Math.sign(i - at) || 1;
+    const to = steps[i];
+    if (record) try { history[to.sec === from.sec ? 'replaceState' : 'pushState'](null, '', to.hash); } catch (e) { /* too many turns per second for the browser: the page still turns */ }
+    const old = to !== from ? copySheet() : null;
+    showSheet(i);
+    if (to !== from) {
+      slide(old, dir, performance.now() - turnedAt < 500);
+      turnedAt = performance.now();
+    }
+    land();
+  };
+  // With the flashcards out, the arrows pass cards without grading them.
+  const passCard = dir => {
+    if (flashQueue.length < 2) return;
+    if (dir > 0) flashQueue.push(flashQueue.shift()); else flashQueue.unshift(flashQueue.pop());
+    flashOpen = false;
+    renderFlash(true);
+  };
+  const turn = (dir, pointer) => { if (onFlash()) passCard(dir); else go(at + dir, { pointer }); };
+
+  const parse = () => {
+    let parts = [''];
+    try { parts = decodeURIComponent(location.hash.slice(1)).split('/'); } catch (e) { /* malformed link: home */ }
+    const key = parts[1] === 'ex' ? 'ex' : '';
+    return [parts[0] || 'inici', key, Number(parts[key ? 2 : 1]) || 1];
+  };
+  // A link may also name something inside a sheet (a heading, a figure): open the sheet that shows it.
+  const locate = () => {
+    const [id, key, n] = parse();
+    const i = find(id, key, n);
+    const node = i < 0 && document.getElementById(id);
+    return node ? steps.findIndex(s => s.nodes.some((x, k) => x.contains(node) && !(k < s.nodes.length - 1 && x.matches('table, ol, ul, section')))) : i;
+  };
+  let byPointer = false;
+  const route = () => {
+    const i = locate();
+    if (i >= 0) go(i, { pointer: byPointer, record: false });
+    byPointer = false;
+  };
+  window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#"]');
+    byPointer = Boolean(a && e.detail);
+  }, true);
+
+  // "See the theory" and "back to the activity": the way back waits in the pager.
+  let backTopic = '';
+  openTheory = id => {
+    const from = steps[at].hash;
+    const node = document.getElementById(id);
+    backTopic = cards.find(c => c.contains(node))?.id || '';
+    if (!backTopic) return;
+    go(find(backTopic));
+    $('.ref-back', middle)?.remove();
+    middle.append(el('button', { type: 'button', className: 'btn ref-back', text: UI.backToActivity, onclick: () => {
+      history.pushState(null, '', from);
+      route();
+      $('.ref-back', middle)?.remove();
+    } }));
+  };
+
+  // The quiz re-renders itself (level, exam, flashcards): deal it again and land where the action leads.
+  const quizSec = sections.find(s => s.page === mock);
+  let was = { flash: flashMode, exam: examMode, report: !reportEl.hidden };
+  const quizChanged = () => {
+    const now = { flash: flashMode, exam: examMode, report: !reportEl.hidden };
+    const here = steps[at].sec === quizSec;
+    const i = steps[at].i;
+    const id = steps[at].id;
+    const key = steps[at].key;
+    dealQuiz(quizSec);
+    listSteps();
+    let to = i + 1;
+    if (here) {
+      if (now.report && !was.report) to = 2;
+      else if ((now.flash && !was.flash) || (now.exam && !was.exam)) to = 2;
+      else if (was.flash !== now.flash || was.exam !== now.exam) to = 1;
+    }
+    const moved = here && to !== i + 1;
+    was = now;
+    if (moved) go(find(id, key, to), { pointer: true });
+    else showSheet(find(id, key, to));
+    paintQuiz();
+  };
+  const watch = new MutationObserver(list => {
+    if (list.some(m => m.type === 'attributes' || [...m.addedNodes, ...m.removedNodes].some(n => !n.classList?.contains('flash-gone')))) quizChanged();
+  });
+  watch.observe(host, { childList: true });
+  watch.observe(reportEl, { attributes: true, attributeFilter: ['hidden'] });
+  quizPips.addEventListener('click', e => {
+    const i = [...quizPips.children].indexOf(e.target.closest('.qpip'));
+    if (i >= 0) go(find('autoavaluacio', '', i + (reportEl.hidden ? 2 : 3)), { pointer: true });
+  });
+
+  // Shortcuts: arrows turn the page, 1-4 answer the question on show, 1/2 grade an open flashcard, Escape closes the cards,
+  // ? toggles the help. Never while typing and never over a browser shortcut.
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && e.key.startsWith('Arrow')) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const dir = { ArrowRight: 1, ArrowLeft: -1, PageDown: 1, PageUp: -1 }[e.key];
+    if (dir) {
+      e.preventDefault();
+      // A held key repeats far faster than a page can be seen: one turn per animation.
+      if (!e.repeat || performance.now() - turnedAt >= 300) turn(dir, false);
+      return;
+    }
+    if (e.key === '?') {  // the help lives on the quiz set-up sheet: open that sheet first
+      const help = $('#kbdHelp');
+      const here = steps[at].sec === quizSec && steps[at].i === 0;
+      e.preventDefault();
+      if (!here) go(find('autoavaluacio'));
+      help.open = !here || !help.open;
+      if (help.open) { $('summary', help).focus({ preventScroll: true }); help.scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
+    if (e.key === 'Escape' && onFlash()) { btnFlash.click(); return; }
+    const digit = /^[1-9]$/.test(e.key) ? Number(e.key) : 0;
+    if (!digit) return;
+    if (onFlash()) {
+      if (flashOpen && digit < 3) { e.preventDefault(); gradeFlash(digit === 2); }
+      return;
+    }
+    const card = steps[at].nodes.find(n => n.matches('.quiz-card'));
+    const opt = card && $$('.quiz-opt', card)[digit - 1];
+    if (!opt || opt.disabled) return;
+    e.preventDefault();
+    opt.click();
+    card.tabIndex = -1;
+    card.focus({ preventScroll: true });  // the clicked option is now disabled and would drop the focus
+  });
+
+  // A sideways swipe turns the page too, unless it starts on something that scrolls sideways.
+  let touch = null;
+  const slides = n => { for (; n && n !== stage; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; return false; };
+  stage.addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 && !e.target.closest('input, select, .chip') && !slides(e.target) ? e.touches[0] : null;
+  }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx < 0 ? 1 : -1, true);
+  }, { passive: true });
+
+  document.body.classList.add('paged');
+  sync();
+  paginate();
+  showSheet(Math.max(locate(), 0));
+  let size = '';
+  let timer = 0;
+  const measure = () => {
+    const box = stage.clientWidth + 'x' + stage.clientHeight;
+    if (box === size) return;
+    // The on-screen keyboard only takes height away while typing: do not turn the page under the student.
+    if (document.activeElement?.matches('.field') && box.split('x')[0] === size.split('x')[0]) return;
+    size = box;
+    paginate();
+  };
+  size = stage.clientWidth + 'x' + stage.clientHeight;
+  new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(measure, 120); }).observe(stage);
+  document.fonts?.ready.then(() => paginate());
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('live')));
 })();
 </script>
 </body>

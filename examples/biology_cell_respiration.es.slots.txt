@@ -48,7 +48,7 @@
     </div>
   </div>
   <details class="oral-check">
-    <summary>Recuerdo activo: ¿qué pasa con el rendimiento de ATP y el pH del espacio intermembrana si el DNP abre agujeros para los protones en la membrana mitocondrial interna?</summary>
+    <summary>Pregunta: ¿qué pasa con el rendimiento de ATP y el pH del espacio intermembrana si el DNP abre agujeros para los protones en la membrana mitocondrial interna?</summary>
     <div class="oral-ans">Los protones vuelven a la matriz sin pasar por la ATP sintasa, el gradiente de H⁺ se desploma (el pH sube hacia el de la matriz) y se detiene la síntesis oxidativa de ATP, mientras el transporte de electrones se acelera y libera la energía en forma de calor.</div>
   </details>
   <div class="key-takeaway"><strong>Idea clave:</strong> el oxígeno nunca entra directamente en la glucólisis ni en el ciclo de Krebs: solo vacía la cadena de transporte de electrones para que el <code>NADH</code> pueda descargar sus electrones.</div>

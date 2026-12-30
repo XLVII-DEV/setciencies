@@ -54,7 +54,7 @@ COMMIT;</code></pre>
     </div>
   </div>
   <details class="oral-check">
-    <summary>Defensa oral: se va la luz 1 ms después de que el cliente reciba la confirmación del COMMIT. ¿Están a salvo las filas?</summary>
+    <summary>Pregunta: Se va la luz 1 ms después de que el cliente reciba la confirmación del COMMIT. ¿Están a salvo las filas?</summary>
     <div class="oral-ans">Sí. Gracias a la <strong>Durabilidad</strong> y al <strong>Write-Ahead Logging (WAL)</strong>, el motor garantiza que los registros llegan a disco no volátil <em>antes</em> de confirmar el COMMIT, y la recuperación tras la caída rehace las páginas de datos pendientes al reiniciar.</div>
   </details>
   <div class="key-takeaway"><strong>Idea clave:</strong> No confundas la <em>Atomicidad</em> (ejecución todo o nada) con la <em>Durabilidad</em> (sobrevivir a caídas una vez confirmado).</div>

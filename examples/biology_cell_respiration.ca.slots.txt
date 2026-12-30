@@ -48,7 +48,7 @@
     </div>
   </div>
   <details class="oral-check">
-    <summary>Record actiu: què passa amb el rendiment d'ATP i el pH de l'espai intermembrana si el DNP fa forats per als protons a la membrana mitocondrial interna?</summary>
+    <summary>Pregunta: Què passa amb el rendiment d'ATP i el pH de l'espai intermembrana si el DNP fa forats per als protons a la membrana mitocondrial interna?</summary>
     <div class="oral-ans">Els protons tornen a la matriu sense passar per l'ATP sintasa, el gradient d'H⁺ s'esfondra (el pH puja cap al de la matriu) i s'atura la síntesi oxidativa d'ATP, mentre el transport d'electrons s'accelera i allibera l'energia en forma de calor.</div>
   </details>
   <div class="key-takeaway"><strong>Idea clau:</strong> l'oxigen no entra mai directament a la glicòlisi ni al cicle de Krebs: només buida la cadena de transport d'electrons perquè el <code>NADH</code> pugui descarregar-hi els electrons.</div>

@@ -50,6 +50,15 @@ FIXTURE_EXERCISES = """
   <button class="btn primary check" type="button">Check</button><div class="feedback"></div>
 </div>
 """
+# Content outside the usual cards, and an exercise tied to no topic: the pages must still show all of it
+LOOSE_THEORY = "<p>LOOSE-BEFORE</p>\n"
+LOOSE_THEORY_END = '<div class="callout">LOOSE-BETWEEN</div>\n'
+LOOSE_PRACTICE = """
+<h3>LOOSE-PRACTICE</h3>
+<div class="exercise" id="exSolo"><p>NO-REF <input class="field" type="text" data-ans="yes" aria-label="Solo"></p>
+  <button class="btn primary check" type="button">Check</button><div class="feedback"></div></div>
+<div class="callout" id="looseTail">LOOSE-TAIL</div>
+"""
 ROGUE_SCRIPT = "<script>document.documentElement.dataset.rogue = '1';</script>"
 
 
@@ -85,7 +94,7 @@ def _dump_dom(engine: str, page: Path, workdir: Path) -> str:
             "--virtual-time-budget=5000", "--dump-dom", page.as_uri(),
         ]
     else:
-        cmd = ["swift", str(SKILL_DIR / "tests" / "webkit_dump.swift"), str(page), "3"]  # C9 check waits a timer tick
+        cmd = ["swift", str(SKILL_DIR / "tests" / "webkit_dump.swift"), str(page), "6"]  # C9 check waits a timer tick; hidden pages get slow timers
     res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=180)
     if res.returncode != 0:
         raise AssertionError(f"{engine} failed ({res.returncode}): {res.stderr[-800:]}")
@@ -94,7 +103,9 @@ def _dump_dom(engine: str, page: Path, workdir: Path) -> str:
 
 def _build_fixture(workdir: Path) -> Path:
     src = (SKILL_DIR / "examples" / "cs_acid_transactions.slots.txt").read_text(encoding="utf-8")
-    src = src.replace("<!-- @slot quiz -->", FIXTURE_EXERCISES + "\n<!-- @slot quiz -->", 1)
+    src = src.replace("<!-- @slot quiz -->", FIXTURE_EXERCISES + LOOSE_PRACTICE + "\n<!-- @slot quiz -->", 1)
+    src = src.replace('<section class="card" id="t-lifecycle">', LOOSE_THEORY + '<section class="card" id="t-lifecycle">LOOSE-TEXT', 1)
+    src = src.replace('<section class="card" id="t-isolation">', LOOSE_THEORY_END + '<section class="card" id="t-isolation">', 1)
     # F8 · a code block inside an oral check gets a Copy button and an id: neither may reach its flashcard
     src = src.replace('<section class="card" id="t-isolation">', '<section class="card" id="t-isolation">'
                       '<details class="oral-check"><summary>Code?</summary><div class="oral-ans">'
@@ -169,7 +180,7 @@ class BrowserRuntime(unittest.TestCase):
         self._check("resetClearsPickedChip", "resetClearsFields")
 
     def test_practice_answers_persist_with_progress_badge(self) -> None:  # A7
-        self._check("practiceAnswerPersisted", "practiceBadgeShown", "resetForgetsSavedAnswers")
+        self._check("practiceAnswerPersisted", "practiceProgressShown", "resetForgetsSavedAnswers")
 
     def test_mock_exam_and_tab_keyboard(self) -> None:  # A9 / A10
         self._check("tabsArrowKeys", "mockShowsAllLevels", "mockReportShown")
@@ -182,7 +193,7 @@ class BrowserRuntime(unittest.TestCase):
 
     def test_block2_reset_confirms_inline_and_keeps_quiz(self) -> None:  # F2
         self._check("resetPracticeAsksFirst", "resetPracticeEscapeKeeps", "resetPracticeCancelKeeps",
-                    "resetPracticeClearsAll", "resetPracticeKeepsQuizAndTheme", "resetPracticeBadgeAndFocus",
+                    "resetPracticeClearsAll", "resetPracticeKeepsQuizAndTheme", "resetPracticeProgressAndFocus",
                     "resetNothingAnnounced")
 
     def test_global_reset_clears_blocks_2_and_3(self) -> None:  # F2
@@ -195,9 +206,15 @@ class BrowserRuntime(unittest.TestCase):
         self._check("savedByDataIdRestored", "legacyPositionMigrated", "practiceKeysUnique")
 
     def test_quiz_shortcuts(self) -> None:  # F8
-        self._check("keysIgnoredOffScreen", "digitNeedsHighlight", "keysIgnoredInFields", "arrowHighlightsAndFocuses",
+        self._check("digitNeedsQuestion", "keysIgnoredInFields", "arrowOpensQuestionAndFocuses",
                     "browserShortcutsKept", "digitAnswers", "digitAnswersOnce", "arrowMovesOn", "arrowMovesBack",
                     "helpToggles")
+
+    def test_pages_turn_and_lose_nothing(self) -> None:
+        self._check("pagesTurn", "pagesLoseNothing", "linkOpensItsSheet", "theoryAndBack")
+
+    def test_solved_exercise_survives_leaving_the_field(self) -> None:
+        self._check("solvedSurvivesBlur")
 
     def test_flashcards(self) -> None:  # F8
         self._check("flashDeckComplete", "flashNoGradeBeforeAnswer", "flashAnswerShownAndFocused", "flashKnownSaved",

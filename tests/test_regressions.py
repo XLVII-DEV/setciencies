@@ -390,8 +390,8 @@ class TheoryButtonBelowActivity(unittest.TestCase):
     def test_template_renders_ref_row_below_exercise(self) -> None:
         tpl = (SKILL_DIR / "assets" / "template.html").read_text(encoding="utf-8")
         self.assertIn("return el('div', { className: 'ex-ref' }, refBtn);", tpl)
-        self.assertIn("theoryLink(ex.dataset.ref, ex)", tpl)
-        self.assertIn("theoryLink(q.ref, card)", tpl)  # quiz feedback links to its theory card too
+        self.assertIn("theoryLink(ex.dataset.ref)", tpl)
+        self.assertIn("theoryLink(q.ref)", tpl)  # quiz feedback links to its theory card too
         self.assertIn("UI.backToActivity", tpl)
         self.assertRegex(tpl, r"\.ref-back, \.no-print \{ display: none")
 
