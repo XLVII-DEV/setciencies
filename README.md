@@ -8,7 +8,7 @@
 
 <br/><br/>
 
-Transform PDFs, slides, notes, or codebases into single-file offline study guides designed for real understanding — intuition-first theory, active practice, bias-free 3-level quizzes, timed exams, 1-click Anki decks, and printable A4 cheat-sheets.
+Transform PDFs, slides, notes, or codebases into single-file offline study guides designed for real understanding — intuition-first theory, active practice, bias-free 3-level quizzes, timed exams, 1-click Anki decks, and a printable A4 final summary.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/XLVII-DEV/setciencies/ci.yml?branch=main&style=flat-square&label=CI&color=146c53)](https://github.com/XLVII-DEV/setciencies/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-881337.svg?style=flat-square)](./LICENSE)
@@ -69,7 +69,7 @@ flowchart LR
 ```
 
 - **6 lightweight slots**: `meta`, `hero`, `theory`, `practice`, `quiz`, and `cheat-sheet` (legacy aliases `teoria`, `practica`, `xuleta` remain supported).
-- **Single-file output**: zero CDNs, zero external fonts, works straight from `file://`.
+- **Single-file output**: zero CDNs, embedded font, works straight from `file://`.
 
 <details>
 <summary>Example <code>.slots.txt</code> structure</summary>
@@ -99,14 +99,11 @@ flowchart LR
 
 ---
 
-## Three Curated Visual Presets
+## Made for Long Study Sessions
 
-Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and instant preset styling tuned for long-form reading:
+Study guides read like a book: one page at a time, turned with `←` / `→`, no scrolling. Warm yellowish paper instead of white, one quiet ink per topic, an embedded high-legibility font, and one-click **Warm Dark Mode**.
 
-| `warm-serif` (Paper & Bronze) | `ink-editorial` (Ivory & Burgundy) | `slate-tech` (Crisp Slate & Dark Mode) |
-| :---: | :---: | :---: |
-| [<img src="./docs/assets/preset-warm-serif.png" alt="Warm Serif preset preview" width="100%" />](https://xlvii-dev.github.io/setciencies/demos/acid.html) | [<img src="./docs/assets/preset-ink-editorial.png" alt="Ink Editorial preset preview" width="100%" />](https://xlvii-dev.github.io/setciencies/demos/biology.html) | [<img src="./docs/assets/preset-slate-tech.png" alt="Slate Tech dark mode preview" width="100%" />](https://xlvii-dev.github.io/setciencies/) |
-| Classic academic reading paper for CS, theory, and law. | High-contrast editorial layout for sciences and humanities. | Sans-serif technical palette built for code-heavy guides. |
+Activity sheets share the same paper and inks, one ink per activity.
 
 ---
 
@@ -120,7 +117,7 @@ Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and in
 - **Strict anti-bias audit (`PASS`/`FAIL`)**: `verify_html_quiz.py --strict-guide` rejects quizzes where one letter dominates or the longest option is disproportionately right — globally and per level.
 - **Timed Exam Mode & Mistake Retry**: hides immediate feedback until submission under a 1-min/question countdown, then lets students drill only missed items.
 - **1-Click Anki Export (`.tsv`)**: exports every quiz item and `<details class="oral-check">` card into a UTF-8 `.tsv` deck tagged by level and source.
-- **Built-in Flashcards & Shortcuts**: the same deck inside the guide, with saved "I know it / Review again"; `→` and `1`–`4` answer the quiz from the keyboard (`?` lists them).
+- **Built-in Flashcards & Shortcuts**: the same deck inside the guide, with saved "I know it / Review again"; `←` / `→` turn the page and `1`–`4` answer from the keyboard (`?` lists them).
 
 ---
 
@@ -131,7 +128,7 @@ Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and in
 | **Time & effort** | Hours writing CSS/JS | Constant manual prompt fixes | **1 command, `~60 ms` build** |
 | **LLM output tokens** | — | `~37,150` tokens (`2,387` lines) | **`~7,382` tokens (`-80.1%`, `5x` cheaper)** |
 | **Quiz quality** | Hard to balance options | Option `B` or longest is always right | **Strict anti-bias audit (`PASS`/`FAIL`)** |
-| **Dark mode & A4 print** | Hard to maintain | Dark SVGs turn invisible; 10-page dumps | **3 presets + dark mode + clean `Cmd+P` A4** |
+| **Dark mode & A4 print** | Hard to maintain | Dark SVGs turn invisible; 10-page dumps | **Page-by-page reading + dark mode + clean `Cmd+P` A4** |
 | **Active study tools** | Static text | Basic Q&A | **Timed Exam + Saved mistakes + Anki `.tsv`** |
 | **Editing later** | Editing tangled HTML | Re-generating from scratch | **`--extract` pulls clean 6 slots back out** |
 
@@ -143,7 +140,7 @@ Every guide supports one-click **Warm Dark Mode**, `/` sidebar filtering, and in
 | :--- | :--- |
 | **Master Professor Pedagogy** | Guides agents through 4-move cards: intuition first, internal mechanism (`<svg>` + `.step-trace`), worked example, and `.compare-grid` mistake pairs. |
 | **Interactive Practice Drills** | Supports drag-and-drop chip banks and typed fill-in exercises linked directly back to the relevant theory card. |
-| **Dark-Safe A4 Print (`@media print`)** | Pressing `Cmd/Ctrl + P` switches automatically to crisp light paper and prints a compact 1–2 page cheat-sheet. |
+| **Dark-Safe A4 Print (`@media print`)** | Pressing `Cmd/Ctrl + P` switches automatically to crisp light paper and prints a compact 1–2 page final summary. |
 | **Lossless Round-Trip (`--extract`)** | Extracts the 6 clean `.slots.txt` blocks back out of any compiled HTML guide for fast edits and instant recompilation. |
 | **Hardened Offline Security** | Single-pass HTML security audit + pinned SHA-256 `Content-Security-Policy` (`connect-src 'none'`, zero `unsafe-inline` scripts). |
 | **7 Native UI Languages** | Built-in `en`, `es`, `ca`, `fr`, `de`, `pt`, and `it` interface strings, plus full custom `"ui"` overrides in `@slot meta`. |

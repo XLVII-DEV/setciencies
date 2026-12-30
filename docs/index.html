@@ -1,1158 +1,390 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-preset="ink-editorial">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Setciències — Offline Interactive Study Guides</title>
-  <meta name="description" content="Transform PDFs, slides, notes, or codebases into single-file offline study guides designed for real understanding — intuition-first theory, active practice, timed exams, Anki export, and A4 print.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Setciències — Offline Interactive Study Guides">
-  <meta property="og:description" content="From dense course material to exam mastery, completely offline. Intuition-first theory, active drills, bias-free 3-level quizzes, timed exams, Anki export, and A4 print.">
-  <meta property="og:image" content="https://xlvii-dev.github.io/setciencies/assets/social-preview.png">
-  <meta property="og:url" content="https://xlvii-dev.github.io/setciencies/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Setciències — Offline Interactive Study Guides">
-  <meta name="twitter:description" content="Single-file offline study guides built for effective learning: intuition-first theory, timed exams, Anki export, and A4 print.">
-  <meta name="twitter:image" content="https://xlvii-dev.github.io/setciencies/assets/social-preview.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='1.5' y='1.5' width='33' height='33' rx='6' fill='%23fcfaf7' stroke='%23881337' stroke-width='2'/%3E%3Cpath d='M9 11h7v14H9a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1z' fill='%23ffe4e6' stroke='%23881337' stroke-width='1.6'/%3E%3Cpath d='M27 11h-7v14h7a1 1 0 0 0 1-1V12a1 1 0 0 0-1-1z' fill='%23fcfaf7' stroke='%2318181b' stroke-width='1.6'/%3E%3Cline x1='18' y1='9' x2='18' y2='27' stroke='%23881337' stroke-width='1.8'/%3E%3C/svg%3E">
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #fbf7ec; --surface: #fffdf7; --surface-low: #f4eedb; --surface-code: #ede5cf;
-      --border: #dfd6bc; --border-strong: #8a7e63; --ink: #1f2421; --ink-muted: #5a5549;
-      --accent: #8c5214; --accent-soft: #f3e6cf; --on-accent: #ffffff;
-      --ok: #146c53; --ok-bg: #dcf3ea; --err: #b42318; --err-bg: #fee4e2;
-      --font-serif: "Times New Roman", Georgia, "Iowan Old Style", Times, serif;
-      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-      --radius: 6px;
-    }
-    html[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #141310; --surface: #1d1b17; --surface-low: #26231d; --surface-code: #2c2821;
-      --border: #3a342a; --border-strong: #7e7360; --ink: #ede8dc; --ink-muted: #aba392;
-      --accent: #e5a94c; --accent-soft: #2e2414; --on-accent: #1d1b17;
-      --ok: #4ade80; --ok-bg: #132c1f; --err: #fb7185; --err-bg: #33161b;
-    }
-    html[data-preset="ink-editorial"] {
-      --bg: #fcfaf7; --surface: #ffffff; --surface-low: #f3efe8; --surface-code: #ebe5da;
-      --border: #dcd5c7; --border-strong: #857b68; --ink: #18181b; --ink-muted: #52525b;
-      --accent: #881337; --accent-soft: #ffe4e6; --on-accent: #ffffff;
-    }
-    html[data-preset="ink-editorial"][data-theme="dark"] {
-      --bg: #121214; --surface: #1a1a1e; --surface-low: #242429; --surface-code: #2a2a30;
-      --border: #383842; --border-strong: #71717a; --ink: #f4f4f5; --ink-muted: #a1a1aa;
-      --accent: #fb7185; --accent-soft: #3b131d; --on-accent: #18181b;
-    }
-    html[data-preset="slate-tech"] {
-      --bg: #f6f8fa; --surface: #ffffff; --surface-low: #eaeef2; --surface-code: #e2e8f0;
-      --border: #d0d7de; --border-strong: #6e7781; --ink: #1f2328; --ink-muted: #57606a;
-      --accent: #0f5c73; --accent-soft: #ddf4ff; --on-accent: #ffffff;
-      --font-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    }
-    html[data-preset="slate-tech"][data-theme="dark"] {
-      --bg: #0d1117; --surface: #161b22; --surface-low: #21262d; --surface-code: #262c36;
-      --border: #30363d; --border-strong: #6e7681; --ink: #e6edf3; --ink-muted: #8b949e;
-      --accent: #58a6ff; --accent-soft: #13233a; --on-accent: #0d1117;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 180ms ease, color 180ms ease;
-    }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .skip-link {
-      position: absolute; left: -9999px; top: 8px; z-index: 60;
-      padding: 8px 14px; background: var(--accent); color: var(--on-accent);
-      border-radius: var(--radius); font-weight: 600; text-decoration: none;
-    }
-    .skip-link:focus { left: 16px; }
-
-    h1, h2, h3 {
-      font-family: var(--font-serif);
-      color: var(--ink);
-      margin: 0;
-      line-height: 1.12;
-      letter-spacing: -0.015em;
-    }
-    p { margin: 0; }
-    a { color: var(--accent); text-underline-offset: 3px; }
-    code, pre { font-family: var(--font-mono); }
-    code {
-      font-size: 13.5px;
-      background: var(--surface-code);
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 28px;
-    }
-
-    /* Sticky Header */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      height: 56px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-inner {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--ink);
-      text-decoration: none;
-      font-weight: 650;
-      font-size: 15px;
-      letter-spacing: -0.01em;
-    }
-    .brand-mono { font-family: var(--font-mono); }
-    .header-nav {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    .nav-anchor {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      text-decoration: none;
-    }
-    .nav-anchor:hover { color: var(--ink); }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 36px;
-      padding: 0 13px;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      font-family: var(--font-body);
-      font-size: 13.5px;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: background-color 140ms ease, border-color 140ms ease;
-    }
-    .btn:hover { background: var(--accent-soft); border-color: var(--accent); }
-    .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on-accent);
-    }
-    .btn.primary:hover { filter: brightness(1.08); }
-    .btn.small { height: 30px; padding: 0 10px; font-size: 12.5px; }
-    .btn.copied {
-      background: var(--ok-bg);
-      border-color: var(--ok);
-      color: var(--ok);
-    }
-    .ico {
-      width: 15px; height: 15px; flex-shrink: 0;
-      stroke: currentColor; fill: none; stroke-width: 1.8;
-      stroke-linecap: round; stroke-linejoin: round;
-    }
-    html[data-theme="light"] .ico-sun { display: none; }
-    html[data-theme="dark"] .ico-moon { display: none; }
-
-    /* Hero */
-    .hero {
-      padding: 56px 0 48px;
-      border-bottom: 1px solid var(--border);
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.85fr;
-      gap: 44px;
-      align-items: start;
-    }
-    .hero-rule {
-      width: 48px;
-      height: 3px;
-      background: var(--accent);
-      margin-bottom: 20px;
-    }
-    .hero h1 {
-      font-size: clamp(34px, 4.6vw, 54px);
-      font-weight: 700;
-      max-width: 16ch;
-      margin-bottom: 18px;
-    }
-    .hero-lead {
-      font-size: 17.5px;
-      line-height: 1.62;
-      color: var(--ink-muted);
-      max-width: 52ch;
-      margin-bottom: 24px;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .install-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      height: 40px;
-      padding: 0 6px 0 14px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      max-width: 100%;
-    }
-    .install-pill code {
-      background: none;
-      padding: 0;
-      font-size: 13px;
-      color: var(--ink);
-      min-width: 0;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .hero-actions .btn.primary { height: 40px; padding: 0 16px; }
-
-    /* Compiler Specification Ledger */
-    .ledger {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-    }
-    .ledger-head {
-      padding: 12px 18px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-low);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .ledger-badge {
-      color: var(--ok);
-      font-weight: 700;
-    }
-    .ledger-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .ledger-row {
-      display: grid;
-      grid-template-columns: 126px 1fr;
-      gap: 12px;
-      padding: 11px 18px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
-      align-items: baseline;
-    }
-    .ledger-row:last-child { border-bottom: none; }
-    .ledger-key {
-      color: var(--ink-muted);
-      font-size: 12.5px;
-      font-weight: 500;
-    }
-    .ledger-val {
-      color: var(--ink);
-      font-weight: 600;
-    }
-    .ledger-val code { font-size: 12.5px; font-weight: 500; }
-
-    /* Sections */
-    .section {
-      padding: 52px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .section:last-of-type { border-bottom: none; }
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-    .section-head h2 {
-      font-size: clamp(24px, 3vw, 32px);
-      margin-bottom: 6px;
-    }
-    .section-sub {
-      color: var(--ink-muted);
-      font-size: 15.5px;
-      max-width: 60ch;
-    }
-
-    /* Live Specimen Workbench */
-    .workbench {
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--surface);
-      overflow: hidden;
-    }
-    .wb-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      background: var(--surface-low);
-      border-bottom: 1px solid var(--border);
-    }
-    .wb-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .lang-switch { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; }
-    .lang-btn { font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 5px 10px; border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; }
-    .lang-btn + .lang-btn { border-left: 1px solid var(--border-strong); }
-    .lang-btn:hover { color: var(--ink); }
-    .lang-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-    .lang-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-    .tab-btn, .preset-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-muted);
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn:hover, .preset-btn:hover {
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
-    .tab-btn[aria-selected="true"], .preset-btn[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on-accent);
-    }
-    .swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.25);
-      flex-shrink: 0;
-    }
-    .sw-ink { background: linear-gradient(135deg, #fcfaf7 50%, #881337 50%); }
-    .sw-warm { background: linear-gradient(135deg, #fbf7ec 50%, #8c5214 50%); }
-    .sw-slate { background: linear-gradient(135deg, #f6f8fa 50%, #0f5c73 50%); }
-    .wb-frame {
-      display: block;
-      width: 100%;
-      height: 680px;
-      border: 0;
-      background: var(--surface);
-    }
-    .wb-foot {
-      padding: 9px 14px;
-      border-top: 1px solid var(--border);
-      background: var(--surface-low);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-    }
-
-    /* Pipeline + Slots Excerpt */
-    .pipeline-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-      align-items: start;
-    }
-    .step-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-top: 1px solid var(--border);
-    }
-    .step-item {
-      display: grid;
-      grid-template-columns: 34px 1fr;
-      gap: 14px;
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
-      align-items: start;
-    }
-    .step-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 2px;
-    }
-    .step-item h3 {
-      font-size: 18px;
-      margin-bottom: 5px;
-    }
-    .step-item p {
-      font-size: 14.5px;
-      color: var(--ink-muted);
-    }
-    .code-panel {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-    .code-head {
-      padding: 10px 14px;
-      background: var(--surface-low);
-      border-bottom: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .code-panel pre {
-      margin: 0;
-      padding: 14px 16px;
-      font-size: 12.5px;
-      line-height: 1.55;
-      background: var(--surface-code);
-      overflow-x: auto;
-      color: var(--ink);
-    }
-    .tok-compare {
-      margin-top: 22px;
-      padding: 16px 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-    .tok-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .tok-saving { color: var(--ok); }
-    .tok-row {
-      display: grid;
-      grid-template-columns: 150px 1fr 92px;
-      gap: 12px;
-      align-items: center;
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
-    .tok-row:last-child { margin-bottom: 0; }
-    .tok-track {
-      height: 10px;
-      background: var(--surface-low);
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .tok-fill { height: 100%; border-radius: 99px; }
-    .tok-fill.raw { width: 100%; background: var(--border-strong); }
-    .tok-fill.skill { width: 19.9%; background: var(--accent); }
-    .tok-num {
-      text-align: right;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    /* Editorial Feature Ledger (2-col hairline grid) */
-    .feat-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      border-top: 1px solid var(--border);
-      border-left: 1px solid var(--border);
-    }
-    .feat-cell {
-      padding: 22px 24px;
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-    .feat-cell h3 {
-      font-size: 19px;
-      margin-bottom: 7px;
-    }
-    .feat-cell p {
-      font-size: 14.5px;
-      color: var(--ink-muted);
-      max-width: 48ch;
-    }
-
-    .hero-grid > *, .pipeline-grid > *, .install-grid > *, .snippet-box, .prompt-box, .code-panel {
-      min-width: 0;
-    }
-
-    /* Install & Prompts */
-    .install-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 28px;
-      align-items: start;
-    }
-    .snippet-stack {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-    }
-    .prompts-block {
-      display: grid;
-      gap: 14px;
-    }
-    .sub-head {
-      font-size: 20px;
-      margin: 0;
-    }
-    .prompt-stack {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .snippet-box, .prompt-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-    }
-    .prompt-box {
-      display: flex;
-      flex-direction: column;
-    }
-    .box-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    .box-title {
-      font-size: 13.5px;
-      font-weight: 650;
-      color: var(--ink);
-    }
-    .snippet-box pre {
-      margin: 0;
-      padding: 10px 12px;
-      background: var(--surface-code);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      overflow-x: auto;
-    }
-    .prompt-text {
-      font-size: 14px;
-      color: var(--ink-muted);
-      line-height: 1.5;
-    }
-
-    /* Footer */
-    .site-footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0 40px;
-      font-size: 13.5px;
-      color: var(--ink-muted);
-    }
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    @media (max-width: 920px) {
-      .hero-grid, .pipeline-grid, .install-grid, .feat-grid, .snippet-stack, .prompt-stack {
-        grid-template-columns: 1fr;
-      }
-      .feat-grid { border-left: none; }
-      .feat-cell { border-left: 1px solid var(--border); }
-      .header-nav { display: none; }
-      .wb-frame { height: 560px; }
-    }
-    @media (max-width: 560px) {
-      .wrap { padding: 0 16px; }
-      .hero { padding: 36px 0 32px; }
-      .section { padding: 36px 0; }
-      .ledger-row { grid-template-columns: 1fr; gap: 2px; }
-      .tok-row { grid-template-columns: 118px 1fr 78px; gap: 8px; font-size: 12px; }
-      .install-pill { display: flex; width: 100%; justify-content: space-between; }
-      .install-pill code { flex: 1; font-size: 12px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition: none !important; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setciències — Study one page at a time</title>
+<meta name="description" content="Turn your slides, PDFs and notes into a calm, offline study guide: one idea per page, exercises, mock exams and a final summary.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Setciències — Study one page at a time">
+<meta property="og:description" content="Turn your slides, PDFs and notes into a calm, offline study guide: one idea per page, exercises, mock exams and a final summary.">
+<meta property="og:url" content="https://xlvii-dev.github.io/setciencies/">
+<meta property="og:image" content="https://xlvii-dev.github.io/setciencies/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f9f2df'/%3E%3Crect x='7' y='9' width='18' height='4' rx='2' fill='%23225096'/%3E%3Crect x='7' y='19' width='12' height='4' rx='2' fill='%23225096'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url(assets/fonts/atkinson-hyperlegible-next-latin.woff2) format("woff2"); }
+:root { color-scheme: light; --h: 258; --c: 1;
+  --ground: oklch(0.925 0.03 90); --paper: oklch(0.962 0.027 92); --low: oklch(0.932 0.027 90);
+  --border: oklch(0.86 0.03 88); --strong: oklch(0.58 0.03 80); --ink: oklch(0.27 0.018 70); --muted: oklch(0.45 0.025 75);
+  --ok: oklch(0.44 0.095 150); --ok-bg: oklch(0.925 0.05 135); --err: oklch(0.48 0.145 30); --err-bg: oklch(0.915 0.045 50);
+  --l: 0.44; --k: 0.12; --on-accent: oklch(0.975 0.018 92); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+:root[data-theme="dark"] { color-scheme: dark;
+  --ground: oklch(0.2 0.009 75); --paper: oklch(0.238 0.01 75); --low: oklch(0.28 0.012 75);
+  --border: oklch(0.35 0.014 75); --strong: oklch(0.6 0.02 75); --ink: oklch(0.88 0.022 88); --muted: oklch(0.71 0.022 85);
+  --ok: oklch(0.79 0.1 150); --ok-bg: oklch(0.31 0.035 150); --err: oklch(0.76 0.1 32); --err-bg: oklch(0.31 0.035 32);
+  --l: 0.8; --k: 0.09; --on-accent: oklch(0.22 0.02 75); }
+/* One ink per topic: --h and --c are the only things a section changes. */
+body, .sheet, .ink { --accent: oklch(var(--l) calc(var(--k) * var(--c)) var(--h)); }
+.ink-brown { --h: 58; --c: 0.86; } .ink-plum { --h: 345; --c: 1; } .ink-teal { --h: 205; --c: 0.66; } .ink-blue { --h: 258; --c: 1; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-color: var(--strong) transparent; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 18px/1.65 "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 5vw, 3.9rem); font-weight: 780; letter-spacing: -0.032em; }
+h2 { font-size: clamp(1.9rem, 3.8vw, 2.8rem); font-weight: 750; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 4px; }
+code, kbd { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.86em; }
+kbd { padding: 0.1em 0.4em; border-radius: 5px; background: var(--low); }
+.wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+.skip { position: absolute; left: -9999px; } .skip:focus { left: 16px; top: 12px; z-index: 9; background: var(--paper); padding: 8px 14px; border-radius: 9px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-block: 18px; }
+.brand { font-weight: 800; font-size: 1.25rem; text-decoration: none; margin-right: auto; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 16px; }
+nav a { text-decoration: none; padding-block: 8px; color: var(--muted); }
+.tools { display: flex; gap: 4px; align-items: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 11px; background: var(--low); color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; cursor: pointer; text-decoration: none; transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent); color: var(--on-accent); font-size: 18px; min-height: 52px; padding-inline: 24px; }
+.btn.quiet { min-height: 38px; padding: 6px 12px; font-size: 14px; background: transparent; }
+.tools .btn { min-height: 38px; padding: 6px 10px; font-size: 14px; background: transparent; }
+.btn[aria-pressed="true"], .btn[aria-selected="true"] { background: var(--paper); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; padding-block: 48px 96px; }
+.hero > * { min-width: 0; }
+.lead { font-size: 1.2rem; color: var(--muted); margin-block: 22px 30px; max-width: 34em; }
+.hero .hint { margin-top: 26px; font-size: 15px; color: var(--muted); }
+.cmd { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 6px 6px 16px; background: var(--paper); border-radius: 12px; }
+.cmd code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+figure { margin: 0; }
+.shot { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 18px 44px -22px oklch(0.3 0.04 70 / 0.5); }
+:root[data-theme="dark"] .shot { filter: brightness(0.86); }
+.sheet { background: var(--paper); border-radius: 24px; padding: clamp(28px, 5vw, 64px); margin-bottom: 28px; scroll-margin-top: 16px; }
+.sheet > h2 { max-width: 18em; }
+.sub { margin-top: 14px; max-width: 40em; color: var(--muted); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block: 28px 12px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--low); border-radius: 13px; margin-right: auto; }
+.tabs .btn { min-height: 38px; font-size: 15px; background: transparent; }
+.tabs .btn[aria-selected="true"] { background: var(--paper); color: var(--accent); }
+iframe { display: block; width: 100%; height: min(720px, 82vh); border: 1px solid var(--border); border-radius: 16px; background: var(--paper); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; margin-top: 40px; align-items: start; }
+.split > * { min-width: 0; }
+.points { display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; }
+.points h3 { color: var(--accent); }
+.points p { margin-top: 4px; max-width: 34em; }
+.try { background: var(--low); border-radius: 18px; padding: 28px; }
+.try > h3 { color: var(--accent); }
+.try > p { margin-top: 10px; }
+.opts { display: grid; gap: 8px; margin-top: 18px; }
+.opts .btn { justify-content: flex-start; text-align: left; font-weight: 500; background: var(--paper); border: 2px solid transparent; }
+.opts .btn[data-state="ok"] { background: var(--ok-bg); border-color: var(--ok); }
+.opts .btn[data-state="no"] { background: var(--err-bg); border-color: var(--err); }
+.marks { display: flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 15px; color: var(--muted); }
+.marks > span:first-child { margin-right: auto; }
+.mark { width: 26px; height: 10px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.mark::after { content: ""; display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 280ms var(--ease-out); }
+.mark.full::after { transform: none; }
+.feedback { min-height: 3.4em; margin-top: 12px; font-size: 16px; }
+.exam-list { margin: 0; padding: 0; list-style: none; }
+.exam-list li { padding-block: 18px; border-top: 1px solid var(--border); }
+.exam-list li:last-child { border-bottom: 1px solid var(--border); }
+.exam-list h3 { color: var(--accent); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin: 40px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; }
+.steps li::before { content: counter(s); display: block; font-size: 3rem; font-weight: 800; line-height: 1; color: var(--accent); margin-bottom: 12px; }
+.how-end { margin-top: 40px; font-size: 1.2rem; font-weight: 700; }
+.label { margin-top: 24px; font-size: 15px; font-weight: 700; }
+.asks { margin: 8px 0 0; padding: 0; list-style: none; }
+.asks li { display: flex; gap: 12px; align-items: center; padding-block: 12px; border-top: 1px solid var(--border); }
+.asks span { flex: 1; min-width: 0; }
+footer { padding-block: 40px 64px; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px 28px; }
+footer p { flex-basis: 100%; }
+.btn, .btn.quiet, .tools .btn, .tabs .btn { min-height: 44px; }
+.tools .btn { min-width: 44px; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+#burger { display: none; }
+.anchor { display: block; height: 0; scroll-margin-top: 12px; }
+.phone { display: none; }
+/* A stack of pages: the chosen one comes to the front */
+.deck { display: grid; gap: 14px; }
+.sheets { display: grid; padding: 58px 8% 0 0; }
+.page { grid-area: 1 / 1; display: block; cursor: pointer; transform-origin: bottom left; transition: transform 420ms cubic-bezier(0.77, 0, 0.175, 1), filter 300ms ease; }
+.page .shot { aspect-ratio: 20 / 13; object-fit: cover; }
+.page[data-pos="0"] { z-index: 3; cursor: default; }
+.page[data-pos="1"] { z-index: 2; transform: translate(4%, -30px) scale(0.965) rotate(1.4deg); filter: brightness(0.95); }
+.page[data-pos="2"] { z-index: 1; transform: translate(8%, -58px) scale(0.93) rotate(2.8deg); filter: brightness(0.9); }
+.picks { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+.picks .btn[aria-pressed="true"] { background: var(--paper); color: var(--accent); }
+/* Entrance, in reading order */
+.hero h1, .hero .lead, .hero .btn.primary, .hero .hint, .hero .cmd, .hero .deck { animation: rise 520ms var(--ease-out) both; }
+.hero .lead { animation-delay: 70ms; } .hero .btn.primary { animation-delay: 130ms; } .hero .hint, .hero .cmd { animation-delay: 170ms; } .hero .deck { animation-delay: 90ms; animation-name: arrive; animation-duration: 640ms; }
+.hero .btn.primary { justify-self: start; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes arrive { from { opacity: 0; transform: translateX(28px) rotate(1.2deg); } }
+/* Long afternoons: pick a claim, try it on the page next to it */
+.lab { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 32px; margin-top: 36px; align-items: stretch; }
+.lab > * { min-width: 0; }
+.choices { display: grid; gap: 6px; align-content: start; }
+.point { display: grid; gap: 2px; text-align: left; padding: 14px 18px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; transition: background-color 200ms ease, transform 160ms var(--ease-out); }
+.point:active { transform: scale(0.98); }
+.point .h { font-weight: 700; font-size: 1.15rem; color: var(--accent); }
+.point .p { font-size: 16px; line-height: 1.55; color: var(--muted); }
+.point[aria-pressed="true"] { background: var(--low); }
+.point[aria-pressed="true"] .p { color: var(--ink); }
+.stage { display: grid; background: var(--low); color: var(--ink); border-radius: 18px; padding: clamp(20px, 3vw, 36px); transition: background-color 250ms ease, color 250ms ease; }
+.stage.day { --paper: oklch(0.962 0.027 92); --low: oklch(0.932 0.027 90); --border: oklch(0.86 0.03 88); --ink: oklch(0.27 0.018 70); --muted: oklch(0.45 0.025 75); --l: 0.44; --k: 0.12; --on-accent: oklch(0.975 0.018 92); }
+.stage.night { --paper: oklch(0.238 0.01 75); --low: oklch(0.2 0.009 75); --border: oklch(0.35 0.014 75); --ink: oklch(0.88 0.022 88); --muted: oklch(0.71 0.022 85); --l: 0.8; --k: 0.09; --on-accent: oklch(0.22 0.02 75); }
+.panel { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; visibility: hidden; opacity: 0; transition: opacity 160ms ease, visibility 160ms; }
+.panel.on { visibility: visible; opacity: 1; transition: opacity 240ms ease 60ms, visibility 0s; }
+.panel h3 { color: var(--accent); font-size: 1.5rem; }
+.panel > p, .leaf p { margin-top: 10px; }
+.flip { display: grid; flex: 1; align-content: center; background: var(--paper); border-radius: 14px; padding: 24px; min-height: 180px; }
+.leaf { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateX(16px); transition: opacity 160ms ease, transform 240ms var(--ease-out), visibility 160ms; }
+.leaf.on { visibility: visible; opacity: 1; transform: none; transition: opacity 240ms ease, transform 240ms var(--ease-out), visibility 0s; }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.chips .btn { background: var(--paper); }
+.chips .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.topic { display: none; } .topic.on { display: block; }
+.key { margin-top: 14px; padding: 18px 20px; border-radius: 14px; background: color-mix(in oklab, var(--accent) 12%, var(--paper)); }
+.key strong { color: var(--accent); }
+/* Loose papers become one sheet: --p goes from 0 to 1 with the scroll */
+.hero, .gather { overflow-x: clip; }
+.hero { overflow-clip-margin: 24px; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; }
+.gather { --p: 1; --u: min(1px, 0.13vw); position: relative; height: 190px; margin-top: 24px; }
+.gather i, .gather b { position: absolute; left: 50%; top: 50%; width: 104px; height: 134px; margin: -67px 0 0 -52px; border-radius: 10px; background: var(--low); border: 1px solid var(--border); box-shadow: 0 10px 24px -16px oklch(0.3 0.04 70 / 0.6); font-style: normal; font-size: 15px; font-weight: 700; color: var(--muted); padding: 12px; }
+.gather i { transform: translate(calc((1 - var(--p)) * var(--x) * var(--u)), calc((1 - var(--p)) * var(--y) * 1px)) rotate(calc((1 - var(--p)) * var(--r) * 1deg)); }
+.gather b { background: var(--paper); border: 2px solid var(--accent); color: var(--accent); display: flex; flex-direction: column; gap: 9px; justify-content: flex-end; line-height: 1.2; opacity: clamp(0, (var(--p) - 0.7) * 4, 1); transform: scale(calc(0.9 + var(--p) * 0.1)); }
+.gather b s { height: 8px; border-radius: 9px; background: var(--border); } .gather b s:first-child { background: var(--accent); width: 70%; }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--low); } .btn.primary:hover { background: oklch(from var(--accent) calc(l - 0.05) c h); } .opts .btn:not([data-state]):hover { border-color: var(--accent); background: var(--paper); } nav a:hover { color: var(--ink); text-decoration: underline; } }
+@media (max-width: 900px) {
+  .lab { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panel:not(.on) { display: none; }
+  .point { padding: 10px 14px; } .point[aria-pressed="false"] .p { display: none; }
+  header { position: relative; flex-wrap: nowrap; gap: 4px; }
+  #burger { display: inline-flex; }
+  .menu { display: none; position: absolute; z-index: 20; top: calc(100% - 8px); right: 0; width: min(280px, 100%); flex-direction: column; align-items: stretch; gap: 4px; padding: 10px; background: var(--paper); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 18px 40px -18px oklch(0.3 0.04 70 / 0.55); transform-origin: top right; }
+  .menu.open { display: flex; animation: pop 180ms var(--ease-out); }
+  .menu nav { display: grid; order: 0; width: auto; gap: 0; } .menu nav a { padding-inline: 10px; }
+  .menu .tools { border-top: 1px solid var(--border); padding-top: 8px; }
+  .menu .tools .btn[aria-pressed="true"] { background: var(--low); } .hero, .split, .steps { grid-template-columns: minmax(0, 1fr); } .hero { padding-block: 24px 56px; } .wrap { width: calc(100% - 24px); } .sheet { border-radius: 18px; padding-inline: 20px; } .try { padding: 20px; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+@media (max-width: 700px) {
+  iframe, .bar > #openDemo { display: none; }
+  .phone { display: grid; gap: 14px; justify-items: center; text-align: center; }
+  .phone img { width: min(300px, 100%); }
+  .summary .shot { width: min(340px, 100%); margin-inline: auto; }
+  .tabs { width: 100%; } .tabs .btn { flex: 1; padding-inline: 8px; }
+  .page .shot { aspect-ratio: 25 / 38; }
+  .sheets { width: min(340px, 100%); margin-inline: auto; padding-right: 8%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero *, .menu.open { animation: none !important; }
+  .page, .leaf, .panel { transition: none !important; } html { scroll-behavior: auto; } .btn, .mark::after { transition: none; } .btn:active { transform: none; } }
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#mainContent" data-i18n="skip">Skip to content</a>
+<a class="skip" href="#mainContent"><span data-i18n="skip">Skip to content</span></a>
+<header class="wrap">
+  <a class="brand" href="#mainContent">setciències</a>
+  <div class="menu" id="menu">
+  <nav aria-label="Main" data-i18n-attr="aria-label:nav.aria">
+    <a href="#try"><span data-i18n="nav.try">Try it</span></a><a href="#study"><span data-i18n="nav.study">Studying with it</span></a><a href="#exam"><span data-i18n="nav.exam">Exam week</span></a><a href="#install"><span data-i18n="nav.install">Install</span></a><a href="https://github.com/XLVII-DEV/setciencies">GitHub</a>
+  </nav>
+    <div class="tools" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.aria"><button type="button" class="btn" data-set-lang="en" aria-pressed="true" title="English">EN</button><button type="button" class="btn" data-set-lang="ca" aria-pressed="false" title="Català">CA</button><button type="button" class="btn" data-set-lang="es" aria-pressed="false" title="Castellano">ES</button></div>
+  </div>
+  <div class="tools">
+    <button type="button" class="btn" id="theme" aria-pressed="false" aria-label="Light or dark" title="Light or dark" data-i18n-attr="aria-label:theme;title:theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <button type="button" class="btn" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-i18n-attr="aria-label:menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="mainContent" class="wrap">
+  <section class="hero">
+    <div>
+      <h1 data-i18n="hero.title">Study one page at a time.</h1>
+      <p class="lead" data-i18n="hero.lead">That pile of slides, PDFs and half-finished notes? Setciències turns it into a calm little book you can actually study from. You read the key idea, try it yourself, and see what you already know.</p>
+      <a class="btn primary" href="#try"><span data-i18n="hero.cta">Open a real guide</span></a>
+      <p class="hint" data-i18n="hero.cmd">Or add it to your AI assistant:</p>
+      <div class="cmd"><code id="heroCmd">npx skills add XLVII-DEV/setciencies</code><button type="button" class="btn quiet" data-copy="heroCmd"><span data-i18n="copy">Copy</span></button></div>
+    </div>
+    <div class="deck">
+      <div class="sheets"><picture class="page" data-pos="0"><source media="(max-width: 700px)" data-shot="m-teoria" srcset="assets/estudi-m-teoria.en.jpg"><img class="shot" data-shot="teoria" src="assets/estudi-teoria.en.jpg" alt="A theory page from a study guide, with its key idea highlighted and a diagram" data-i18n-attr="alt:hero.shot"></picture><picture class="page" data-pos="1" aria-hidden="true"><source media="(max-width: 700px)" data-shot="m-exercici" srcset="assets/estudi-m-exercici.en.jpg"><img class="shot" data-shot="exercici" src="assets/estudi-exercici.en.jpg" alt=""></picture><picture class="page" data-pos="2" aria-hidden="true"><source media="(max-width: 700px)" data-shot="m-resum" srcset="assets/estudi-m-resum.en.jpg"><img class="shot" data-shot="resum" src="assets/estudi-resum.en.jpg" alt=""></picture></div>
+      <div class="picks" role="group" aria-label="Pages of the guide" data-i18n-attr="aria-label:v.pick"><button type="button" class="btn quiet" data-pick="0" aria-pressed="true"><span data-i18n="v.theory">Theory</span></button><button type="button" class="btn quiet" data-pick="1" aria-pressed="false"><span data-i18n="v.ex">Exercises</span></button><button type="button" class="btn quiet" data-pick="2" aria-pressed="false"><span data-i18n="e4.h">Final summary</span></button></div>
+    </div>
+  </section>
 
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top">
-        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect x="1.5" y="1.5" width="33" height="33" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
-          <path d="M9 11h7v14H9a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
-          <path d="M27 11h-7v14h7a1 1 0 0 0 1-1V12a1 1 0 0 0-1-1z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>
-          <line x1="18" y1="9" x2="18" y2="27" stroke="var(--accent)" stroke-width="1.8"/>
-        </svg>
-        <span class="brand-mono">setciencies</span>
-      </a>
+  <span class="anchor" id="try"></span>
+  <section class="sheet ink-blue">
+    <h2 data-i18n="try.title">Go on, turn the page.</h2>
+    <p class="sub" data-i18n="try.sub">This is a whole guide, not a screenshot. Use the arrows, fill a gap, get a question wrong on purpose. Nothing breaks.</p>
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="Examples" data-i18n-attr="aria-label:try.tabs"><button type="button" class="btn" role="tab" aria-selected="true" data-demo="demos/acid.html"><span data-i18n="try.acid">Databases</span></button><button type="button" class="btn" role="tab" aria-selected="false" data-demo="demos/biology.html"><span data-i18n="try.bio">Biology</span></button><button type="button" class="btn" role="tab" aria-selected="false" data-demo="demos/activities.html"><span data-i18n="try.act">Practice sheet</span></button></div>
+      <a class="btn quiet" id="openDemo" href="demos/acid.html" target="_blank" rel="noopener"><span data-i18n="try.open">Open it full screen</span></a>
+    </div>
+    <iframe id="demo" title="Example study guide" data-i18n-attr="title:try.frame"></iframe>
+    <div class="phone">
+      <img class="shot" id="phoneShot" src="assets/estudi-m-demo-acid.en.jpg" alt="" loading="lazy">
+      <p data-i18n="try.phone">On a phone it’s best full screen. Open it and swipe to turn the page.</p>
+      <a class="btn primary" id="phoneOpen" href="demos/acid.html"><span data-i18n="try.phonebtn">Open the guide</span></a>
+    </div>
+  </section>
 
-      <nav class="header-nav" aria-label="Primary" data-i18n-attr="aria-label:nav.aria">
-        <a class="nav-anchor" href="#specimen" data-i18n="nav.specimen">Specimen</a>
-        <a class="nav-anchor" href="#pipeline" data-i18n="nav.pipeline">How it works</a>
-        <a class="nav-anchor" href="#install" data-i18n="nav.install">Install</a>
-      </nav>
+  <span class="anchor" id="study"></span>
+  <section class="sheet ink-brown">
+    <h2 data-i18n="study.title">Made for the long afternoons.</h2>
+    <div class="lab">
+      <div class="choices"><button type="button" class="point ink ink-blue" data-point="0" aria-pressed="true"><span class="h" data-i18n="s1.h">One idea, one page.</span><span class="p" data-i18n="s1.p">Each page fits your screen. No endless scrolling, no losing your place. Turn it with the arrows when you’re ready.</span></button><button type="button" class="point ink ink-brown" data-point="1" aria-pressed="false"><span class="h" data-i18n="s2.h">Every topic has its own ink.</span><span class="p" data-i18n="s2.p">Blue, brown, plum. You know where you are before reading a single word.</span></button><button type="button" class="point ink ink-plum" data-point="2" aria-pressed="false"><span class="h" data-i18n="s3.h">Progress you have to earn.</span><span class="p" data-i18n="s3.p">Scrolling past doesn’t count. Each little mark fills only when you get something right.</span></button><button type="button" class="point ink ink-teal" data-point="3" aria-pressed="false"><span class="h" data-i18n="s4.h">Kind to your eyes.</span><span class="p" data-i18n="s4.p">Warm paper instead of glaring white, clear letters, and a soft dark mode for late nights.</span></button></div>
+      <div class="stage ink ink-blue" id="stage"><div class="panel on"><div class="flip"><div class="leaf on"><h3 data-i18n="d1.a">Atomicity</h3><p data-i18n="d1.at">All the steps happen, or none of them do.</p></div><div class="leaf"><h3 data-i18n="d1.b">Consistency</h3><p data-i18n="d1.bt">The rules hold before and after. No half-broken data.</p></div><div class="leaf"><h3 data-i18n="d1.c">Isolation</h3><p data-i18n="d1.ct">Two people at once don’t step on each other.</p></div></div><div class="pager"><button type="button" class="btn" data-turn="-1" aria-label="Previous page" data-i18n-attr="aria-label:d.prev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span id="count">1 / 3</span><button type="button" class="btn primary" data-turn="1" aria-label="Next page" data-i18n-attr="aria-label:d.next"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><div class="panel"><div class="chips"><button type="button" class="btn ink ink-blue" data-topic="0" aria-pressed="true"><span data-i18n="d2.a">Transactions</span></button><button type="button" class="btn ink ink-brown" data-topic="1" aria-pressed="false"><span data-i18n="d2.b">Indexes</span></button><button type="button" class="btn ink ink-plum" data-topic="2" aria-pressed="false"><span data-i18n="d2.c">Locks</span></button></div><div class="topic ink ink-blue on"><h3 data-i18n="d2.a">Transactions</h3><div class="key"><strong data-i18n="d2.key">Key idea</strong><p data-i18n="d2.at">Change everything together, or change nothing.</p></div></div><div class="topic ink ink-brown"><h3 data-i18n="d2.b">Indexes</h3><div class="key"><strong data-i18n="d2.key">Key idea</strong><p data-i18n="d2.bt">Find a row without reading the whole table.</p></div></div><div class="topic ink ink-plum"><h3 data-i18n="d2.c">Locks</h3><div class="key"><strong data-i18n="d2.key">Key idea</strong><p data-i18n="d2.ct">Wait your turn before you write.</p></div></div></div><div class="panel"><h3 data-i18n="q.title">See for yourself</h3><p data-i18n="q.text">Your bank moves 100 € between two accounts and the power cuts out halfway. What should happen?</p><div class="opts"><button type="button" class="btn" data-right="0"><span data-i18n="q.a">The money leaves one account and waits</span></button><button type="button" class="btn" data-right="1"><span data-i18n="q.b">Everything is undone, as if nothing happened</span></button><button type="button" class="btn" data-right="0"><span data-i18n="q.c">Both accounts keep the 100 €</span></button></div><div class="marks"><span data-i18n="q.mark">Your marks</span><span class="mark" aria-hidden="true"></span></div><div class="feedback" id="feedback" role="status"></div><template><span data-i18n="q.ok">That’s it: all or nothing. It’s called atomicity, and look, your first mark is filled.</span><span data-i18n="q.no">Not quite, and that’s fine. Think of who would lose the money. Try another.</span><span data-i18n="copied">Copied!</span></template></div><div class="panel"><div class="chips"><button type="button" class="btn" data-light="day" aria-pressed="false"><span data-i18n="d4.day">Afternoon</span></button><button type="button" class="btn" data-light="night" aria-pressed="false"><span data-i18n="d4.night">Night</span></button></div><h3 data-i18n="d4.h">Same page, softer light.</h3><p data-i18n="d4.t">No pure white and no pure black, so you can stay a while without squinting.</p></div></div>
+    </div>
+  </section>
 
-      <div class="header-actions">
-        <div class="lang-switch" role="group" aria-label="Language / Idioma" data-i18n-attr="aria-label:lang.aria">
-          <button class="lang-btn" type="button" aria-pressed="true" data-set-lang="en" title="English">EN</button>
-          <button class="lang-btn" type="button" aria-pressed="false" data-set-lang="ca" title="Català">CA</button>
-          <button class="lang-btn" type="button" aria-pressed="false" data-set-lang="es" title="Castellano">ES</button>
-        </div>
-        <button class="btn small" type="button" id="btnTheme" aria-pressed="false">
-          <svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-          <svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <span id="themeLabel">Dark</span>
-        </button>
-        <a class="btn small" href="https://github.com/XLVII-DEV/setciencies" target="_blank" rel="noopener">GitHub</a>
+  <span class="anchor" id="exam"></span>
+  <section class="sheet ink-plum">
+    <h2 data-i18n="exam.title">And when the exam gets close.</h2>
+    <div class="split">
+      <ul class="exam-list"><li class="ink "><h3 data-i18n="e1.h">Test yourself</h3><p data-i18n="e1.p">Questions in three levels, from the basics to the tricky ones.</p></li><li class="ink "><h3 data-i18n="e2.h">Rehearse with a clock</h3><p data-i18n="e2.p">Mock exam, one minute per question. The answers wait until you hand it in.</p></li><li class="ink "><h3 data-i18n="e3.h">Flashcards for the bus</h3><p data-i18n="e3.p">Go through them inside the guide, or take them with you to Anki.</p></li><li class="ink "><h3 data-i18n="e4.h">Final summary</h3><p data-i18n="e4.p">The essentials on paper. Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>P</kbd> and it’s ready for your folder.</p></li></ul>
+      <figure class="summary"><picture><source media="(max-width: 700px)" data-shot="m-resum" srcset="assets/estudi-m-resum.en.jpg"><img class="shot" data-shot="resum" src="assets/estudi-resum.en.jpg" width="1600" height="1040" loading="lazy" alt="The final summary page of a guide, a short table with the essentials" data-i18n-attr="alt:exam.shot"></picture></figure>
+    </div>
+  </section>
+
+  <span class="anchor" id="how"></span>
+  <section class="sheet ink-teal">
+    <h2 data-i18n="how.title">From your notes to your guide.</h2>
+    <div class="gather" id="gather" aria-hidden="true">
+      <i style="--x:-330;--y:-20;--r:-14">PDF</i><i style="--x:-170;--y:46;--r:9">PPTX</i><i style="--x:190;--y:-34;--r:12">.java</i><i style="--x:330;--y:38;--r:-8">.md</i>
+      <b><s></s><s></s><s></s><span data-i18n="how.guide">Your guide</span></b>
+    </div>
+    <ol class="steps"><li class="ink "><h3 data-i18n="h1.h">Hand over what you have</h3><p data-i18n="h1.p">PDFs, slides, notes or code. Messy is fine.</p></li><li class="ink "><h3 data-i18n="h2.h">Your assistant writes the lessons</h3><p data-i18n="h2.p">Only the content. The design and the buttons are already built.</p></li><li class="ink "><h3 data-i18n="h3.h">Then it gets checked</h3><p data-i18n="h3.p">If the right answer can be guessed by its letter or its length, the quiz is sent back.</p></li></ol>
+    <p class="how-end" data-i18n="how.end">You get a single file. It opens in your browser with no account and no internet.</p>
+  </section>
+
+  <span class="anchor" id="install"></span>
+  <section class="sheet ink-blue">
+    <h2 data-i18n="in.title">Your first guide is one sentence away.</h2>
+    <p class="sub" data-i18n="in.sub">Install the skill, then ask the way you’d ask a classmate.</p>
+    <div class="split">
+      <div>
+        <p class="label" data-i18n="in.npx">Install</p><div class="cmd"><code id="npxCmd">npx skills add XLVII-DEV/setciencies</code><button type="button" class="btn quiet" data-copy="npxCmd"><span data-i18n="copy">Copy</span></button></div>
+        <p class="label" data-i18n="in.git">Or by hand</p><div class="cmd"><code id="gitCmd">git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies</code><button type="button" class="btn quiet" data-copy="gitCmd"><span data-i18n="copy">Copy</span></button></div>
+      </div>
+      <div>
+        <p class="label" data-i18n="in.ask">Things you can ask for</p>
+        <ul class="asks"><li><span id="ask1" data-i18n="p1">Make me a study guide from these Operating Systems PDFs.</span><button type="button" class="btn quiet" data-copy="ask1"><span data-i18n="copy">Copy</span></button></li><li><span id="ask2" data-i18n="p2">I have my exam on Friday. Turn my notes on cell respiration into a guide with flashcards.</span><button type="button" class="btn quiet" data-copy="ask2"><span data-i18n="copy">Copy</span></button></li><li><span id="ask3" data-i18n="p3">Add six harder questions to my SQL guide.</span><button type="button" class="btn quiet" data-copy="ask3"><span data-i18n="copy">Copy</span></button></li></ul>
       </div>
     </div>
-  </header>
+  </section>
+</main>
+<footer class="wrap">
+  <p data-i18n="foot.works">Works with Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf and Gemini CLI.</p>
+  <a href="demos/acid.html"><span data-i18n="foot.demo">Example guide</span></a>
+  <a href="https://github.com/XLVII-DEV/setciencies">GitHub</a>
+  <a href="https://github.com/XLVII-DEV/setciencies/blob/main/LICENSE"><span data-i18n="foot.license">Free and open, MIT licence</span></a>
+</footer>
+<script>
+      const I18N = {"en": {"skip": "Skip to content", "nav.aria": "Main", "nav.try": "Try it", "nav.study": "Studying with it", "nav.exam": "Exam week", "nav.install": "Install", "theme": "Light or dark", "lang.aria": "Language", "hero.title": "Study one page at a time.", "hero.lead": "That pile of slides, PDFs and half-finished notes? Setciències turns it into a calm little book you can actually study from. You read the key idea, try it yourself, and see what you already know.", "hero.cta": "Open a real guide", "hero.cmd": "Or add it to your AI assistant:", "hero.shot": "A theory page from a study guide, with its key idea highlighted and a diagram", "copy": "Copy", "copied": "Copied!", "try.title": "Go on, turn the page.", "try.sub": "This is a whole guide, not a screenshot. Use the arrows, fill a gap, get a question wrong on purpose. Nothing breaks.", "try.tabs": "Examples", "try.acid": "Databases", "try.bio": "Biology", "try.act": "Practice sheet", "try.open": "Open it full screen", "try.frame": "Example study guide", "study.title": "Made for the long afternoons.", "s1.h": "One idea, one page.", "s1.p": "Each page fits your screen. No endless scrolling, no losing your place. Turn it with the arrows when you’re ready.", "s2.h": "Every topic has its own ink.", "s2.p": "Blue, brown, plum. You know where you are before reading a single word.", "s3.h": "Progress you have to earn.", "s3.p": "Scrolling past doesn’t count. Each little mark fills only when you get something right.", "s4.h": "Kind to your eyes.", "s4.p": "Warm paper instead of glaring white, clear letters, and a soft dark mode for late nights.", "q.title": "See for yourself", "q.text": "Your bank moves 100 € between two accounts and the power cuts out halfway. What should happen?", "q.a": "The money leaves one account and waits", "q.b": "Everything is undone, as if nothing happened", "q.c": "Both accounts keep the 100 €", "q.mark": "Your marks", "q.ok": "That’s it: all or nothing. It’s called atomicity, and look, your first mark is filled.", "q.no": "Not quite, and that’s fine. Think of who would lose the money. Try another.", "exam.title": "And when the exam gets close.", "e1.h": "Test yourself", "e1.p": "Questions in three levels, from the basics to the tricky ones.", "e2.h": "Rehearse with a clock", "e2.p": "Mock exam, one minute per question. The answers wait until you hand it in.", "e3.h": "Flashcards for the bus", "e3.p": "Go through them inside the guide, or take them with you to Anki.", "e4.h": "Final summary", "e4.p": "The essentials on paper. Press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>P</kbd> and it’s ready for your folder.", "exam.shot": "The final summary page of a guide, a short table with the essentials", "how.title": "From your notes to your guide.", "h1.h": "Hand over what you have", "h1.p": "PDFs, slides, notes or code. Messy is fine.", "h2.h": "Your assistant writes the lessons", "h2.p": "Only the content. The design and the buttons are already built.", "h3.h": "Then it gets checked", "h3.p": "If the right answer can be guessed by its letter or its length, the quiz is sent back.", "how.end": "You get a single file. It opens in your browser with no account and no internet.", "in.title": "Your first guide is one sentence away.", "in.sub": "Install the skill, then ask the way you’d ask a classmate.", "in.npx": "Install", "in.git": "Or by hand", "in.ask": "Things you can ask for", "p1": "Make me a study guide from these Operating Systems PDFs.", "p2": "I have my exam on Friday. Turn my notes on cell respiration into a guide with flashcards.", "p3": "Add six harder questions to my SQL guide.", "foot.works": "Works with Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf and Gemini CLI.", "foot.license": "Free and open, MIT licence", "foot.demo": "Example guide", "menu": "Menu", "try.phone": "On a phone it’s best full screen. Open it and swipe to turn the page.", "try.phonebtn": "Open the guide", "how.guide": "Your guide", "v.pick": "Pages of the guide", "v.theory": "Theory", "v.ex": "Exercises", "d1.a": "Atomicity", "d1.at": "All the steps happen, or none of them do.", "d1.b": "Consistency", "d1.bt": "The rules hold before and after. No half-broken data.", "d1.c": "Isolation", "d1.ct": "Two people at once don’t step on each other.", "d.prev": "Previous page", "d.next": "Next page", "d2.a": "Transactions", "d2.b": "Indexes", "d2.c": "Locks", "d2.key": "Key idea", "d2.at": "Change everything together, or change nothing.", "d2.bt": "Find a row without reading the whole table.", "d2.ct": "Wait your turn before you write.", "d4.day": "Afternoon", "d4.night": "Night", "d4.h": "Same page, softer light.", "d4.t": "No pure white and no pure black, so you can stay a while without squinting."}, "ca": {"skip": "Ves al contingut", "nav.aria": "Principal", "nav.try": "Prova-la", "nav.study": "Com s’estudia", "nav.exam": "Examen", "nav.install": "Instal·la", "theme": "Clar o fosc", "lang.aria": "Idioma", "hero.title": "Estudia una pàgina cada vegada.", "hero.lead": "Aquell munt de diapositives, PDFs i apunts a mitges? Setciències el converteix en un llibret tranquil amb què sí que es pot estudiar. Llegeixes la idea clau, ho proves tu i veus què ja saps.", "hero.cta": "Obre una guia de debò", "hero.cmd": "O afegeix-la al teu assistent d’IA:", "hero.shot": "Una pàgina de teoria d’una guia, amb la idea clau destacada i un diagrama", "copy": "Copia", "copied": "Copiat!", "try.title": "Va, passa pàgina.", "try.sub": "Això és una guia sencera, no una captura. Fes servir les fletxes, omple un buit, falla una pregunta expressament. No es trenca res.", "try.tabs": "Exemples", "try.acid": "Bases de dades", "try.bio": "Biologia", "try.act": "Full d’activitats", "try.open": "Obre-la a pantalla completa", "try.frame": "Guia d’estudi d’exemple", "study.title": "Feta per a les tardes llargues.", "s1.h": "Una idea, una pàgina.", "s1.p": "Cada full cap a la pantalla. Res de fer scroll sense fi ni de perdre el punt. Quan estiguis a punt, passes pàgina amb les fletxes.", "s2.h": "Cada tema té la seva tinta.", "s2.p": "Blau, marró, pruna. Saps on ets abans de llegir una sola paraula.", "s3.h": "Un progrés que es guanya.", "s3.p": "Passar-hi per sobre no compta. Cada marca s’omple només quan l’encertes.", "s4.h": "Amable amb els ulls.", "s4.p": "Paper càlid en lloc de blanc enlluernador, lletra clara i un mode fosc suau per a les nits.", "q.title": "Comprova-ho tu", "q.text": "El banc mou 100 € d’un compte a un altre i marxa la llum a mig fer. Què hauria de passar?", "q.a": "Els diners surten d’un compte i s’esperen", "q.b": "Es desfà tot, com si no hagués passat res", "q.c": "Els dos comptes es queden els 100 €", "q.mark": "Les teves marques", "q.ok": "Això és: tot o res. Se’n diu atomicitat, i mira, ja tens la primera marca plena.", "q.no": "Encara no, i no passa res. Pensa qui perdria els diners. Prova’n una altra.", "exam.title": "I quan s’acosta l’examen.", "e1.h": "Posa’t a prova", "e1.p": "Preguntes en tres nivells, des de la base fins a les traïdores.", "e2.h": "Assaja amb rellotge", "e2.p": "Simulacre d’un minut per pregunta. Les respostes esperen fins que entregues.", "e3.h": "Targetes per al bus", "e3.p": "Repassa-les dins la guia o emporta-te-les a Anki.", "e4.h": "Resum final", "e4.p": "L’essencial en paper. Prem <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>P</kbd> i ja el tens per a la carpeta.", "exam.shot": "La pàgina de resum final d’una guia, una taula curta amb l’essencial", "how.title": "Dels teus apunts a la teva guia.", "h1.h": "Passa el que tinguis", "h1.p": "PDFs, diapositives, apunts o codi. Si està desendreçat, cap problema.", "h2.h": "L’assistent escriu les lliçons", "h2.p": "Només el contingut. El disseny i els botons ja estan fets.", "h3.h": "I després es revisa", "h3.p": "Si la resposta bona s’endevina per la lletra o per la llargada, el test torna enrere.", "how.end": "Et queda un sol fitxer. S’obre al navegador, sense compte i sense internet.", "in.title": "La primera guia és a una frase.", "in.sub": "Instal·la la skill i demana-ho com ho demanaries a un company de classe.", "in.npx": "Instal·lació", "in.git": "O a mà", "in.ask": "Coses que li pots demanar", "p1": "Fes-me una guia d’estudi amb aquests PDFs de Sistemes Operatius.", "p2": "Divendres tinc examen. Converteix els apunts de respiració cel·lular en una guia amb targetes.", "p3": "Afegeix sis preguntes més difícils a la guia d’SQL.", "foot.works": "Funciona amb Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf i Gemini CLI.", "foot.license": "Lliure i obert, llicència MIT", "foot.demo": "Guia d’exemple", "menu": "Menú", "try.phone": "Al mòbil s’hi està millor a pantalla completa. Obre-la i llisca per passar pàgina.", "try.phonebtn": "Obre la guia", "how.guide": "La teva guia", "v.pick": "Pàgines de la guia", "v.theory": "Teoria", "v.ex": "Exercicis", "d1.a": "Atomicitat", "d1.at": "O es fan tots els passos, o no se’n fa cap.", "d1.b": "Consistència", "d1.bt": "Les regles es compleixen abans i després. Res de dades a mitges.", "d1.c": "Aïllament", "d1.ct": "Dues persones alhora no es trepitgen.", "d.prev": "Pàgina anterior", "d.next": "Pàgina següent", "d2.a": "Transaccions", "d2.b": "Índexs", "d2.c": "Bloquejos", "d2.key": "Idea clau", "d2.at": "Canvia-ho tot alhora, o no canviïs res.", "d2.bt": "Troba una fila sense llegir tota la taula.", "d2.ct": "Espera el torn abans d’escriure.", "d4.day": "Tarda", "d4.night": "Nit", "d4.h": "La mateixa pàgina, una llum més suau.", "d4.t": "Ni blanc pur ni negre pur, perquè t’hi puguis estar una estona sense forçar la vista."}, "es": {"skip": "Ir al contenido", "nav.aria": "Principal", "nav.try": "Pruébala", "nav.study": "Cómo se estudia", "nav.exam": "Examen", "nav.install": "Instala", "theme": "Claro u oscuro", "lang.aria": "Idioma", "hero.title": "Estudia página a página.", "hero.lead": "¿Ese montón de diapositivas, PDFs y apuntes a medias? Setciències lo convierte en un cuaderno tranquilo con el que sí se puede estudiar. Lees la idea clave, la pruebas y ves lo que ya sabes.", "hero.cta": "Abre una guía de verdad", "hero.cmd": "O añádela a tu asistente de IA:", "hero.shot": "Una página de teoría de una guía, con la idea clave destacada y un diagrama", "copy": "Copiar", "copied": "¡Copiado!", "try.title": "Venga, pasa página.", "try.sub": "Esto es una guía entera, no una captura. Usa las flechas, rellena un hueco, falla una pregunta a propósito. No se rompe nada.", "try.tabs": "Ejemplos", "try.acid": "Bases de datos", "try.bio": "Biología", "try.act": "Hoja de actividades", "try.open": "Ábrela a pantalla completa", "try.frame": "Guía de estudio de ejemplo", "study.title": "Hecha para las tardes largas.", "s1.h": "Una idea, una página.", "s1.p": "Cada hoja cabe en la pantalla. Sin scroll infinito ni perder el punto. Cuando quieras, pasas página con las flechas.", "s2.h": "Cada tema tiene su tinta.", "s2.p": "Azul, marrón, ciruela. Sabes dónde estás antes de leer una palabra.", "s3.h": "Un progreso que se gana.", "s3.p": "Pasar por encima no cuenta. Cada marca se rellena solo cuando aciertas.", "s4.h": "Amable con los ojos.", "s4.p": "Papel cálido en lugar de blanco deslumbrante, letra clara y un modo oscuro suave para las noches.", "q.title": "Compruébalo", "q.text": "El banco mueve 100 € de una cuenta a otra y se va la luz a medias. ¿Qué debería pasar?", "q.a": "El dinero sale de una cuenta y espera", "q.b": "Se deshace todo, como si nada hubiera pasado", "q.c": "Las dos cuentas se quedan los 100 €", "q.mark": "Tus marcas", "q.ok": "Eso es: todo o nada. Se llama atomicidad, y mira, ya tienes la primera marca llena.", "q.no": "Todavía no, y no pasa nada. Piensa quién perdería el dinero. Prueba otra.", "exam.title": "Y cuando se acerca el examen.", "e1.h": "Ponte a prueba", "e1.p": "Preguntas en tres niveles, desde la base hasta las traicioneras.", "e2.h": "Ensaya con reloj", "e2.p": "Simulacro de un minuto por pregunta. Las respuestas esperan hasta que entregas.", "e3.h": "Tarjetas para el bus", "e3.p": "Repásalas dentro de la guía o llévatelas a Anki.", "e4.h": "Resumen final", "e4.p": "Lo esencial en papel. Pulsa <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>P</kbd> y ya lo tienes para la carpeta.", "exam.shot": "La página de resumen final de una guía, una tabla corta con lo esencial", "how.title": "De tus apuntes a tu guía.", "h1.h": "Pasa lo que tengas", "h1.p": "PDFs, diapositivas, apuntes o código. Si está desordenado, no pasa nada.", "h2.h": "El asistente escribe las lecciones", "h2.p": "Solo el contenido. El diseño y los botones ya están hechos.", "h3.h": "Y después se revisa", "h3.p": "Si la respuesta buena se adivina por la letra o por lo larga que es, el test vuelve atrás.", "how.end": "Te queda un solo archivo. Se abre en el navegador, sin cuenta y sin internet.", "in.title": "La primera guía está a una frase.", "in.sub": "Instala la skill y pídelo como se lo pedirías a alguien de clase.", "in.npx": "Instalación", "in.git": "O a mano", "in.ask": "Cosas que puedes pedir", "p1": "Hazme una guía de estudio con estos PDFs de Sistemas Operativos.", "p2": "El viernes tengo examen. Convierte mis apuntes de respiración celular en una guía con tarjetas.", "p3": "Añade seis preguntas más difíciles a mi guía de SQL.", "foot.works": "Funciona con Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf y Gemini CLI.", "foot.license": "Libre y abierto, licencia MIT", "foot.demo": "Guía de ejemplo", "menu": "Menú", "try.phone": "En el móvil se está mejor a pantalla completa. Ábrela y desliza para pasar página.", "try.phonebtn": "Abre la guía", "how.guide": "Tu guía", "v.pick": "Páginas de la guía", "v.theory": "Teoría", "v.ex": "Ejercicios", "d1.a": "Atomicidad", "d1.at": "O se hacen todos los pasos, o ninguno.", "d1.b": "Consistencia", "d1.bt": "Las reglas se cumplen antes y después. Nada de datos a medias.", "d1.c": "Aislamiento", "d1.ct": "Dos personas a la vez no se pisan.", "d.prev": "Página anterior", "d.next": "Página siguiente", "d2.a": "Transacciones", "d2.b": "Índices", "d2.c": "Bloqueos", "d2.key": "Idea clave", "d2.at": "Cámbialo todo a la vez, o no cambies nada.", "d2.bt": "Encuentra una fila sin leer toda la tabla.", "d2.ct": "Espera tu turno antes de escribir.", "d4.day": "Tarde", "d4.night": "Noche", "d4.h": "La misma página, una luz más suave.", "d4.t": "Ni blanco puro ni negro puro, para que puedas quedarte un rato sin forzar la vista."}};
 
-  <main id="mainContent">
-    <section class="hero" id="top">
-      <div class="wrap hero-grid">
-        <div>
-          <div class="hero-rule" aria-hidden="true"></div>
-          <h1 data-i18n="hero.title">From dense course material to exam mastery, completely offline.</h1>
-          <p class="hero-lead" data-i18n="hero.lead">
-            Designed around how effective studying actually works: grasp the intuition before the formalism, trace mechanisms visually, practice actively, test yourself under timed exam pressure, and export key concepts to Anki or a 1–2 page A4 sheet.
-          </p>
-          <div class="hero-actions">
-            <div class="install-pill">
-              <code id="heroInstallCmd">npx skills add XLVII-DEV/setciencies</code>
-              <button class="btn small" type="button" data-copy-target="heroInstallCmd" data-i18n="btn.copy">Copy</button>
-            </div>
-            <a class="btn primary" href="#specimen" data-i18n="hero.cta">Jump to live specimen</a>
-          </div>
-        </div>
+(() => {
+  const KEY = "setciencies_site_v2", root = document.documentElement;
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const frame = document.getElementById("demo"), full = document.getElementById("openDemo");
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  const store = patch => { Object.assign(saved, patch); try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+  let lang = I18N[saved.lang] ? saved.lang : (navigator.language || "en").slice(0, 2);
+  if (!I18N[lang]) lang = "en";
+  let demo = "demos/acid.html";
+  const local = path => lang === "en" ? path : path.replace(/\.html$/, "." + lang + ".html");
+  const wide = matchMedia("(min-width: 701px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const showDemo = () => {
+    const url = local(demo);
+    if (wide.matches && frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+    full.setAttribute("href", url);
+    document.getElementById("phoneOpen").setAttribute("href", url);
+    document.getElementById("phoneShot").setAttribute("src", "assets/estudi-m-demo-" + demo.slice(6, -5) + "." + lang + ".jpg");
+  };
+  wide.addEventListener("change", showDemo);
+  const setLang = next => {
+    lang = next; root.lang = lang;
+    const d = I18N[lang];
+    $$("[data-i18n]").forEach(n => { n.innerHTML = d[n.dataset.i18n]; });
+    $$("[data-i18n-attr]").forEach(n => n.dataset.i18nAttr.split(";").forEach(p => { const [at, k] = p.split(":"); n.setAttribute(at, d[k]); }));
+    $$("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)));
+    $$("[data-shot]").forEach(i => i.setAttribute(i.tagName === "SOURCE" ? "srcset" : "src", "assets/estudi-" + i.dataset.shot + "." + lang + ".jpg"));
+    showDemo();
+  };
+  const setTheme = t => { root.dataset.theme = t; document.getElementById("theme").setAttribute("aria-pressed", String(t === "dark")); };
+  setTheme(saved.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("theme").addEventListener("click", () => { const t = root.dataset.theme === "dark" ? "light" : "dark"; setTheme(t); store({ theme: t }); });
+  $$("[data-set-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.setLang); store({ lang }); }));
+  const tabs = $$("[data-demo]");
+  tabs.forEach(b => b.addEventListener("click", () => { demo = b.dataset.demo; tabs.forEach(o => o.setAttribute("aria-selected", String(o === b))); showDemo(); }));
+  $$("[data-copy]").forEach(b => b.addEventListener("click", () => {
+    const node = document.getElementById(b.dataset.copy), label = b.firstElementChild;
+    const select = () => { const r = document.createRange(); r.selectNodeContents(node); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+    if (!navigator.clipboard) { select(); return; }
+    navigator.clipboard.writeText(node.textContent).then(() => {
+      label.textContent = I18N[lang].copied;
+      setTimeout(() => { label.textContent = I18N[lang].copy; }, 1600);
+    }, select);
+  }));
+  const opts = $$("[data-right]"), mark = document.querySelector(".mark"), say = document.getElementById("feedback");
+  opts.forEach(b => b.addEventListener("click", () => {
+    const ok = b.dataset.right === "1";
+    opts.forEach(o => delete o.dataset.state);
+    b.dataset.state = ok ? "ok" : "no";
+    mark.classList.toggle("full", ok);
+    const key = ok ? "q.ok" : "q.no";
+    say.innerHTML = '<span data-i18n="' + key + '">' + I18N[lang][key] + "</span>";
+  }));
+  setLang(lang);
 
-        <aside class="ledger" aria-label="Inside every study guide" data-i18n-attr="aria-label:ledger.title">
-          <div class="ledger-head">
-            <span data-i18n="ledger.title">Inside every study guide</span>
-            <span class="ledger-badge" data-i18n="ledger.badge">4-BLOCK METHOD</span>
-          </div>
-          <ul class="ledger-list">
-            <li class="ledger-row">
-              <span class="ledger-key" data-i18n="ledger.understand.key">Understand</span>
-              <span class="ledger-val" data-i18n="ledger.understand.val">4-move pedagogy, diagrams &amp; common mistakes</span>
-            </li>
-            <li class="ledger-row">
-              <span class="ledger-key" data-i18n="ledger.practice.key">Practice</span>
-              <span class="ledger-val" data-i18n="ledger.practice.val">Drag-and-drop &amp; typed fill-in drills</span>
-            </li>
-            <li class="ledger-row">
-              <span class="ledger-key" data-i18n="ledger.test.key">Test</span>
-              <span class="ledger-val" data-i18n="ledger.test.val">Anti-bias 3-level quiz &amp; timed exam mode</span>
-            </li>
-            <li class="ledger-row">
-              <span class="ledger-key" data-i18n="ledger.retain.key">Retain</span>
-              <span class="ledger-val" data-i18n="ledger.retain.val">1-click Anki <code>.tsv</code> export &amp; A4 print sheet</span>
-            </li>
-            <li class="ledger-row">
-              <span class="ledger-key" data-i18n="ledger.format.key">Format</span>
-              <span class="ledger-val" data-i18n="ledger.format.val">1 offline HTML file · 3 presets · 7 languages</span>
-            </li>
-          </ul>
-        </aside>
-      </div>
-    </section>
+  const menu = document.getElementById("menu"), burger = document.getElementById("burger");
+  const openMenu = open => { menu.classList.toggle("open", open); burger.setAttribute("aria-expanded", String(open)); };
+  burger.addEventListener("click", () => openMenu(!menu.classList.contains("open")));
+  document.addEventListener("click", e => { if (!burger.contains(e.target) && (!menu.contains(e.target) || e.target.closest("a"))) openMenu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && menu.classList.contains("open")) { openMenu(false); burger.focus(); } });
 
-    <section class="section" id="specimen">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2 data-i18n="specimen.title">Live interactive specimen</h2>
-            <p class="section-sub" data-i18n="specimen.sub">Switch between two study guides and an activities sheet, preview all three visual presets across light and dark mode, or test the quiz and exam engine right inside the frame. The guide follows the page language.</p>
-          </div>
-          <a class="btn small" id="openFullGuide" href="demos/acid.html" target="_blank" rel="noopener" data-i18n="specimen.open">Open full guide</a>
-        </div>
+  // Hero: the chosen page comes to the front, the others keep their order behind it.
+  const pages = $$(".page"), picks = $$("[data-pick]");
+  const front = i => {
+    pages.forEach((p, k) => { p.dataset.pos = (k - i + pages.length) % pages.length; p.toggleAttribute("aria-hidden", k !== i); });
+    picks.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+  };
+  picks.forEach((b, i) => b.addEventListener("click", () => front(i)));
+  pages.forEach((p, i) => p.addEventListener("click", () => front(i)));
 
-        <div class="workbench">
-          <div class="wb-bar">
-            <div class="wb-group" role="tablist" aria-label="Compiled examples" data-i18n-attr="aria-label:specimen.tabs.aria">
-              <button class="tab-btn" type="button" role="tab" aria-selected="true" data-demo="demos/acid.html" data-i18n="specimen.tab.acid">Databases · ACID Transactions</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-demo="demos/biology.html" data-i18n="specimen.tab.bio">Biology · Cellular Respiration</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-demo="demos/activities.html" data-i18n="specimen.tab.act">Activities · ACID Challenges</button>
-            </div>
+  // Long afternoons: each claim has something to try.
+  const press = (list, on) => list.forEach((n, k) => n.setAttribute("aria-pressed", String(k === on)));
+  const show = (list, on) => list.forEach((n, k) => n.classList.toggle("on", k === on));
+  const stage = document.getElementById("stage"), points = $$("[data-point]"), panels = $$(".panel"), leaves = $$(".leaf"), topics = $$(".topic"), chips = $$("[data-topic]"), lights = $$("[data-light]");
+  const inks = ["ink-blue", "ink-brown", "ink-plum", "ink-teal"];
+  points.forEach((b, i) => b.addEventListener("click", () => { press(points, i); show(panels, i); stage.classList.remove(...inks); stage.classList.add(inks[i]); }));
+  let leaf = 0;
+  $$("[data-turn]").forEach(b => b.addEventListener("click", () => { leaf = (leaf + Number(b.dataset.turn) + leaves.length) % leaves.length; show(leaves, leaf); document.getElementById("count").textContent = (leaf + 1) + " / " + leaves.length; }));
+  chips.forEach((b, i) => b.addEventListener("click", () => { press(chips, i); show(topics, i); }));
+  lights.forEach((b, i) => b.addEventListener("click", () => { press(lights, i); stage.classList.remove("day", "night"); stage.classList.add(b.dataset.light); }));
 
-
-            <div class="wb-group" role="group" aria-label="Visual presets" data-i18n-attr="aria-label:specimen.presets.aria">
-              <button class="preset-btn" type="button" aria-pressed="true" data-set-preset="ink-editorial">
-                <span class="swatch sw-ink" aria-hidden="true"></span>Ink Editorial
-              </button>
-              <button class="preset-btn" type="button" aria-pressed="false" data-set-preset="warm-serif">
-                <span class="swatch sw-warm" aria-hidden="true"></span>Warm Serif
-              </button>
-              <button class="preset-btn" type="button" aria-pressed="false" data-set-preset="slate-tech">
-                <span class="swatch sw-slate" aria-hidden="true"></span>Slate Tech
-              </button>
-            </div>
-          </div>
-
-          <iframe class="wb-frame" id="demoFrame" src="demos/acid.html" title="Live compiled study guide demo" data-i18n-attr="title:specimen.frame.title"></iframe>
-
-          <div class="wb-foot">
-            <span data-i18n="specimen.foot1">Compiled with <code>scripts/build_guide.py --min-questions 12</code> — zero external requests, works via <code>file://</code>.</span>
-            <span data-i18n="specimen.foot2">Try pressing <code>/</code> inside the guide to filter sections or clicking <code>Exam mode</code>.</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="pipeline">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2 data-i18n="pipeline.title">How the 6-slot compiler works</h2>
-            <p class="section-sub" data-i18n="pipeline.sub">Pedagogical content lives in a compact <code>.slots.txt</code> file; the audited layout, quiz balancer, Anki exporter, and print stylesheet stay locked in the engine.</p>
-          </div>
-        </div>
-
-        <div class="pipeline-grid">
-          <div>
-            <ol class="step-list">
-              <li class="step-item">
-                <span class="step-num">1</span>
-                <div>
-                  <h3 data-i18n="pipeline.step1.title">Author 6 lightweight slots</h3>
-                  <p data-i18n="pipeline.step1.desc">From PDFs, slides, notes, or codebases, the agent writes only six content slots: <strong>metadata</strong>, <strong>hero</strong>, <strong>theory</strong>, <strong>practice</strong>, <strong>quiz</strong>, and <strong>cheat-sheet</strong>.</p>
-                </div>
-              </li>
-              <li class="step-item">
-                <span class="step-num">2</span>
-                <div>
-                  <h3 data-i18n="pipeline.step2.title">Compile and strictly audit</h3>
-                  <p data-i18n="pipeline.step2.desc"><code>scripts/build_guide.py</code> assembles the guide in ~60 ms, verifies HTML/DOM safety, pins the engine SHA-256 CSP, and prevents quiz letter or length bias.</p>
-                </div>
-              </li>
-              <li class="step-item">
-                <span class="step-num">3</span>
-                <div>
-                  <h3 data-i18n="pipeline.step3.title">Study anywhere offline</h3>
-                  <p data-i18n="pipeline.step3.desc">Students open one portable HTML file with drag-and-drop drills, a 3-level quiz, timed exam mode, 1-click Anki <code>.tsv</code> export, and clean A4 printing.</p>
-                </div>
-              </li>
-            </ol>
-
-            <div class="tok-compare">
-              <div class="tok-title">
-                <span data-i18n="tokens.title">LLM output tokens per guide</span>
-                <span class="tok-saving" data-i18n="tokens.saving">5x cheaper · -80.1% tokens</span>
-              </div>
-              <div class="tok-row">
-                <span data-i18n="tokens.raw">Generic AI prompt</span>
-                <div class="tok-track"><div class="tok-fill raw"></div></div>
-                <span class="tok-num">~37,150</span>
-              </div>
-              <div class="tok-row">
-                <span><code>setciencies</code></span>
-                <div class="tok-track"><div class="tok-fill skill"></div></div>
-                <span class="tok-num">~7,382</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="code-panel">
-            <div class="code-head">
-              <span>examples/cs_acid_transactions.slots.txt</span>
-              <span>6 slots</span>
-            </div>
-            <pre><code>&lt;!-- @slot meta --&gt;
-{"lang": "en", "themePreset": "warm-serif", "title": "..."}
-
-&lt;!-- @slot hero --&gt;
-&lt;h1&gt;Transactions and ACID Guarantees&lt;/h1&gt;
-&lt;div class="summary-strip"&gt;...&lt;/div&gt;
-
-&lt;!-- @slot theory --&gt;
-&lt;section class="card" id="t-lifecycle"&gt;...&lt;/section&gt;
-
-&lt;!-- @slot practice --&gt;
-&lt;div class="exercise" data-ref="t-lifecycle"&gt;...&lt;/div&gt;
-
-&lt;!-- @slot quiz --&gt;
-[{"id": "q1", "level": 1, "q": "...", "options": [...], "correct": 0}]
-
-&lt;!-- @slot cheat-sheet --&gt;
-&lt;table&gt;...&lt;/table&gt;</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2 data-i18n="features.title">What every compiled guide ships with</h2>
-            <p class="section-sub" data-i18n="features.sub">Audited once in the template engine so every subject gets the same reliable study ergonomics.</p>
-          </div>
-        </div>
-
-        <div class="feat-grid">
-          <div class="feat-cell">
-            <h3 data-i18n="features.f1.title">Four-move pedagogy</h3>
-            <p data-i18n="features.f1.desc">Each concept card teaches intuition first, internal mechanism with dark-safe inline SVG and <code>.step-trace</code>, a worked example, and side-by-side mistake comparisons.</p>
-          </div>
-          <div class="feat-cell">
-            <h3 data-i18n="features.f2.title">Anti-bias quiz and timed exam</h3>
-            <p data-i18n="features.f2.desc">Questions split across Foundations, Application, and Mastery with Fisher-Yates runtime shuffling, strict balance verification, mistake retry, and a 1-min/question exam mode.</p>
-          </div>
-          <div class="feat-cell">
-            <h3 data-i18n="features.f3.title">One-click Anki (.tsv) export</h3>
-            <p data-i18n="features.f3.desc">Exports every quiz question and <code>&lt;details class="oral-check"&gt;</code> flashcard directly to UTF-8 <code>.tsv</code> with level and source tags ready for Anki import.</p>
-          </div>
-          <div class="feat-cell">
-            <h3 data-i18n="features.f4.title">Dark-safe A4 print sheet</h3>
-            <p data-i18n="features.f4.desc">Pressing <code>Cmd/Ctrl + P</code> switches automatically to high-contrast light paper and prints the curated A4 cheat-sheet cleanly across 1–2 pages.</p>
-          </div>
-          <div class="feat-cell">
-            <h3 data-i18n="features.f5.title">Lossless --extract round-trip</h3>
-            <p data-i18n="features.f5.desc">Pull clean 6-slot files back out of any compiled HTML guide in milliseconds, add harder Level III edge cases or edit diagrams, and recompile cleanly.</p>
-          </div>
-          <div class="feat-cell">
-            <h3 data-i18n="features.f6.title">Zero-dependency security</h3>
-            <p data-i18n="features.f6.desc">Python 3.11+ standard library only. Every output runs offline under a strict Content-Security-Policy with <code>connect-src 'none'</code> and a pinned SHA-256 script hash.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="install">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <h2 data-i18n="install.title">Install and start building</h2>
-            <p class="section-sub" data-i18n="install.sub">Works with Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI, or directly from the Python CLI.</p>
-          </div>
-        </div>
-
-        <div class="install-grid">
-          <div class="snippet-stack">
-            <div class="snippet-box">
-              <div class="box-top">
-                <span class="box-title" data-i18n="install.npx">Install skill (npx)</span>
-                <button class="btn small" type="button" data-copy-target="cmdNpx" data-i18n="btn.copy">Copy</button>
-              </div>
-              <pre><code id="cmdNpx">npx skills add XLVII-DEV/setciencies</code></pre>
-            </div>
-
-            <div class="snippet-box">
-              <div class="box-top">
-                <span class="box-title" data-i18n="install.clone">Manual clone</span>
-                <button class="btn small" type="button" data-copy-target="cmdClone" data-i18n="btn.copy">Copy</button>
-              </div>
-              <pre><code id="cmdClone">git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies</code></pre>
-            </div>
-
-            <div class="snippet-box">
-              <div class="box-top">
-                <span class="box-title" data-i18n="install.cli">Compile, extract, and test locally</span>
-                <button class="btn small" type="button" data-copy-target="cmdCli" data-i18n="btn.copy">Copy</button>
-              </div>
-              <pre><code id="cmdCli">python3 scripts/build_guide.py examples/cs_acid_transactions.slots.txt -o Study_Guide_ACID.html --min-questions 12
-python3 scripts/build_guide.py --extract Study_Guide_ACID.html -o acid.slots.txt
-python3 -m unittest discover -s tests -v</code></pre>
-            </div>
-          </div>
-
-          <div class="prompts-block">
-            <h3 class="sub-head" data-i18n="prompts.title">Example agent prompts</h3>
-            <div class="prompt-stack">
-              <div class="prompt-box">
-                <div class="box-top">
-                  <span class="box-title" data-i18n="prompts.p1.title">Prompt · Lecture PDFs to guide</span>
-                  <button class="btn small" type="button" data-copy-target="prompt1" data-i18n="btn.copy">Copy</button>
-                </div>
-                <p class="prompt-text" id="prompt1" data-i18n="prompts.p1.text">Use setciencies to turn my Operating Systems PDFs and lab exercises into an interactive study guide (en, undergraduate level).</p>
-              </div>
-
-              <div class="prompt-box">
-                <div class="box-top">
-                  <span class="box-title" data-i18n="prompts.p2.title">Prompt · Ink Editorial + Anki prep</span>
-                  <button class="btn small" type="button" data-copy-target="prompt2" data-i18n="btn.copy">Copy</button>
-                </div>
-                <p class="prompt-text" id="prompt2" data-i18n="prompts.p2.text">Use setciencies with the ink-editorial preset to build an exam prep guide and Anki deck from my Cellular Respiration notes.</p>
-              </div>
-
-              <div class="prompt-box">
-                <div class="box-top">
-                  <span class="box-title" data-i18n="prompts.p3.title">Prompt · Extract and expand</span>
-                  <button class="btn small" type="button" data-copy-target="prompt3" data-i18n="btn.copy">Copy</button>
-                </div>
-                <p class="prompt-text" id="prompt3" data-i18n="prompts.p3.text">Extract the slots from Study_Guide_SQL.html and add 6 harder Level III edge-case questions.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <span data-i18n="footer.note">Compatible with Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI · MIT License</span>
-      <div class="footer-links">
-        <a href="demos/acid.html" target="_blank" rel="noopener" data-demo-link="demos/acid" data-i18n="footer.acid">ACID Demo</a>
-        <a href="demos/biology.html" target="_blank" rel="noopener" data-demo-link="demos/biology" data-i18n="footer.bio">Biology Demo</a>
-        <a href="https://github.com/XLVII-DEV/setciencies/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer.license">License</a>
-        <a href="https://github.com/XLVII-DEV/setciencies" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    (() => {
-      const STORAGE_KEY = "setciencies_showcase_v1";
-      const root = document.documentElement;
-      const frame = document.getElementById("demoFrame");
-      const openLink = document.getElementById("openFullGuide");
-      const btnTheme = document.getElementById("btnTheme");
-      const themeLabel = document.getElementById("themeLabel");
-      const demoTabs = Array.from(document.querySelectorAll("[data-demo]"));
-      const demoLinks = Array.from(document.querySelectorAll("[data-demo-link]"));
-      const presetBtns = Array.from(document.querySelectorAll("[data-set-preset]"));
-      const langBtns = Array.from(document.querySelectorAll("[data-set-lang]"));
-      const LANGS = ["en", "ca", "es"];
-      let demoBase = "demos/acid";
-      let lang = "en";
-      try {
-        const savedLang = (JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {}).lang;
-        if (LANGS.includes(savedLang)) lang = savedLang;
-      } catch (_) {}
-      const langSuffix = () => (lang === "en" ? "" : "." + lang) + ".html";
-      const demoUrl = () => demoBase + langSuffix();
-      const loadDemo = () => {
-        const target = demoUrl();
-        if (frame.getAttribute("src") !== target) frame.setAttribute("src", target);
-        openLink.setAttribute("href", target);
-        demoLinks.forEach((a) => a.setAttribute("href", a.dataset.demoLink + langSuffix()));
-        langBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.setLang === lang ? "true" : "false"));
-      };
-      const I18N = {"en": {"skip": "Skip to content", "nav.specimen": "Specimen", "nav.pipeline": "How it works", "nav.install": "Install", "hero.title": "From dense course material to exam mastery, completely offline.", "hero.lead": "Designed around how effective studying actually works: grasp the intuition before the formalism, trace mechanisms visually, practice actively, test yourself under timed exam pressure, and export key concepts to Anki or a 1–2 page A4 sheet.", "btn.copy": "Copy", "hero.cta": "Jump to live specimen", "ledger.title": "Inside every study guide", "ledger.badge": "4-BLOCK METHOD", "ledger.understand.key": "Understand", "ledger.understand.val": "4-move pedagogy, diagrams &amp; common mistakes", "ledger.practice.key": "Practice", "ledger.practice.val": "Drag-and-drop &amp; typed fill-in drills", "ledger.test.key": "Test", "ledger.test.val": "Anti-bias 3-level quiz &amp; timed exam mode", "ledger.retain.key": "Retain", "ledger.retain.val": "1-click Anki <code>.tsv</code> export &amp; A4 print sheet", "ledger.format.key": "Format", "ledger.format.val": "1 offline HTML file · 3 presets · 7 languages", "specimen.title": "Live interactive specimen", "specimen.sub": "Switch between two study guides and an activities sheet, preview all three visual presets across light and dark mode, or test the quiz and exam engine right inside the frame. The guide follows the page language.", "specimen.open": "Open full guide", "specimen.tab.acid": "Databases · ACID Transactions", "specimen.tab.bio": "Biology · Cellular Respiration", "specimen.tab.act": "Activities · ACID Challenges", "specimen.foot1": "Compiled with <code>scripts/build_guide.py --min-questions 12</code> — zero external requests, works via <code>file://</code>.", "specimen.foot2": "Try pressing <code>/</code> inside the guide to filter sections or clicking <code>Exam mode</code>.", "pipeline.title": "How the 6-slot compiler works", "pipeline.sub": "Pedagogical content lives in a compact <code>.slots.txt</code> file; the audited layout, quiz balancer, Anki exporter, and print stylesheet stay locked in the engine.", "pipeline.step1.title": "Author 6 lightweight slots", "pipeline.step1.desc": "From PDFs, slides, notes, or codebases, the agent writes only six content slots: <strong>metadata</strong>, <strong>hero</strong>, <strong>theory</strong>, <strong>practice</strong>, <strong>quiz</strong>, and <strong>cheat-sheet</strong>.", "pipeline.step2.title": "Compile and strictly audit", "pipeline.step2.desc": "<code>scripts/build_guide.py</code> assembles the guide in ~60 ms, verifies HTML/DOM safety, pins the engine SHA-256 CSP, and prevents quiz letter or length bias.", "pipeline.step3.title": "Study anywhere offline", "pipeline.step3.desc": "Students open one portable HTML file with drag-and-drop drills, a 3-level quiz, timed exam mode, 1-click Anki <code>.tsv</code> export, and clean A4 printing.", "tokens.title": "LLM output tokens per guide", "tokens.saving": "5x cheaper · -80.1% tokens", "tokens.raw": "Generic AI prompt", "features.title": "What every compiled guide ships with", "features.sub": "Audited once in the template engine so every subject gets the same reliable study ergonomics.", "features.f1.title": "Four-move pedagogy", "features.f1.desc": "Each concept card teaches intuition first, internal mechanism with dark-safe inline SVG and <code>.step-trace</code>, a worked example, and side-by-side mistake comparisons.", "features.f2.title": "Anti-bias quiz and timed exam", "features.f2.desc": "Questions split across Foundations, Application, and Mastery with Fisher-Yates runtime shuffling, strict balance verification, mistake retry, and a 1-min/question exam mode.", "features.f3.title": "One-click Anki (.tsv) export", "features.f3.desc": "Exports every quiz question and <code>&lt;details class=\"oral-check\"&gt;</code> flashcard directly to UTF-8 <code>.tsv</code> with level and source tags ready for Anki import.", "features.f4.title": "Dark-safe A4 print sheet", "features.f4.desc": "Pressing <code>Cmd/Ctrl + P</code> switches automatically to high-contrast light paper and prints the curated A4 cheat-sheet cleanly across 1–2 pages.", "features.f5.title": "Lossless --extract round-trip", "features.f5.desc": "Pull clean 6-slot files back out of any compiled HTML guide in milliseconds, add harder Level III edge cases or edit diagrams, and recompile cleanly.", "features.f6.title": "Zero-dependency security", "features.f6.desc": "Python 3.11+ standard library only. Every output runs offline under a strict Content-Security-Policy with <code>connect-src 'none'</code> and a pinned SHA-256 script hash.", "install.title": "Install and start building", "install.sub": "Works with Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI, or directly from the Python CLI.", "install.npx": "Install skill (npx)", "install.clone": "Manual clone", "install.cli": "Compile, extract, and test locally", "prompts.title": "Example agent prompts", "prompts.p1.title": "Prompt · Lecture PDFs to guide", "prompts.p1.text": "Use setciencies to turn my Operating Systems PDFs and lab exercises into an interactive study guide (en, undergraduate level).", "prompts.p2.title": "Prompt · Ink Editorial + Anki prep", "prompts.p2.text": "Use setciencies with the ink-editorial preset to build an exam prep guide and Anki deck from my Cellular Respiration notes.", "prompts.p3.title": "Prompt · Extract and expand", "prompts.p3.text": "Extract the slots from Study_Guide_SQL.html and add 6 harder Level III edge-case questions.", "footer.note": "Compatible with Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI · MIT License", "footer.acid": "ACID Demo", "footer.bio": "Biology Demo", "footer.license": "License", "nav.aria": "Primary", "lang.aria": "Language / Idioma", "specimen.tabs.aria": "Compiled examples", "specimen.presets.aria": "Visual presets", "specimen.frame.title": "Live compiled study guide demo"}, "ca": {"skip": "Salta al contingut", "nav.specimen": "Demo", "nav.pipeline": "Com funciona", "nav.install": "Instal·lació", "hero.title": "Del material de classe més dens a dominar l'examen, completament fora de línia.", "hero.lead": "Dissenyat a partir de com funciona l'estudi eficaç: entén la intuïció abans del formalisme, segueix els mecanismes visualment, practica activament, posa't a prova amb examen cronometrat i exporta els conceptes clau a Anki o a un full A4 d'1–2 pàgines.", "btn.copy": "Copia", "hero.cta": "Prova la demo", "ledger.title": "Dins de cada guia", "ledger.badge": "MÈTODE DE 4 BLOCS", "ledger.understand.key": "Entendre", "ledger.understand.val": "Pedagogia en 4 passos, diagrames i errors habituals", "ledger.practice.key": "Practicar", "ledger.practice.val": "Exercicis d'arrossegar i d'omplir buits", "ledger.test.key": "Avaluar", "ledger.test.val": "Qüestionari de 3 nivells sense biaixos i mode examen cronometrat", "ledger.retain.key": "Retenir", "ledger.retain.val": "Exportació a Anki <code>.tsv</code> amb 1 clic i full A4 imprimible", "ledger.format.key": "Format", "ledger.format.val": "1 fitxer HTML fora de línia · 3 estils · 7 idiomes", "specimen.title": "Demo interactiva en directe", "specimen.sub": "Canvia entre dues guies i un full d'activitats, prova els tres estils visuals en mode clar i fosc, o fes el qüestionari i l'examen dins del marc. La guia es mostra en l'idioma de la pàgina.", "specimen.open": "Obre la guia completa", "specimen.tab.acid": "Bases de dades · Transaccions ACID", "specimen.tab.bio": "Biologia · Respiració cel·lular", "specimen.tab.act": "Activitats · Reptes ACID", "specimen.foot1": "Compilat amb <code>scripts/build_guide.py --min-questions 12</code>: cap petició externa, funciona amb <code>file://</code>.", "specimen.foot2": "Prem <code>/</code> dins de la guia per filtrar seccions o prova el mode examen.", "pipeline.title": "Com funciona el compilador de 6 slots", "pipeline.sub": "El contingut pedagògic viu en un fitxer <code>.slots.txt</code> compacte; el disseny auditat, l'equilibrador del qüestionari, l'exportador d'Anki i l'estil d'impressió queden fixats al motor.", "pipeline.step1.title": "Escriu 6 slots lleugers", "pipeline.step1.desc": "A partir de PDF, diapositives, apunts o codi, l'agent només escriu sis slots de contingut: <strong>metadades</strong>, <strong>capçalera</strong>, <strong>teoria</strong>, <strong>pràctica</strong>, <strong>qüestionari</strong> i <strong>xuleta</strong>.", "pipeline.step2.title": "Compila i audita amb rigor", "pipeline.step2.desc": "<code>scripts/build_guide.py</code> munta la guia en ~60 ms, verifica la seguretat de l'HTML/DOM, fixa la CSP del motor amb SHA-256 i evita biaixos de lletra o de longitud al qüestionari.", "pipeline.step3.title": "Estudia on vulguis, sense connexió", "pipeline.step3.desc": "L'alumnat obre un únic fitxer HTML portable amb exercicis d'arrossegar, qüestionari de 3 nivells, mode examen cronometrat, exportació a Anki <code>.tsv</code> amb 1 clic i impressió A4 neta.", "tokens.title": "Tokens de sortida del LLM per guia", "tokens.saving": "5 vegades més barat · −80,1 % tokens", "tokens.raw": "Prompt genèric d'IA", "features.title": "Què inclou cada guia compilada", "features.sub": "Auditat una sola vegada al motor de plantilles perquè cada assignatura tingui la mateixa ergonomia d'estudi fiable.", "features.f1.title": "Pedagogia en quatre passos", "features.f1.desc": "Cada targeta ensenya primer la intuïció, després el mecanisme intern amb SVG compatible amb mode fosc i <code>.step-trace</code>, un exemple resolt i una comparació d'errors costat per costat.", "features.f2.title": "Qüestionari sense biaixos i examen cronometrat", "features.f2.desc": "Preguntes repartides entre Fonaments, Aplicació i Domini, amb barreja Fisher-Yates en temps d'execució, verificació estricta de l'equilibri, repetició d'errors i mode examen d'1 min per pregunta.", "features.f3.title": "Exportació a Anki (.tsv) amb un clic", "features.f3.desc": "Exporta cada pregunta i cada targeta <code>&lt;details class=\"oral-check\"&gt;</code> directament a <code>.tsv</code> UTF-8, amb etiquetes de nivell i font llestes per importar a Anki.", "features.f4.title": "Full A4 imprimible també des del mode fosc", "features.f4.desc": "En prémer <code>Cmd/Ctrl + P</code> passa automàticament a paper clar d'alt contrast i imprimeix la xuleta A4 en 1–2 pàgines.", "features.f5.title": "Anada i tornada sense pèrdues amb --extract", "features.f5.desc": "Recupera en mil·lisegons els 6 slots de qualsevol guia HTML compilada, afegeix casos límit de nivell III o edita diagrames, i torna a compilar.", "features.f6.title": "Seguretat sense dependències", "features.f6.desc": "Només la biblioteca estàndard de Python 3.11+. Cada guia funciona fora de línia amb una Content-Security-Policy estricta, <code>connect-src 'none'</code> i el hash SHA-256 del script fixat.", "install.title": "Instal·la i comença a crear", "install.sub": "Funciona amb Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf i Gemini CLI, o directament des de la línia d'ordres de Python.", "install.npx": "Instal·la la skill (npx)", "install.clone": "Clonació manual", "install.cli": "Compila, extreu i prova en local", "prompts.title": "Exemples de prompts per a l'agent", "prompts.p1.title": "Prompt · De PDF de classe a guia", "prompts.p1.text": "Fes servir setciencies per convertir els meus PDF i exercicis de Sistemes Operatius en una guia d'estudi interactiva (ca, nivell CFGS).", "prompts.p2.title": "Prompt · Ink Editorial + Anki", "prompts.p2.text": "Fes servir setciencies amb l'estil ink-editorial per crear una guia de preparació d'examen i un mazo d'Anki a partir dels meus apunts de respiració cel·lular.", "prompts.p3.title": "Prompt · Extreure i ampliar", "prompts.p3.text": "Extreu els slots de Study_Guide_SQL.html i afegeix 6 preguntes més difícils de nivell III sobre casos límit.", "footer.note": "Compatible amb Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf i Gemini CLI · Llicència MIT", "footer.acid": "Demo ACID", "footer.bio": "Demo Biologia", "footer.license": "Llicència", "nav.aria": "Navegació principal", "lang.aria": "Idioma", "specimen.tabs.aria": "Exemples compilats", "specimen.presets.aria": "Estils visuals", "specimen.frame.title": "Demo en directe d'una guia d'estudi compilada"}, "es": {"skip": "Saltar al contenido", "nav.specimen": "Demo", "nav.pipeline": "Cómo funciona", "nav.install": "Instalación", "hero.title": "Del material de clase más denso a dominar el examen, completamente sin conexión.", "hero.lead": "Diseñado a partir de cómo funciona el estudio eficaz: entiende la intuición antes del formalismo, sigue los mecanismos visualmente, practica activamente, ponte a prueba con examen cronometrado y exporta los conceptos clave a Anki o a una hoja A4 de 1–2 páginas.", "btn.copy": "Copiar", "hero.cta": "Prueba la demo", "ledger.title": "Dentro de cada guía", "ledger.badge": "MÉTODO DE 4 BLOQUES", "ledger.understand.key": "Entender", "ledger.understand.val": "Pedagogía en 4 pasos, diagramas y errores habituales", "ledger.practice.key": "Practicar", "ledger.practice.val": "Ejercicios de arrastrar y de rellenar huecos", "ledger.test.key": "Evaluar", "ledger.test.val": "Cuestionario de 3 niveles sin sesgos y modo examen cronometrado", "ledger.retain.key": "Retener", "ledger.retain.val": "Exportación a Anki <code>.tsv</code> con 1 clic y hoja A4 imprimible", "ledger.format.key": "Formato", "ledger.format.val": "1 archivo HTML sin conexión · 3 estilos · 7 idiomas", "specimen.title": "Demo interactiva en directo", "specimen.sub": "Cambia entre dos guías y una hoja de actividades, prueba los tres estilos visuales en modo claro y oscuro, o haz el cuestionario y el examen dentro del marco. La guía se muestra en el idioma de la página.", "specimen.open": "Abrir la guía completa", "specimen.tab.acid": "Bases de datos · Transacciones ACID", "specimen.tab.bio": "Biología · Respiración celular", "specimen.tab.act": "Actividades · Retos ACID", "specimen.foot1": "Compilado con <code>scripts/build_guide.py --min-questions 12</code>: ninguna petición externa, funciona con <code>file://</code>.", "specimen.foot2": "Pulsa <code>/</code> dentro de la guía para filtrar secciones o prueba el modo examen.", "pipeline.title": "Cómo funciona el compilador de 6 slots", "pipeline.sub": "El contenido pedagógico vive en un archivo <code>.slots.txt</code> compacto; el diseño auditado, el equilibrador del cuestionario, el exportador de Anki y el estilo de impresión quedan fijados en el motor.", "pipeline.step1.title": "Escribe 6 slots ligeros", "pipeline.step1.desc": "A partir de PDF, diapositivas, apuntes o código, el agente solo escribe seis slots de contenido: <strong>metadatos</strong>, <strong>cabecera</strong>, <strong>teoría</strong>, <strong>práctica</strong>, <strong>cuestionario</strong> y <strong>chuleta</strong>.", "pipeline.step2.title": "Compila y audita con rigor", "pipeline.step2.desc": "<code>scripts/build_guide.py</code> monta la guía en ~60 ms, verifica la seguridad del HTML/DOM, fija la CSP del motor con SHA-256 y evita sesgos de letra o de longitud en el cuestionario.", "pipeline.step3.title": "Estudia donde quieras, sin conexión", "pipeline.step3.desc": "El alumnado abre un único archivo HTML portable con ejercicios de arrastrar, cuestionario de 3 niveles, modo examen cronometrado, exportación a Anki <code>.tsv</code> con 1 clic e impresión A4 limpia.", "tokens.title": "Tokens de salida del LLM por guía", "tokens.saving": "5 veces más barato · −80,1 % tokens", "tokens.raw": "Prompt genérico de IA", "features.title": "Qué incluye cada guía compilada", "features.sub": "Auditado una sola vez en el motor de plantillas para que cada asignatura tenga la misma ergonomía de estudio fiable.", "features.f1.title": "Pedagogía en cuatro pasos", "features.f1.desc": "Cada tarjeta enseña primero la intuición, después el mecanismo interno con SVG compatible con modo oscuro y <code>.step-trace</code>, un ejemplo resuelto y una comparación de errores lado a lado.", "features.f2.title": "Cuestionario sin sesgos y examen cronometrado", "features.f2.desc": "Preguntas repartidas entre Fundamentos, Aplicación y Dominio, con mezcla Fisher-Yates en tiempo de ejecución, verificación estricta del equilibrio, repetición de errores y modo examen de 1 min por pregunta.", "features.f3.title": "Exportación a Anki (.tsv) con un clic", "features.f3.desc": "Exporta cada pregunta y cada tarjeta <code>&lt;details class=\"oral-check\"&gt;</code> directamente a <code>.tsv</code> UTF-8, con etiquetas de nivel y fuente listas para importar en Anki.", "features.f4.title": "Hoja A4 imprimible también desde el modo oscuro", "features.f4.desc": "Al pulsar <code>Cmd/Ctrl + P</code> pasa automáticamente a papel claro de alto contraste e imprime la chuleta A4 en 1–2 páginas.", "features.f5.title": "Ida y vuelta sin pérdidas con --extract", "features.f5.desc": "Recupera en milisegundos los 6 slots de cualquier guía HTML compilada, añade casos límite de nivel III o edita diagramas, y vuelve a compilar.", "features.f6.title": "Seguridad sin dependencias", "features.f6.desc": "Solo la biblioteca estándar de Python 3.11+. Cada guía funciona sin conexión con una Content-Security-Policy estricta, <code>connect-src 'none'</code> y el hash SHA-256 del script fijado.", "install.title": "Instala y empieza a crear", "install.sub": "Funciona con Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf y Gemini CLI, o directamente desde la línea de comandos de Python.", "install.npx": "Instala la skill (npx)", "install.clone": "Clonado manual", "install.cli": "Compila, extrae y prueba en local", "prompts.title": "Ejemplos de prompts para el agente", "prompts.p1.title": "Prompt · De PDF de clase a guía", "prompts.p1.text": "Usa setciencies para convertir mis PDF y ejercicios de Sistemas Operativos en una guía de estudio interactiva (es, nivel universitario).", "prompts.p2.title": "Prompt · Ink Editorial + Anki", "prompts.p2.text": "Usa setciencies con el estilo ink-editorial para crear una guía de preparación de examen y un mazo de Anki a partir de mis apuntes de respiración celular.", "prompts.p3.title": "Prompt · Extraer y ampliar", "prompts.p3.text": "Extrae los slots de Study_Guide_SQL.html y añade 6 preguntas más difíciles de nivel III sobre casos límite.", "footer.note": "Compatible con Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf y Gemini CLI · Licencia MIT", "footer.acid": "Demo ACID", "footer.bio": "Demo Biología", "footer.license": "Licencia", "nav.aria": "Navegación principal", "lang.aria": "Idioma", "specimen.tabs.aria": "Ejemplos compilados", "specimen.presets.aria": "Estilos visuales", "specimen.frame.title": "Demo en directo de una guía de estudio compilada"}};
-      const UI_TXT = {"ca": {"dark": "Fosc", "light": "Clar", "copied": "Copiat", "title": "Setciències — Guies d'estudi interactives fora de línia"}, "es": {"dark": "Oscuro", "light": "Claro", "copied": "Copiado", "title": "Setciències — Guías de estudio interactivas sin conexión"}, "en": {"dark": "Dark", "light": "Light", "copied": "Copied", "title": "Setciències — Offline Interactive Study Guides"}};
-      const ui = (k) => (UI_TXT[lang] || UI_TXT.en)[k];
-      const translatePage = () => {
-        const dict = I18N[lang] || I18N.en;
-        document.querySelectorAll("[data-i18n]").forEach((el) => {
-          const k = el.dataset.i18n;
-          if (k in dict) el.innerHTML = dict[k];
-        });
-        document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
-          el.dataset.i18nAttr.split(";").forEach((pair) => {
-            const sep = pair.indexOf(":");
-            if (sep === -1) return;
-            const attr = pair.slice(0, sep).trim();
-            const k = pair.slice(sep + 1).trim();
-            if (attr && k in dict) el.setAttribute(attr, dict[k]);
-          });
-        });
-        root.setAttribute("lang", lang);
-        document.title = ui("title");
-        themeLabel.textContent = state.theme === "dark" ? ui("light") : ui("dark");
-      };
-
-      let state = { theme: "light", preset: "ink-editorial" };
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (saved && (saved.theme === "light" || saved.theme === "dark")) {
-          state.theme = saved.theme;
-        }
-        if (saved && ["ink-editorial", "warm-serif", "slate-tech"].includes(saved.preset)) {
-          state.preset = saved.preset;
-        }
-      } catch (_) {}
-
-      const saveState = () => {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {}
-      };
-
-      const syncIframeThemeAndPreset = () => {
-        try {
-          const doc = frame.contentDocument;
-          if (!doc || !doc.documentElement) return;
-          doc.documentElement.setAttribute("data-theme", state.theme);
-          doc.documentElement.setAttribute("data-preset", state.preset);
-          const innerBtn = doc.getElementById("btnTheme");
-          const innerLabel = doc.getElementById("themeLabel");
-          if (innerBtn) {
-            innerBtn.setAttribute("aria-pressed", state.theme === "dark" ? "true" : "false");
-          }
-          if (innerLabel) {
-            try {
-              const meta = JSON.parse(doc.getElementById("guide-meta").textContent);
-              const label = state.theme === "dark" ? meta.ui.light : meta.ui.dark;
-              if (label) innerLabel.textContent = label;
-            } catch (_) {}
-          }
-        } catch (_) {}
-      };
-
-      const applyState = () => {
-        root.setAttribute("data-theme", state.theme);
-        root.setAttribute("data-preset", state.preset);
-        btnTheme.setAttribute("aria-pressed", state.theme === "dark" ? "true" : "false");
-        themeLabel.textContent = state.theme === "dark" ? ui("light") : ui("dark");
-        presetBtns.forEach((btn) => {
-          btn.setAttribute("aria-pressed", btn.dataset.setPreset === state.preset ? "true" : "false");
-        });
-        syncIframeThemeAndPreset();
-      };
-
-      btnTheme.addEventListener("click", () => {
-        state.theme = state.theme === "dark" ? "light" : "dark";
-        saveState();
-        applyState();
-      });
-
-      presetBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.preset = btn.dataset.setPreset;
-          saveState();
-          applyState();
-        });
-      });
-
-      demoTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          demoBase = tab.dataset.demo.replace(/\.html$/, "");
-          demoTabs.forEach((t) => {
-            t.setAttribute("aria-selected", t === tab ? "true" : "false");
-          });
-          loadDemo();
-        });
-      });
-
-      langBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          lang = btn.dataset.setLang;
-          state.lang = lang;
-          saveState();
-          loadDemo();
-          translatePage();
-        });
-      });
-      state.lang = lang;
-      loadDemo();
-      translatePage();
-
-      frame.addEventListener("load", syncIframeThemeAndPreset);
-
-      const copyText = async (text) => {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try {
-            await navigator.clipboard.writeText(text);
-            return true;
-          } catch (_) {}
-        }
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try {
-          ok = document.execCommand("copy");
-        } catch (_) {}
-        document.body.removeChild(ta);
-        return ok;
-      };
-
-      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const el = document.getElementById(btn.dataset.copyTarget);
-          if (!el) return;
-          const ok = await copyText(el.textContent.trim());
-          if (!ok) return;
-          btn.textContent = ui("copied");
-          btn.classList.add("copied");
-          window.setTimeout(() => {
-            btn.textContent = (I18N[lang] || I18N.en)["btn.copy"];
-            btn.classList.remove("copied");
-          }, 1600);
-        });
-      });
-
-      applyState();
-    })();
-  </script>
+  // Scroll: loose papers gather into one sheet.
+  const gather = document.getElementById("gather");
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const h = innerHeight;
+    const r = gather.getBoundingClientRect();
+    gather.style.setProperty("--p", calm.matches ? 1 : Math.min(1, Math.max(0, (h * 0.95 - r.top) / (h * 0.55))).toFixed(3));
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  calm.addEventListener("change", queue);
+  paint();
+})();
+</script>
 </body>
 </html>

@@ -1,18 +1,21 @@
 # HTML Study Architecture Reference (`setciencies`)
 
-All styling, dark mode, 3 theme presets, searchable sidebar (`/`), 1-click code copy, timed exam mode, Anki `.tsv` exporter, and Block 2/3 engines live in [`assets/template.html`](../assets/template.html). **Never rewrite CSS or JS by hand** — author only the 6 slots and compile with `scripts/build_guide.py`.
+All styling, dark mode, the page-by-page layout, searchable sidebar (`/`), 1-click code copy, timed exam mode, Anki `.tsv` exporter, and Block 2/3 engines live in [`assets/template.html`](../assets/template.html). **Never rewrite CSS or JS by hand** — author only the 6 slots and compile with `scripts/build_guide.py`.
 
 ---
 
-## 1. Visual Presets & Dark-Mode-Safe SVG Rules
+## 1. The Look, Pages & Dark-Mode-Safe SVG Rules
 
 Set `"themePreset"` inside `<!-- @slot meta -->`:
 
-| Preset | Light Feel | Dark Feel | Ideal Domain |
-| :--- | :--- | :--- | :--- |
-| `warm-serif` *(default)* | Warm yellow paper `#fbf7ec` + Bronze `#8c5214` + Serif titles | Warm charcoal `#141310` + Ocre `#e5a94c` | General academic, reading-heavy courses |
-| `ink-editorial` | Ivory `#fcfaf7` + Burgundy `#881337` + Serif titles | Deep slate `#121214` + Rose `#fb7185` | Law, History, Biology/Medicine, Humanities |
-| `slate-tech` | Crisp white/slate `#f6f8fa` + Petrol `#0f5c73` + Geometric Sans | GitHub-dark `#0d1117` + Sky `#58a6ff` | Software Engineering, Cloud, Math, Physics |
+**Study guides have one look, whatever the preset**: warm yellowish paper (never white), warm dark ink, a warm dark mode and the embedded font Atkinson Hyperlegible Next. Each topic gets one of six inks, used only in small marks, buttons and the key idea; green and red are kept for answers. `themePreset` is still accepted, so old slots keep compiling.
+
+**The guide is a book**: on screen every section is dealt out over sheets that fit the window, turned with the on-screen arrows, `←`/`→`, PageUp/PageDown or a swipe; nothing scrolls unless a single block is taller than the window. Authoring consequences:
+- One `<section class="card">` = one topic in the index, with a "Theory" part and an "Exercises" part (the exercises whose `data-ref` names that card). Exercises without a `data-ref` go to a page of their own.
+- `<h3>` + the code or trace after it stay together. Tables and lists are split by rows; a `<pre>`, `<figure>` or box is never split, so keep each under ~20 lines.
+- The `key-takeaway` is shown right under the title of its card.
+
+**Activity sheets** share the same look, one ink per activity; they scroll as a single sheet. `themePreset` only tints the printed headings.
 
 > **Critical SVG rule**: inside inline `<svg>`, **always** use CSS variables via `style="fill:var(--ink)"`, `style="stroke:var(--border-strong)"`, `style="fill:var(--accent)"`. **Never** use hardcoded `#000`, `#1f2421`, or `black` (invisible in dark mode and rejected by `--strict-guide`).
 
@@ -32,7 +35,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
    }
    ```
    - Built-in `UI_DEFAULTS` languages: `en`, `es`, `ca`, `fr`, `de`, `pt`, `it`.
-   - Any label can be overridden via `"ui": {...}` (`index`, `closeIndex`, `skipToContent`, `filterPlaceholder`, `noMatches`, `dark`, `light`, `copy`, `copied`, `resetEx`, `resetPractice`, `resetAll`, `resetAsk`, `confirmReset`, `cancel`, `resetDone`, `nothingToReset`, `goTheory`, `backToActivity`, `start`, `theory`, `practice`, `quiz`, `sheet`, `practiceEyebrow`, `practiceTitle`, `quizEyebrow`, `quizTitle`, `sheetEyebrow`, `sheetTitle`, `level1`, `level2`, `level3`, `onlyWrong`, `reset`, `examMode`, `submitExam`, `timeLeft`, `mockExam`, `breakdown`, `exportAnki`, `score`, `grade`, `globalScore`, `toReview`, `noWrong`, `empty`, `allCorrect`, `correctCount`, `hint`, `flashcards`, `showAnswer`, `flashReview`, `flashKnown`, `flashDone`, `flashRestart`, `shortcuts`, `keyPick`, `keyMove`, `keyFlash`, `keyFilter`, `keyHelp`, `companion`).
+   - Any label can be overridden via `"ui": {...}` (`index`, `closeIndex`, `skipToContent`, `filterPlaceholder`, `noMatches`, `dark`, `light`, `copy`, `copied`, `resetEx`, `resetPractice`, `resetAll`, `resetAsk`, `confirmReset`, `cancel`, `resetDone`, `nothingToReset`, `goTheory`, `backToActivity`, `start`, `theory`, `practice`, `quiz`, `sheet`, `practiceEyebrow`, `practiceTitle`, `quizEyebrow`, `quizTitle`, `sheetEyebrow`, `sheetTitle`, `level1`, `level2`, `level3`, `onlyWrong`, `reset`, `examMode`, `submitExam`, `timeLeft`, `mockExam`, `breakdown`, `exportAnki`, `score`, `grade`, `globalScore`, `toReview`, `noWrong`, `empty`, `allCorrect`, `correctCount`, `hint`, `flashcards`, `showAnswer`, `flashReview`, `flashKnown`, `flashDone`, `flashRestart`, `shortcuts`, `keyPick`, `keyFlash`, `keyFilter`, `keyHelp`, `theoryTab`, `exercisesTab`, `selfTest`, `sheetTab`, `review`, `topics`, `topicsLegend`, `begin`, `continueWith`, `takeTest`, `printSheet`, `of`, `doneRight`, `topicDone`, `question`, `page`, `prevPage`, `nextPage`, `prevCard`, `nextCard`, `cardsLeft`, `closeCards`, `keyPage`, `keyTab`, `companion`).
    - Optional `"companion": "Activities_X.html"`: adds a link to the sister document at the end of the index (opens in a new tab). Plain file name in the same folder; the build warns if it is not there yet.
 2. **`<!-- @slot hero -->`** (HTML): `.eyebrow`, `<h1>`, concise intro `<p>`, `.summary-strip > .pill-box > .pill-label + strong`.
 3. **`<!-- @slot theory -->`** (HTML — **Block 1**, legacy alias `teoria`):
@@ -55,7 +58,7 @@ Set `"themePreset"` inside `<!-- @slot meta -->`:
    ```
    - Supports **Timed Exam Mode** (`1 min/question`, hides answers until submit, grades `/10`) and **Anki `.tsv` export**.
    - **Flashcards** (automatic, nothing to author): every `oral-check` plus every question, front → answer + `why`. "I know it" retires the card (saved in `localStorage` as `flashKnown`), "Review again" sends it to the back of the queue. Write `oral-check` questions that make sense on their own.
-   - **Shortcuts** in Block 3: `→`/`←` highlight a question, `1`–`4` answer the highlighted one, `1`/`2` grade an open flashcard, `?` shows the help, `/` filters the index. Ignored inside text fields.
+   - **Shortcuts**: `→`/`←` turn the page (one question per page), `1`–`4` answer the question on show, `↑`/`↓` change level, `1`/`2` grade an open flashcard, `?` shows the help, `/` filters the index. Ignored inside text fields.
 6. **`<!-- @slot cheat-sheet -->`** (HTML — **Block 4**, legacy alias `xuleta`): pure-HTML A4 tables and checklists.
 
 ### Reserved Template IDs (do not reuse inside slots)

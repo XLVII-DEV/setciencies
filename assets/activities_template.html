@@ -184,6 +184,59 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; }
     }
+    /* Estudi: the look of the study guides. Warm paper, warm dark ink, one ink per activity; green, amber and red stay for status. */
+    @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-style: normal; font-display: swap; src: url(data:font/woff2;base64,{{FONT_WOFF2}}) format("woff2"); }
+    @media screen {
+      html { --h: 70; --c: 0.16; }
+      #activitats > .activity:nth-of-type(6n+1) { --h: 258; --c: 1; }
+      #activitats > .activity:nth-of-type(6n+2) { --h: 58; --c: 0.86; }
+      #activitats > .activity:nth-of-type(6n+3) { --h: 345; --c: 1; }
+      #activitats > .activity:nth-of-type(6n+4) { --h: 205; --c: 0.66; }
+      #activitats > .activity:nth-of-type(6n+5) { --h: 300; --c: 1; }
+      #activitats > .activity:nth-of-type(6n) { --h: 105; --c: 0.76; }
+      html[data-preset][data-theme="light"], html[data-preset][data-theme="light"] .activity {
+        --accent: oklch(0.44 calc(0.12 * var(--c)) var(--h)); --accent-soft: color-mix(in oklab, var(--accent) 11%, oklch(0.962 0.027 92)); --on-accent: oklch(0.975 0.018 92);
+      }
+      html[data-preset][data-theme="light"] {
+        --ground: oklch(0.925 0.03 90); --bg: oklch(0.962 0.027 92); --surface: var(--bg);
+        --surface-low: oklch(0.932 0.027 90); --surface-code: oklch(0.932 0.027 90);
+        --border: oklch(0.86 0.03 88); --border-strong: oklch(0.58 0.03 80);
+        --ink: oklch(0.27 0.018 70); --ink-muted: oklch(0.45 0.025 75);
+        --ok: oklch(0.44 0.095 150); --ok-bg: oklch(0.925 0.05 135); --err: oklch(0.48 0.145 30); --err-bg: oklch(0.915 0.045 50);
+        --warn: oklch(0.48 0.1 65); --warn-bg: oklch(0.93 0.06 85);
+      }
+      html[data-preset][data-theme="dark"], html[data-preset][data-theme="dark"] .activity {
+        --accent: oklch(0.8 calc(0.09 * var(--c)) var(--h)); --accent-soft: color-mix(in oklab, var(--accent) 13%, oklch(0.238 0.01 75)); --on-accent: oklch(0.22 0.02 75);
+      }
+      html[data-preset][data-theme="dark"] {
+        --ground: oklch(0.2 0.009 75); --bg: oklch(0.238 0.01 75); --surface: var(--bg);
+        --surface-low: oklch(0.28 0.012 75); --surface-code: oklch(0.28 0.012 75);
+        --border: oklch(0.35 0.014 75); --border-strong: oklch(0.6 0.02 75);
+        --ink: oklch(0.88 0.022 88); --ink-muted: oklch(0.71 0.022 85);
+        --ok: oklch(0.79 0.1 150); --ok-bg: oklch(0.31 0.035 150); --err: oklch(0.76 0.1 32); --err-bg: oklch(0.31 0.035 32);
+        --warn: oklch(0.81 0.1 80); --warn-bg: oklch(0.31 0.04 80);
+      }
+      html[data-preset] { --font-body: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", system-ui, sans-serif; --font-serif: var(--font-body); --radius: 12px; scrollbar-color: var(--border-strong) transparent; }
+      body { background: var(--ground); font-size: 17px; -webkit-font-smoothing: antialiased; }
+      ::selection { background: var(--accent); color: var(--on-accent); }
+      h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
+      .sidebar { background: var(--ground); border-right: 0; }
+      .topbar { background: var(--ground); border-bottom: 0; }
+      .card { border: 0; border-radius: 20px; padding: 32px clamp(20px, 4vw, 40px); }
+      .activity.is-done, .activity.is-review { box-shadow: 0 0 0 2px var(--ok); }
+      .activity.is-review { box-shadow: 0 0 0 2px var(--warn); }
+      .activity h2 { color: var(--accent); }
+      .btn { border-color: transparent; background: var(--surface-low); }
+      .btn.primary { background: var(--accent); }
+      .nav-link { border-left: 0; }
+      .nav-link.active, .nav-link:hover { background: var(--surface); }
+      .eyebrow, .pill-label, .act-badge, .sol-tier { text-transform: none; letter-spacing: 0; }
+      details.approach-hint, .sol-item { border-width: 0; }
+      details.approach-hint { background: var(--surface-low); }
+      .sol-item { background: var(--surface-low); }
+      .solutions-panel { border: 0; padding: 0; background: transparent; }
+      pre { border: 0; }
+    }
     @media print {
       :root, html[data-theme], html[data-preset], html[data-preset][data-theme] {
         color-scheme: light;

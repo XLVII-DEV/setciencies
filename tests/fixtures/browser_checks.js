@@ -6,7 +6,43 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const UI = JSON.parse($('#guide-meta').textContent).ui;
   const tick = ms => new Promise(r => setTimeout(r, ms));
+  // The guide is a book: only the open sheet is on show, so each check first opens the sheet it needs.
+  // Waits for the event, not for a timer: WebKit slows timers down more and more in a page without a window.
+  const next = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+  const open = async hash => {
+    if (location.hash === '#' + hash) return;
+    const moved = new Promise(r => window.addEventListener('hashchange', r, { once: true }));
+    location.hash = hash;
+    await moved;
+    await next();
+  };
+  const shown = n => !!n && n.offsetParent !== null;
+  const turnCount = () => $('.turn-count').textContent;
   try {
+    if (document.body.classList.contains('sidebar-collapsed')) $('#btnToggleIndex').click();  // narrow viewport
+
+    // Pages · one sheet at a time, turned with the button and the keys; every text of the guide is on some sheet
+    const stage = $('.stage');
+    const arrow = key => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    const first = turnCount();
+    $('.turn-next').click();
+    const second = turnCount();
+    arrow('ArrowLeft');
+    out.pagesTurn = first !== second && turnCount() === first && $('.turn-prev').disabled;
+    const words = ['LOOSE-BEFORE', 'LOOSE-TEXT', 'LOOSE-BETWEEN', 'LOOSE-PRACTICE', 'LOOSE-TAIL', 'NO-REF'];
+    const found = new Set();
+    let tall = 0;
+    let turns = 0;
+    for (; turns < 80; turns++) {
+      words.filter(w => stage.innerText.includes(w)).forEach(w => found.add(w));
+      if ($$('.page').filter(shown).length !== 1) tall = 999;
+      if ($('.turn-next').disabled) break;
+      arrow('ArrowRight');
+    }
+    out.pagesLoseNothing = words.every(w => found.has(w)) && turns > 5 && tall === 0;
+    await open('looseTail');
+    out.linkOpensItsSheet = shown($('#looseTail'));
+    await open('t-lifecycle/ex');
     // P1 · the engine runs under script-src 'sha256-…'; an unhashed inline script does not
     out.engineRan = $$('.copy-btn').length > 0 && $$('.ex-actions').length > 0;
     out.unhashedScriptBlocked = document.documentElement.dataset.rogue !== '1';
@@ -53,7 +89,25 @@
     const KEY = JSON.parse($('#guide-meta').textContent).storageKey;
     const stored = () => (JSON.parse(localStorage.getItem(KEY) || '{}').practice || {})[exB.dataset.saveKey];
     out.practiceAnswerPersisted = Array.isArray(stored()?.slots) && stored().slots[0] === 'gamma';
-    out.practiceBadgeShown = /^0\/\d+$/.test($('.nav-link[href="#practica"] .nav-badge')?.textContent || '');
+    await tick(20);
+    out.practiceProgressShown = /^\d+ \S+ \d+/.test($('#page-t-lifecycle .topic-count').textContent);
+
+    // Solved with Enter, then focus leaves the field: the late `change` must not mark it unsolved
+    await open('practica');
+    const solo = $$('.exercise').find(e => e.textContent.includes('NO-REF'));
+    const soloIn = $('input', solo);
+    soloIn.value = 'yes';
+    soloIn.dispatchEvent(new Event('input', { bubbles: true }));
+    soloIn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    soloIn.dispatchEvent(new Event('change', { bubbles: true }));
+    out.solvedSurvivesBlur = JSON.parse(localStorage.getItem(KEY)).practice[solo.dataset.saveKey]?.done === true;
+
+    // Exercise → theory → back
+    await open('t-lifecycle/ex');
+    $$('.ex-ref-btn').find(shown).click();
+    const theoryShown = shown($('#h-lifecycle'));
+    $('.turn-middle .ref-back').click();
+    out.theoryAndBack = theoryShown && location.hash === '#t-lifecycle/ex' && !shown($('#h-lifecycle')) && !$('.ref-back');
 
     // R6.3 · Reset clears slots, selects and the picked chip
     const chipD = $('.chip[data-val="delta"]', exB);
@@ -68,6 +122,7 @@
     // A10 · full mock exam: every level, timed, then a per-level/per-topic breakdown that takes focus
     const QUIZ = JSON.parse($('#quiz-data').textContent);
     const tabs = $$('.level-tab');
+    await open('autoavaluacio');
     tabs[0].focus();
     tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     const mockTab = tabs.find(t => t.dataset.lvl === '0');
@@ -75,8 +130,9 @@
     out.mockShowsAllLevels = $$('#quizHost .quiz-card').length === QUIZ.length;
     $('#btnExamMode').click();
     $('#btnSubmitExam').click();
+    await next();
     const report = $('#examReport');
-    out.mockReportShown = !report.hidden && $$('#examReport tr').length >= 3 && document.activeElement === report;
+    out.mockReportShown = !report.hidden && $$('#examReport tr').length >= 3 && shown(report) && report.contains(document.activeElement);
 
     // C10 · typing is saved without leaving the field
     const data = () => JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -115,14 +171,13 @@
       && $$('.chip.selected, .chip.used').length === 0 && Object.keys(after.practice || {}).length === 0;
     out.resetPracticeKeepsQuizAndTheme = Object.keys(before.answered || {}).length > 0
       && JSON.stringify(after.answered) === JSON.stringify(before.answered) && after.theme === before.theme;
-    out.resetPracticeBadgeAndFocus = /^0\/\d+$/.test($('.nav-link[href="#practica"] .nav-badge')?.textContent || '')
-      && document.activeElement === trig;
+    await tick(20);
+    out.resetPracticeProgressAndFocus = $$('.pip-ex.on').length === 0 && document.activeElement === trig;
     trig.click();  // nothing left: no confirmation, just an announcement
     await tick(120);
     out.resetNothingAnnounced = box.hidden && $('#srLive').textContent === UI.nothingToReset;
 
     // F2 · global reset clears Blocks 2 and 3, keeps the theme
-    if (document.body.classList.contains('sidebar-collapsed')) $('#btnToggleIndex').click();  // narrow viewport
     inA.value = 'omega';
     inA.dispatchEvent(new Event('input', { bubbles: true }));
     const trigAll = $('#btnResetAll');
@@ -140,7 +195,9 @@
         configurable: true, value: { writeText: () => Promise.reject(new Error('denied')) },
       });
     } catch (e) {}
-    const btns = $$('.copy-btn');
+    await open('t-lifecycle');
+    while (!$$('.copy-btn').some(shown) && !$('.turn-next').disabled) $('.turn-next').click();
+    const btns = $$('.copy-btn').filter(shown);
     document.execCommand = cmd => cmd === 'copy';
     btns[0].click();
     await tick(60);
@@ -151,28 +208,26 @@
     await tick(60);
     out.copyFallbackSelectsCode = window.getSelection().toString().trim().length > 0;
 
-    // F8 · shortcuts: arrows highlight, digits answer only the highlighted question, text fields are left alone
+    // F8 · shortcuts: arrows turn the page, digits answer only the question on show, text fields are left alone
     const press = (key, target = document.activeElement || document.body, extra = {}) =>
       target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra }));
-    const cur = () => $('#quizHost .quiz-card.current');
+    const cur = () => $$('#quizHost .quiz-card').find(shown);
     const nAnswered = () => Object.keys(data().answered || {}).length;
-    document.documentElement.style.scrollBehavior = 'auto';
     tabs[0].click();
-    document.activeElement.blur();
-    $('#teoria').scrollIntoView();
-    press('ArrowRight', document.body);
-    out.keysIgnoredOffScreen = !cur();
-    $('#quizHost').scrollIntoView();
+    await open('t-lifecycle');
     press('1', document.body);
-    out.digitNeedsHighlight = nAnswered() === 0;
-    inA.focus({ preventScroll: true });
-    press('ArrowRight', inA);
-    press('1', inA);
-    out.keysIgnoredInFields = !cur() && nAnswered() === 0;
-    inA.blur();
+    await open('autoavaluacio');
+    press('1', document.body);
+    out.digitNeedsQuestion = nAnswered() === 0;
+    await open('t-lifecycle/ex');
+    const at0 = turnCount();
+    const field = $$('.exercise input.field').find(shown);
+    if (field) { field.focus(); press('ArrowRight', field); press('1', field); field.blur(); }
+    out.keysIgnoredInFields = !!field && turnCount() === at0 && nAnswered() === 0;
+    await open('autoavaluacio');
     press('ArrowRight', document.body);
     const firstCard = cur();
-    out.arrowHighlightsAndFocuses = !!firstCard && document.activeElement === firstCard;
+    out.arrowOpensQuestionAndFocuses = !!firstCard && document.activeElement === firstCard;
     press('2', firstCard, { ctrlKey: true });
     out.browserShortcutsKept = nAnswered() === 0;
     press('2', firstCard);
@@ -194,7 +249,7 @@
     const front = () => $('.flash-front')?.textContent;
     const flashSaved = () => (data().flashKnown || []).length;
     $('#btnFlash').click();
-    $('#quizHost').scrollIntoView();
+    await next();
     const f1 = front();
     out.flashDeckComplete = $('#quizScore').textContent.endsWith(`0 / ${total}`) && !$('.flash-back');
     press('2', document.body);
