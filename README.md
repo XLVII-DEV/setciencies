@@ -1,236 +1,227 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/banner-light.svg" />
-  <img alt="Setciències — Offline interactive study guides designed for real understanding" src="./docs/assets/banner-light.svg" width="100%" />
-</picture>
+**English** · [Català](./README.ca.md) · [Español](./README.es.md)
 
-<br/><br/>
+<img src="./docs/assets/social-preview.png" alt="setciències: study one page at a time. Your notes, turned into a calm study guide that works offline." width="100%" />
 
-Transform PDFs, slides, notes, or codebases into single-file offline study guides designed for real understanding — intuition-first theory, active practice, bias-free 3-level quizzes, timed exams, 1-click Anki decks, and a printable A4 final summary.
+**Give your AI agent your notes. Get back one HTML file you can actually study with:**<br/>clear explanations, exercises, a three-level quiz, a timed exam and a printable summary. It works offline, on a laptop or a phone.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/XLVII-DEV/setciencies/ci.yml?branch=main&style=flat-square&label=CI&color=146c53)](https://github.com/XLVII-DEV/setciencies/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-881337.svg?style=flat-square)](./LICENSE)
-[![100% Offline HTML](https://img.shields.io/badge/Output-100%25%20Offline%20HTML-146c53.svg?style=flat-square)](#core-capabilities)
-[![Python 3.11+ Stdlib](https://img.shields.io/badge/Python-3.11%2B%20Stdlib%20Only-1f2421.svg?style=flat-square)](#cli-usage)
-[![7 UI Languages](https://img.shields.io/badge/UI%20Languages-EN%20%C2%B7%20ES%20%C2%B7%20CA%20%C2%B7%20FR%20%C2%B7%20DE%20%C2%B7%20PT%20%C2%B7%20IT-8c5214.svg?style=flat-square)](#core-capabilities)
+[![CI](https://img.shields.io/github/actions/workflow/status/XLVII-DEV/setciencies/ci.yml?branch=main&style=flat-square&label=CI&color=265c33)](https://github.com/XLVII-DEV/setciencies/actions/workflows/ci.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-7e2f5f?style=flat-square)](./LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B%20stdlib-244f94?style=flat-square)](#cli)
 
-**[Live Interactive Showcase](https://xlvii-dev.github.io/setciencies/)** · **[ACID Demo](https://xlvii-dev.github.io/setciencies/demos/acid.html)** · **[Biology Demo](https://xlvii-dev.github.io/setciencies/demos/biology.html)** · **[Activities Demo](https://xlvii-dev.github.io/setciencies/demos/activities.html)** · **[Installation](#quick-install)** · **[Català](#català)** · **[Español](#español)**
+Try a live guide: [Databases](https://xlvii-dev.github.io/setciencies/demos/acid.html) · [Biology](https://xlvii-dev.github.io/setciencies/demos/biology.html) · [Activity sheet](https://xlvii-dev.github.io/setciencies/demos/activities.html) &nbsp;|&nbsp; [Install](#start)
+
+<img src="./docs/assets/readme/tour.en.gif" alt="A tour of a compiled guide: cover, theory page, solved exercise, answered quiz question, final summary and dark mode" width="880" />
+
+<sub>Real output, straight from the examples in this repository.</sub>
 
 </div>
 
----
+<a id="start"></a>
 
-<div align="center">
+## Start in one minute
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-light.png" />
-  <img alt="A theory page of a compiled study guide, with its key idea, a diagram and the page arrows" src="./docs/assets/preview-light.png" width="920" />
-</picture>
+**1. Install the skill**
 
-<br/>
-<sub>Real compiled output of <code>examples/cs_acid_transactions.slots.txt</code> · Turn the pages, switch to dark mode and try the other demos in the <a href="https://xlvii-dev.github.io/setciencies/">Live Interactive Showcase</a>.</sub>
+```bash
+npx skills add XLVII-DEV/setciencies
+```
 
-</div>
-
----
-
-## Quick Install
-
-> [!TIP]
-> Compatible with **Antigravity, Claude Code, Cursor, OpenAI Codex, Windsurf, and Gemini CLI**:
-> ```bash
-> npx skills add XLVII-DEV/setciencies
-> ```
+Works with agents that load skills: Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Windsurf and others.
 
 <details>
-<summary>Manual installation (if <code>npx</code> is unavailable)</summary>
+<summary>Without <code>npx</code></summary>
 
 ```bash
 git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies
 ```
 
+For Claude Code, clone into <code>~/.claude/skills/setciencies</code> instead.
+
 </details>
 
----
+**2. Ask for what you need**
 
-## How It Works
+> Use setciencies to turn these database slides and lab exercises into a study guide. Second-year vocational level.
 
-Instead of asking an AI agent to rewrite 2,400 lines of HTML, CSS, and JavaScript every time, **`setciencies`** separates **pedagogical content** from the **audited interactive engine**:
+**3. Open the file**
+
+You get `<Topic>.html`. Double-click it. No account, no server, no internet, and your progress stays in your browser.
+
+## What is inside a guide
+
+A guide reads like a book: one page at a time, turned with `←` `→`, on warm paper, with one ink colour per topic.
+
+| | |
+| :--- | :--- |
+| **Understand** | Each topic starts with the problem it solves, shows how it works with a diagram or a step-by-step trace, walks through an example and ends with the mistake people usually make. |
+| **Practise** | Drag or tap chips, pick from a list or type the answer. Every exercise links back to the theory it came from. |
+| **Test yourself** | Three levels: foundations, application, mastery. Each answer explains why it is right and why the tempting one is not, and names its source. |
+| **Sit a mock exam** | A countdown of one minute per question and no feedback until you submit. Then redo only what you missed. |
+| **Remember** | Flashcards with "I know it / Review again", one-click export to Anki, and a final summary that prints on one or two A4 pages. |
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="./docs/assets/readme/practice.en.png" alt="A solved fill-in exercise with every gap in green" /></td>
+<td width="50%" valign="top"><img src="./docs/assets/readme/quiz.en.png" alt="A quiz question answered correctly, with the explanation below" /></td>
+</tr>
+</table>
+
+**Practise.** Instant feedback and a way back to the theory. **Test yourself.** The answer comes with the reason.
+
+## Study, miss, review
+
+A quiz score tells you how you did. It does not fix anything. So the guide closes the loop:
 
 ```mermaid
 flowchart LR
-    A["PDFs / Slides / Notes / Code"] --> B["LLM writes 6 slots (.slots.txt)"]
-    B --> C["scripts/build_guide.py"]
-    C --> D["Strict Audit: CSP + DOM + Anti-Bias Quiz"]
-    D --> E["Single Offline HTML (~60 ms)"]
+    A["Take the quiz"] --> B["Press Progress for AI"] --> C["Paste it in the chat"] --> D["Get a short review of your mistakes"]
+    D --> A
 ```
 
-- **6 lightweight slots**: `meta`, `hero`, `theory`, `practice`, `quiz`, and `cheat-sheet` (legacy aliases `teoria`, `practica`, `xuleta` remain supported).
-- **Single-file output**: zero CDNs, embedded font, works straight from `file://`.
+What gets copied looks like this:
 
-<details>
-<summary>Example <code>.slots.txt</code> structure</summary>
+```text
+=== SETCIENCIES PROGRESS v1 ===
+guide: Study Guide · Database Transactions & ACID Guarantees
+storageKey: study_cs_acid_v1
+lang: en
+date: 2026-12-31
+level 1: 3/4 correct, 4/4 answered
+level 2: 0/4 correct, 0/4 answered
+level 3: 0/4 correct, 0/4 answered
 
-```html
-<!-- @slot meta -->
-{"lang": "en", "themePreset": "warm-serif", "title": "..."}
-
-<!-- @slot hero -->
-<h1>Transactions and ACID Guarantees</h1>
-<div class="summary-strip">...</div>
-
-<!-- @slot theory -->
-<section class="card" id="t-lifecycle">...</section>
-
-<!-- @slot practice -->
-<div class="exercise" data-ref="t-lifecycle">...</div>
-
-<!-- @slot quiz -->
-[{"id": "q1", "level": 1, "q": "...", "options": [...], "correct": 0}]
-
-<!-- @slot cheat-sheet -->
-<table>...</table>
+missed (1):
+- [n1_q3 · L1 · t-lifecycle · Lecture 3 p.4] Which ACID property ensures committed updates survive a sudden power failure?
+    chose: Statement Atomicity guarantees | correct: Durability
+...
+=== END PROGRESS ===
 ```
 
-</details>
+Your agent works out the confusion behind each miss, explains it from a different angle and writes **new** questions, so you cannot pass by remembering the old answers.
 
----
+## Activity sheets, when you want harder problems
 
-## Made for Long Study Sessions
+Ask for practice activities and you get a separate sheet: open problems with hints and solutions ranked from best to weakest, both hidden until you open them. Mark each one as solved or to review.
 
-Study guides read like a book: one page at a time, turned with `←` / `→`, no scrolling. Warm yellowish paper instead of white, one quiet ink per topic, an embedded high-legibility font, and one-click **Warm Dark Mode**.
+<div align="center"><img src="./docs/assets/readme/activities.en.png" alt="An open activity about a balance bug, with its code, a hidden hint and hidden solutions" width="800" /></div>
 
-The guide opens without the index; the **Index** button brings it up.
+## On your phone, at night
 
-### Activity sheets
-
-Ask for practice activities and you get a standalone sheet with the same look, also read page by page: a cover, your progress, then each activity over as many pages as it needs, one ink per activity. Hints and ranked solutions stay hidden until you open them, you can mark each activity as solved or to review, and printing gives you the whole text.
-
----
-
-## Active Recall: 3-Level Quiz, Timed Exam & Anki Export
+Pages are dealt to fit the screen, so a phone gets more, shorter pages. Warm dark mode is one click away.
 
 <div align="center">
-  <img src="./docs/assets/quiz-exam.png" alt="A question in exam mode, with the countdown, four options and the source of the question" width="880" />
+<img src="./docs/assets/readme/phone.en.png" alt="A theory page on a phone" width="220" />&nbsp;&nbsp;
+<img src="./docs/assets/readme/dark.en.png" alt="The same theory page in dark mode" width="610" />
 </div>
 
-- **Three progressive tiers**: *Foundations (I)*, *Application (II)*, and *Mastery (III)* with runtime Fisher-Yates shuffling and persistent `localStorage` scoring (`/10`).
-- **Strict anti-bias audit (`PASS`/`FAIL`)**: `verify_html_quiz.py --strict-guide` rejects quizzes where one letter dominates or the longest option is disproportionately right — globally and per level.
-- **Timed Exam Mode & Mistake Retry**: hides immediate feedback until submission under a 1-min/question countdown, then lets students drill only missed items.
-- **1-Click Anki Export (`.tsv`)**: exports every quiz item and `<details class="oral-check">` card into a UTF-8 `.tsv` deck tagged by level and source.
-- **Built-in Flashcards & Shortcuts**: the same deck inside the guide, with saved "I know it / Review again"; `←` / `→` turn the page and `1`–`4` answer from the keyboard (`?` lists them).
+## How it works
 
----
+The model never writes the web page. It writes **only the content**, in six plain blocks, and a compiler that ships with the skill builds the page around it.
 
-## Why Setciències?
+```mermaid
+flowchart LR
+    A["Your PDFs, slides, notes or code"] --> B["The agent writes six content blocks"] --> C["build_guide.py checks and compiles"] --> D["One offline HTML file"]
+    C -. "✗" .-> B
+```
 
-| Criterion | Hand-coded manually | Generic AI prompt | With Setciències |
-| :--- | :--- | :--- | :--- |
-| **Time & effort** | Hours writing CSS/JS | Constant manual prompt fixes | **1 command, `~60 ms` build** |
-| **LLM output tokens** | — | `~37,150` tokens (`2,387` lines) | **`~7,382` tokens (`-80.1%`, `5x` cheaper)** |
-| **Quiz quality** | Hard to balance options | Option `B` or longest is always right | **Strict anti-bias audit (`PASS`/`FAIL`)** |
-| **Dark mode & A4 print** | Hard to maintain | Dark SVGs turn invisible; 10-page dumps | **Page-by-page reading + dark mode + clean `Cmd+P` A4** |
-| **Active study tools** | Static text | Basic Q&A | **Timed Exam + Saved mistakes + Anki `.tsv`** |
-| **Editing later** | Editing tangled HTML | Re-generating from scratch | **`--extract` pulls clean 6 slots back out** |
-
----
-
-## Core Capabilities
-
-| Capability | What It Does |
+| The six blocks | |
 | :--- | :--- |
-| **Master Professor Pedagogy** | Guides agents through 4-move cards: intuition first, internal mechanism (`<svg>` + `.step-trace`), worked example, and `.compare-grid` mistake pairs. |
-| **Interactive Practice Drills** | Supports drag-and-drop chip banks and typed fill-in exercises linked directly back to the relevant theory card. |
-| **Dark-Safe A4 Print (`@media print`)** | Pressing `Cmd/Ctrl + P` switches automatically to crisp light paper and prints a compact 1–2 page final summary. |
-| **Lossless Round-Trip (`--extract`)** | Extracts the 6 clean `.slots.txt` blocks back out of any compiled HTML guide for fast edits and instant recompilation. |
-| **Hardened Offline Security** | Single-pass HTML security audit + pinned SHA-256 `Content-Security-Policy` (`connect-src 'none'`, zero `unsafe-inline` scripts). |
-| **7 Native UI Languages** | Built-in `en`, `es`, `ca`, `fr`, `de`, `pt`, and `it` interface strings, plus full custom `"ui"` overrides in `@slot meta`. |
+| `meta` | Language, title and a key for saving progress |
+| `hero` | The cover |
+| `theory` | One card per topic |
+| `practice` | Fill-in exercises |
+| `quiz` | Questions as JSON |
+| `cheat-sheet` | The summary to print |
 
----
+In the included database example, the content is about **17 KB** of text and the finished file about **210 KB**: the engine, the styles and the font never have to be generated again.
 
-## Example Prompts & CLI Usage
+### A guide that fails the checks is not built
 
-### Example Prompts
-- *"Use setciencies to turn my Operating Systems PDFs and lab exercises into an interactive study guide (`en`, undergraduate level)."*
-- *"Use setciencies to build an exam prep guide and Anki deck from my Cellular Respiration notes."*
-- *"Use setciencies to write practice activities with hidden solutions on database transactions."*
-- *"Extract the slots from `SQL.html` and add 6 harder Level III edge-case questions."*
+- **No answer giveaways.** Correct letters are spread out, and the right option cannot be conspicuously the longest.
+- **Every exercise can be solved.** No gap without a matching chip or option.
+- **Quotes are real.** With `--sources`, each quoted sentence must appear in your material.
+- **Nothing calls home.** No external links or injected scripts, and a strict Content-Security-Policy blocks network requests.
+- **Readable in dark mode.** Diagrams must use the theme colours.
 
-### CLI Usage
+These checks catch structural problems. They cannot tell whether an explanation is correct, so keep your own notes at hand.
+
+## Things you can ask
+
+| For | Say |
+| :--- | :--- |
+| A new guide | Make me a study guide on cellular respiration from these notes. |
+| Activities | Write practice activities with hidden solutions about transactions. |
+| A change | In SQL.html, add six harder level III questions. |
+| A review | *(paste your progress report)* |
+
+<a id="cli"></a>
+
+## Using the compiler yourself
+
+Python 3.11 or newer, standard library only. On Windows, use `py -3`.
+
+**Build the included examples**
 
 ```bash
-# Compile either included study guide (Computer Science or Biology)
-python3 scripts/build_guide.py examples/cs_acid_transactions.slots.txt -o ACID.html --min-questions 12
-python3 scripts/build_guide.py examples/biology_cell_respiration.slots.txt -o Biology.html --min-questions 12
-
-# Compile the included activity sheet
+python3 scripts/build_guide.py examples/cs_acid_transactions.slots.txt -o ACID.html
+python3 scripts/build_guide.py examples/biology_cell_respiration.slots.txt -o Biology.html
 python3 scripts/build_guide.py examples/cs_acid_activities.slots.txt -o "ACID - Activities.html"
+```
 
-# Extract slots back from a compiled guide for quick edits
-python3 scripts/build_guide.py --extract ACID.html -o acid.slots.txt
+**Change a guide without opening its HTML**
 
-# Run the standalone test suite (Python 3.11+, zero third-party packages)
+```bash
+python3 scripts/build_guide.py --outline ACID.html                              # ids
+python3 scripts/build_guide.py --extract ACID.html --card t-lifecycle -o card.html
+python3 scripts/build_guide.py --guide ACID.html --patch-card t-lifecycle card.html
+python3 scripts/build_guide.py --extract ACID.html -o acid.slots.txt            # all six blocks
+```
+
+**Run the tests**
+
+```bash
 python3 -m unittest discover -s tests -v
-# Windows: replace python3 with py -3 in the commands above
 ```
 
----
+## Questions
 
-<details id="català">
-<summary><strong>Català — Resum, demos i instal·lació</strong></summary>
+<details>
+<summary><strong>Do I need to know how to code?</strong></summary>
 
-### En què consisteix?
-**Setciències** és una *Agent Skill* dissenyada per estudiar de manera efectiva: converteix apunts, PDFs o codi en una **guia d'estudi HTML interactiva en un sol fitxer 100% offline** pensada per entendre la intuïció, practicar activament, examinar-se amb temps i exportar a Anki. En lloc de fer que la IA reescrigui milers de línies d'HTML/CSS/JS, l'agent només redacta **6 blocs lleugers (`.slots.txt`)** i `scripts/build_guide.py` els compila i audita automàticament.
-
-- **[Showcase interactiu](https://xlvii-dev.github.io/setciencies/)** · **[Demo ACID](https://xlvii-dev.github.io/setciencies/demos/acid.ca.html)** · **[Demo Biologia](https://xlvii-dev.github.io/setciencies/demos/biology.ca.html)** · **[Demo Activitats](https://xlvii-dev.github.io/setciencies/demos/activities.ca.html)**
-
-La guia es llegeix **pàgina a pàgina**, com un llibre i sense fer scroll, sobre paper càlid i amb mode fosc. També pots demanar **fulls d'activitats** amb el mateix disseny, pistes i solucions amagades.
-
-### Avantatges respecte a fer-ho a mà o amb un prompt normal
-- **Estudi actiu complet**: inclou explicacions en 4 moviments (*intuïció → mecanisme → exemple resolt → error típic vs com es fa bé*), exercicis d'arrossegar/omplir, **Mode Examen cronometrat**, **exportació Anki (`.tsv`) en 1 clic** i **impressió A4 neta (`Cmd/Ctrl + P`)**.
-- **Test sense biaixos garantit**: `verify_html_quiz.py --strict-guide` bloqueja que una lletra o la resposta més llarga guanyi per defecte, tant globalment com per nivell (`I`, `II`, `III`).
-- **5x menys tokens (`-80.1%`)**: passa de `~37.150` tokens a `~7.382` tokens per guia.
-- **Edició sense pèrdua (`--extract`)**: pots extreure els 6 slots d'un HTML ja compilat, editar-los i recompilar en mil·lisegons.
-
-### Instal·lació ràpida
-```bash
-npx skills add XLVII-DEV/setciencies
-# o manualment:
-git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies
-```
+No. You talk to your agent and open the file it gives you.
 
 </details>
 
-<details id="español">
-<summary><strong>Español — Resumen, demos e instalación</strong></summary>
+<details>
+<summary><strong>Which languages?</strong></summary>
 
-### ¿En qué consiste?
-**Setciències** es una *Agent Skill* pensada para estudiar de forma efectiva: transforma apuntes, PDFs o código en una **guía de estudio HTML interactiva en un único archivo 100% offline** diseñada para comprender la intuición, practicar activamente, examinarse con cronómetro y exportar a Anki. En lugar de hacer que la IA reescriba miles de líneas de HTML/CSS/JS, el agente solo redacta **6 bloques ligeros (`.slots.txt`)** y `scripts/build_guide.py` los compila y audita automáticamente.
-
-- **[Showcase interactivo](https://xlvii-dev.github.io/setciencies/)** · **[Demo ACID](https://xlvii-dev.github.io/setciencies/demos/acid.es.html)** · **[Demo Biología](https://xlvii-dev.github.io/setciencies/demos/biology.es.html)** · **[Demo Actividades](https://xlvii-dev.github.io/setciencies/demos/activities.es.html)**
-
-La guía se lee **página a página**, como un libro y sin scroll, sobre papel cálido y con modo oscuro. También puedes pedir **hojas de actividades** con el mismo diseño, pistas y soluciones ocultas.
-
-### Ventajas frente a hacerlo manualmente o con un prompt normal
-- **Estudio activo completo**: explicaciones en 4 pasos (*intuición → mecanismo → ejemplo resuelto → error común vs forma correcta*), ejercicios de rellenar, **Modo Examen cronometrado**, **exportación a Anki (`.tsv`) en 1 clic** e **impresión A4 limpia (`Cmd/Ctrl + P`)**.
-- **Test sin sesgos garantizado**: `verify_html_quiz.py --strict-guide` impide que una misma letra o la opción más larga sea siempre la correcta, tanto globalmente como por nivel (`I`, `II`, `III`).
-- **5x menos tokens (`-80.1%`)**: pasa de `~37.150` tokens a `~7.382` tokens por guía.
-- **Edición sin pérdida (`--extract`)**: extrae los 6 slots de cualquier HTML ya compilado para modificarlo y recompilarlo al instante.
-
-### Instalación rápida
-```bash
-npx skills add XLVII-DEV/setciencies
-# o manualmente:
-git clone https://github.com/XLVII-DEV/setciencies.git ~/.agents/skills/setciencies
-```
+The interface is built in for English, Spanish, Catalan, French, German, Portuguese and Italian, and any label can be replaced. The content is written in whatever language you ask for.
 
 </details>
 
----
+<details>
+<summary><strong>Where is my progress?</strong></summary>
+
+In the browser on your device. Nothing is uploaded. The progress report only leaves your computer if you paste it somewhere.
+
+</details>
+
+<details>
+<summary><strong>Can I share a guide?</strong></summary>
+
+Yes, it is a single file. Check that you are allowed to share the material it was built from.
+
+</details>
+
+<details>
+<summary><strong>Which browsers?</strong></summary>
+
+Current ones. The tests run in Chrome and WebKit.
+
+</details>
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT, see [LICENSE](./LICENSE). The embedded font is Atkinson Hyperlegible Next, under the [SIL Open Font License](./assets/fonts/OFL.txt).
