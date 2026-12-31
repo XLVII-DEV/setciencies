@@ -18,15 +18,25 @@
   <h2 id="h-lifecycle">Per què existeixen les transaccions i com s'executen</h2>
   <p>Imagina que transfereixes 100 € del compte A al compte B: sense una transacció, un tall de llum entre el càrrec i l'abonament fa desaparèixer diners en producció.</p>
   <figure class="diagram">
-    <svg viewBox="0 0 320 242" width="100%" role="img" aria-label="Flux d'una transacció des de BEGIN fins a COMMIT o ROLLBACK">
-      <rect x="60" y="4" width="200" height="50" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
-      <text x="160" y="34" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ink)">BEGIN TRAN</text>
-      <line x1="160" y1="54" x2="160" y2="96" style="stroke:var(--border-strong);stroke-width:1.5" />
-      <rect x="60" y="96" width="200" height="50" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
-      <text x="160" y="126" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--accent)">CÀRREC + ABONAMENT</text>
-      <line x1="160" y1="146" x2="160" y2="188" style="stroke:var(--border-strong);stroke-width:1.5" />
-      <rect x="60" y="188" width="200" height="50" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
-      <text x="160" y="218" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ok)">COMMIT / ROLLBACK</text>
+    <svg class="diagram-tall" viewBox="0 0 320 248" width="100%" role="img" aria-label="Flux d'una transacció des de BEGIN fins a COMMIT o ROLLBACK">
+      <rect x="40" y="4" width="240" height="56" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="160" y="37" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--ink)">BEGIN TRAN</text>
+      <line x1="160" y1="60" x2="160" y2="96" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="40" y="96" width="240" height="56" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
+      <text x="160" y="129" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--accent)">CÀRREC + ABONAMENT</text>
+      <line x1="160" y1="152" x2="160" y2="188" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="40" y="188" width="240" height="56" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
+      <text x="160" y="221" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--ok)">COMMIT / ROLLBACK</text>
+    </svg>
+    <svg class="diagram-wide" viewBox="0 0 720 72" width="100%" role="img" aria-label="Flux d'una transacció des de BEGIN fins a COMMIT o ROLLBACK">
+      <rect x="4" y="8" width="216" height="56" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="112" y="41" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--ink)">BEGIN TRAN</text>
+      <line x1="220" y1="36" x2="252" y2="36" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="252" y="8" width="216" height="56" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
+      <text x="360" y="41" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--accent)">CÀRREC + ABONAMENT</text>
+      <line x1="468" y1="36" x2="500" y2="36" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="500" y="8" width="216" height="56" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
+      <text x="608" y="41" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--ok)">COMMIT / ROLLBACK</text>
     </svg>
     <figcaption>Cap canvi es confirma (en memòria/WAL) fins que el COMMIT té èxit.</figcaption>
   </figure>

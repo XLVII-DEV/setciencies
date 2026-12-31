@@ -305,6 +305,45 @@ class SyllabusHeading(unittest.TestCase):
 SYLLABUS_HEIGHTS = (600, 900, 1150, 1250)  # at 600 and from 1150 the list used to start on the next sheet
 
 
+# What shows depends on the window: sticky exercise buttons, and which drawing of a two-layout diagram.
+LAYOUT_CHECK = """
+const shown = s => getComputedStyle(document.querySelector(s)).display !== 'none';
+const small = innerWidth <= 700, tallScreen = innerHeight >= 700 && innerWidth <= 860;
+const sticky = getComputedStyle(document.querySelector('.exercise .ex-actions')).position === 'sticky';
+const ok = shown('figure.two-layouts > .diagram-tall') === small && shown('figure.two-layouts > .diagram-wide') === !small
+  && sticky === tallScreen && !document.querySelector('figure.two-layouts .zoom-btn');
+document.body.insertAdjacentHTML('beforeend', `<pre id="__checks">${ok ? 'ok' : [innerWidth, innerHeight, sticky].join(' ')}</pre>`);
+"""
+TWO_LAYOUTS = ('<figure class="diagram"><svg class="diagram-tall" viewBox="0 0 320 200"><rect width="10" height="10" style="fill:var(--ink)"/></svg>'
+               '<svg class="diagram-wide" viewBox="0 0 720 100"><rect width="10" height="10" style="fill:var(--ink)"/></svg></figure>')
+
+
+class LayoutBySize(unittest.TestCase):
+    @unittest.skipUnless("chrome" in _engines(), "needs headless Chrome/Chromium/Edge")
+    def test_diagram_drawing_and_sticky_buttons_follow_the_window(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "guide.html"
+            src = (SKILL_DIR / "examples" / "cs_acid_transactions.slots.txt").read_text(encoding="utf-8")
+            slots = Path(tmp) / "two.slots.txt"
+            slots.write_text(src.replace("<!-- @slot practice -->", f'<section class="card" id="t-two"><h2>Two</h2>{TWO_LAYOUTS}</section>\n<!-- @slot practice -->', 1), encoding="utf-8")
+            builder.build(slots, page, quiet=True)
+            doc = page.read_text(encoding="utf-8")
+            doc = re.sub(r"(script-src 'sha256-[^']+')",
+                         lambda m: f"{m.group(1)} {verifier.csp_script_hash(LAYOUT_CHECK)}", doc, count=1)
+            page.write_text(doc.replace("</body>", f"<script>{LAYOUT_CHECK}</script></body>"), encoding="utf-8")
+            for size in ("500,600", "500,950", "1440,900"):
+                with self.subTest(size=size):
+                    cmd = [_chrome_binary(), "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+                           f"--user-data-dir={Path(tmp) / 'profile'}", f"--window-size={size}",
+                           "--virtual-time-budget=5000", "--dump-dom", page.as_uri()]
+                    dom = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=180).stdout
+                    self.assertEqual(re.findall(r'<pre id="__checks">(.*?)</pre>', dom)[-1:], ["ok"])
+
+    def test_wide_drawing_alone_is_rejected(self) -> None:
+        errors, _ = verifier._audit_document_baseline('<figure class="diagram"><svg class="diagram-wide"></svg></figure>', ())
+        self.assertTrue(any("no tall one" in e for e in errors), errors)
+
+
 def _build_activities_fixture(workdir: Path) -> Path:
     src = (SKILL_DIR / "examples" / "cs_acid_activities.slots.txt").read_text(encoding="utf-8")
     key = f"act_browser_test_{uuid.uuid4().hex[:12]}"
@@ -371,7 +410,7 @@ class ActivitiesBrowserRuntime(unittest.TestCase):
             "solutionsClosedWithoutHiddenAttr",
             "approachStartsClosed",
             "approachOpensOnClick",
-            "swipeLeavesScrollersAlone",
+            "swipeLeavesScrollersAlone", "turnSlidesBothSheets",
         )
 
     def test_activities_status_filter_and_reset(self) -> None:

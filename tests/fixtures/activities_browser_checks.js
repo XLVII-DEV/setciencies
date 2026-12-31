@@ -59,6 +59,14 @@
     swipe(stage);
     out.swipeLeavesScrollersAlone = afterWide === start && page() !== start;
 
+    // a turn moves both sheets, the old one as a picture that the page itself cannot find
+    const ids = $$('[id]').length;
+    $('.turn-prev').click();
+    const picture = $('.turn-ghost');
+    out.turnSlidesBothSheets = matchMedia('(prefers-reduced-motion: reduce)').matches || (!!picture?.shadowRoot.querySelector('.stage')
+      && $$('[id]').length === ids && stage.getAnimations().some(a => a.effect.getTiming().duration >= 280)
+      && picture.getAnimations().length === 1);
+
     $('.status-done', act1).click();
     $('.status-review', act2).click();
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}').activities || {};

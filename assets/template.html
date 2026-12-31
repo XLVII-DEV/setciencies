@@ -109,6 +109,12 @@
     figure.diagram figcaption { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
     figure.diagram.narrow > svg { display: block; max-width: calc(var(--vw) * 1.3); margin-inline: auto; }
     .zoom-btn { display: none; }
+    figure.diagram > svg.diagram-wide { display: none; }
+    figure.two-layouts > svg.diagram-tall { display: block; max-width: 420px; margin-inline: auto; }
+    @media (min-width: 701px) {
+      figure.two-layouts > svg.diagram-tall { display: none; }
+      figure.two-layouts > svg.diagram-wide { display: block; width: 100%; height: auto; }
+    }
     svg text { font-family: var(--font-body); }
     math { font-size: 1.1em; }
     math[display="block"] { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
@@ -657,9 +663,9 @@
         .chip { min-height: 44px; }
         .copy-btn { height: 40px; top: 6px; right: 6px; }
       }
-      /* An exercise taller than the phone scrolls: its buttons stay in view. Not on short (landscape) screens,
-         where this bar and the chip bank would leave no room to read. */
-      @media (max-width: 860px) and (min-height: 500px) {
+      /* An exercise taller than the phone scrolls: its buttons stay in view. Not on short screens (landscape,
+         or a small phone with its browser bars), where this bar would cover the chips on arrival. */
+      @media (max-width: 860px) and (min-height: 700px) {
         .exercise .ex-actions { position: sticky; bottom: -12px; z-index: 2; padding-block: 8px; background: var(--bg); }
         .exercise .slot, .exercise .field { scroll-margin-bottom: 120px; }
       }
@@ -833,6 +839,8 @@
     const width = svg.viewBox.baseVal?.width;
     if (!width) return;
     const fig = svg.parentElement;
+    // Two drawings of one diagram: the style sheet picks by screen width, so neither needs zooming.
+    if ($(':scope > svg.diagram-wide', fig)) { fig.classList.add('two-layouts'); return; }
     fig.style.setProperty('--vw', width + 'px');
     if (width <= 420) { fig.classList.add('narrow'); return; }
     const btn = document.createElement('button');
@@ -862,7 +870,7 @@
   // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
   const plainText = node => {
     const copy = node.cloneNode(true);
-    $$('.copy-btn, .zoom-btn', copy).forEach(b => b.remove());
+    $$('.copy-btn, .zoom-btn, svg.diagram-wide', copy).forEach(b => b.remove());  // the wide drawing repeats the tall one
     $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
     return copy.textContent.trim();
   };

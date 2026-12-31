@@ -75,6 +75,7 @@ description: >-
   ```
   **Phones** (the material is often read on a 375 px screen):
   - **Diagrams are vertical**: `viewBox` width ≤ 360, steps stacked top to bottom, `font-size` ≥ 13 in viewBox units, short labels. A wider one shrinks until unreadable and needs a tap to enlarge; use one only when the layout truly requires it.
+  - **Two drawings** when a diagram reads clearly better left to right on a computer (flows, timelines, cycles): put both in one `<figure class="diagram">`, `<svg class="diagram-tall">` (the vertical one, always) and `<svg class="diagram-wide" viewBox="0 0 720 …">`. The guide shows the wide one above 700 px. Keep the same labels and give ids (markers) different names in each. Not for diagrams that already read well vertically.
   - **Code**: keep lines ≤ 50 characters where the language allows; longer ones wrap on phones and lose their alignment.
   - **Tables**: one `<thead>` row, no `colspan`/`rowspan`, short cells, ≤ 4 columns. Each row becomes a block titled by its first cell, so put the item's name there.
   - **Practice**: ≤ 5 short chips per exercise; the chip bank stays pinned while scrolling.

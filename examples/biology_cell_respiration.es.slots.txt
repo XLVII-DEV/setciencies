@@ -17,18 +17,31 @@
   <h2 id="h-stages">Tres etapas y dónde ocurre cada una</h2>
   <p>La localización sale en todos los exámenes de biología: las células eucariotas separan la glucólisis, en el citosol, de la oxidación mitocondrial para que el oxígeno pueda impulsar el gradiente de protones final.</p>
   <figure class="diagram">
-    <svg viewBox="0 0 620 100" width="100%" role="img" aria-label="Tres etapas de la respiración celular">
-      <rect x="4" y="18" width="176" height="64" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
-      <text x="92" y="45" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">1. GLUCÓLISIS</text>
-      <text x="92" y="65" text-anchor="middle" font-size="11" style="fill:var(--ink-muted)">Citosol · 2 ATP + 2 NADH</text>
-      <line x1="180" y1="50" x2="218" y2="50" style="stroke:var(--border-strong);stroke-width:1.5" />
-      <rect x="218" y="18" width="184" height="64" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
-      <text x="310" y="45" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent)">2. CICLO DE KREBS</text>
-      <text x="310" y="65" text-anchor="middle" font-size="11" style="fill:var(--ink)">Matriz · 2 ATP + NADH/FADH₂</text>
-      <line x1="402" y1="50" x2="438" y2="50" style="stroke:var(--border-strong);stroke-width:1.5" />
-      <rect x="438" y="18" width="178" height="64" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
-      <text x="527" y="45" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ok)">3. FOSF. OXIDATIVA</text>
-      <text x="527" y="65" text-anchor="middle" font-size="11" style="fill:var(--ink)">Membrana interna · ~28 ATP</text>
+    <svg class="diagram-tall" viewBox="0 0 320 272" width="100%" role="img" aria-label="Tres etapas de la respiración celular">
+      <rect x="40" y="4" width="240" height="64" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="160" y="31" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ink)">1. GLUCÓLISIS</text>
+      <text x="160" y="51" text-anchor="middle" font-size="13" style="fill:var(--ink-muted)">Citosol · 2 ATP + 2 NADH</text>
+      <line x1="160" y1="68" x2="160" y2="104" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="40" y="104" width="240" height="64" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
+      <text x="160" y="131" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--accent)">2. CICLO DE KREBS</text>
+      <text x="160" y="151" text-anchor="middle" font-size="13" style="fill:var(--ink)">Matriz · 2 ATP + NADH/FADH₂</text>
+      <line x1="160" y1="168" x2="160" y2="204" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="40" y="204" width="240" height="64" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
+      <text x="160" y="231" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ok)">3. FOSF. OXIDATIVA</text>
+      <text x="160" y="251" text-anchor="middle" font-size="13" style="fill:var(--ink)">Membrana interna · ~28 ATP</text>
+    </svg>
+    <svg class="diagram-wide" viewBox="0 0 720 80" width="100%" role="img" aria-label="Tres etapas de la respiración celular">
+      <rect x="4" y="8" width="216" height="64" rx="8" style="fill:var(--surface-low);stroke:var(--border-strong)" />
+      <text x="112" y="35" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ink)">1. GLUCÓLISIS</text>
+      <text x="112" y="55" text-anchor="middle" font-size="13" style="fill:var(--ink-muted)">Citosol · 2 ATP + 2 NADH</text>
+      <line x1="220" y1="40" x2="252" y2="40" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="252" y="8" width="216" height="64" rx="8" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5" />
+      <text x="360" y="35" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--accent)">2. CICLO DE KREBS</text>
+      <text x="360" y="55" text-anchor="middle" font-size="13" style="fill:var(--ink)">Matriz · 2 ATP + NADH/FADH₂</text>
+      <line x1="468" y1="40" x2="500" y2="40" style="stroke:var(--border-strong);stroke-width:1.5" />
+      <rect x="500" y="8" width="216" height="64" rx="8" style="fill:var(--surface);stroke:var(--ok);stroke-width:1.5" />
+      <text x="608" y="35" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ok)">3. FOSF. OXIDATIVA</text>
+      <text x="608" y="55" text-anchor="middle" font-size="13" style="fill:var(--ink)">Membrana interna · ~28 ATP</text>
     </svg>
     <figcaption>Solo la glucólisis ocurre fuera de la mitocondria y no necesita nada de O₂.</figcaption>
   </figure>

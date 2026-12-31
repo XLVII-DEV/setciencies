@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MYSDWX/Z+89u5xm0dljnEDX1/fNC+W7qBcS5dhlGROI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8QIK8yBPN8w+mNnLn+Hoqx0GCcMEGwB2WFpbUORLjo8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Activitats · Transaccions ACID i concurrència</title>
   <style>
     :root {
@@ -247,6 +247,8 @@
       .paged .sidebar { height: 100dvh; }
       .paged .main-col { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 0 12px 12px 0; }
       body.paged.sidebar-collapsed .main-col { padding-left: 12px; }
+      .paged .content-wrap { position: relative; }
+      .turn-ghost { position: absolute; overflow: hidden; pointer-events: none; }
       .paged .content-wrap, body.paged.sidebar-collapsed .content-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0; max-width: none; min-height: 0; margin: 0; padding: 0; background: var(--bg); border-radius: 20px; overflow: clip; }
       /* It only scrolls when a single block is taller than the window. */
       .stage { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 28px max(20px, (100% - 820px) / 2) 8px; }
@@ -298,7 +300,7 @@
       .solutions-panel[hidden] { display: none !important; }
       html, body { background: #ffffff !important; color: #111111 !important; font-size: 13px; line-height: 1.45; }
       .content-wrap { max-width: 100%; padding: 0; gap: 12px; }
-      .stage { display: contents; }
+      .stage { display: contents; transform: none !important; }
       .sheet-body { display: grid; gap: 12px; }
       .card { border: 1px solid #cccccc !important; background: #ffffff !important; padding: 14px 16px; }
       .activity, .sol-item, figure.diagram, .callout { break-inside: avoid; }
@@ -886,13 +888,57 @@ RETURNING balance;</code></pre>
     if (i < 0 && keep) i = steps.findIndex(s => s.root === keep.root);
     showSheet(i < 0 ? at : i);
   };
+  // Turning a sheet, as in the study guides: a picture of the old one leaves while the new one arrives from the other
+  // side. The copy lives in a shadow root, so it looks the same but the page never finds it (no twin ids or buttons).
+  let ghost = null, looks = null, turnedAt = -1000;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const clearTurn = () => { ghost?.remove(); ghost = null; };
+  const contents = (tag, from) => {
+    const node = document.createElement(tag);
+    [...from.attributes].forEach(a => node.setAttribute(a.name, a.value));
+    node.style.setProperty('display', 'contents', 'important');
+    return node;
+  };
+  const copySheet = () => {
+    clearTurn();
+    if (calm.matches || !stage.animate) return null;
+    try {
+      if (!looks) { looks = new CSSStyleSheet(); looks.replaceSync($$('style').map(n => n.textContent).join('\n')); }
+      const veil = el('div', { className: 'turn-ghost no-print', 'aria-hidden': 'true' });
+      veil.inert = true;
+      const root = veil.attachShadow({ mode: 'open' });
+      root.adoptedStyleSheets = [looks];
+      const page = contents('html', document.documentElement), body = contents('body', document.body), wrap = contents('div', main);
+      const copy = stage.cloneNode(true);
+      copy.style.cssText = 'height: 100%; box-sizing: border-box;';
+      wrap.append(copy); body.append(wrap); page.append(body); root.append(page);
+      Object.assign(veil.style, { top: stage.offsetTop + 'px', left: stage.offsetLeft + 'px', width: stage.offsetWidth + 'px', height: stage.offsetHeight + 'px' });
+      return { veil, copy, scrolled: stage.scrollTop };
+    } catch (e) { return null; /* older browser: only the new sheet moves */ }
+  };
+  const slide = (old, dir, quick) => {
+    if (calm.matches || !stage.animate) return;
+    const away = sign => ({ transform: `translateX(calc(${sign * 100}% + ${sign * 28}px))` });
+    // Turning one page after another, each one is shorter but still seen.
+    const opts = { duration: quick ? 280 : 500, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' };
+    if (old) {
+      ghost = old.veil;
+      main.append(old.veil);
+      old.copy.scrollTop = old.scrolled;
+      old.veil.animate([{ transform: 'none' }, away(-dir)], { ...opts, fill: 'both' });
+      setTimeout(() => { if (ghost === old.veil) clearTurn(); }, opts.duration + 40);  // a timer: it also runs when no frame is drawn
+    }
+    stage.animate([away(dir), { transform: 'none' }], opts);
+  };
   const go = (i, record = true) => {
     if (i < 0 || i >= steps.length || i === at) return;
     const dir = Math.sign(i - at);
+    const old = copySheet();
     showSheet(i);
     const root = steps[at].root;
     if (record) try { history.replaceState(null, '', '#' + (root.id || 'activitats')); } catch (e) {}
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sheetBody.animate?.([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    slide(old, dir, performance.now() - turnedAt < 500);
+    turnedAt = performance.now();
   };
   const locate = hash => {
     const id = hash.slice(1);

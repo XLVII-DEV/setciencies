@@ -338,7 +338,7 @@
     $('#exA .reset-ex').click();
     const rules = rs => [...rs].flatMap(r => [r, ...(r.cssRules ? rules(r.cssRules) : [])]);
     out.exerciseButtonsStickOnPhones = rules([...document.styleSheets].flatMap(s => [...s.cssRules])).some(r =>
-      r.media?.mediaText.includes('min-height: 500px') && [...r.cssRules].some(c => c.selectorText === '.exercise .ex-actions' && c.style.position === 'sticky'));
+      r.media?.mediaText.includes('min-height: 700px') && [...r.cssRules].some(c => c.selectorText === '.exercise .ex-actions' && c.style.position === 'sticky'));
     const under = i => $(`#cap${i}`).textContent.replace('Idea:', '').trim();
     out.capitalsUnderLabels = [0, 1, 2, 3, 4].map(under).join('|') === 'Cómodo primero|start crea|pH bajo|¿Por qué?|Apretar las baquetas.'
       && under(5) === 'Un  dentro de la frase.' && under(6) === 'Frase.  Tras un punto.';

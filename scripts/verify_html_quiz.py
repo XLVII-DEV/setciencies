@@ -451,6 +451,13 @@ def _audit_document_baseline(raw_html: str, required_ids: Tuple[str, ...]) -> Tu
     errors.extend(csp_err)
     warnings.extend(csp_warn)
 
+    for figure in re.findall(r"<figure\b.*?</figure>", raw_html, flags=re.DOTALL | re.IGNORECASE):
+        if "diagram-wide" in figure and "diagram-tall" not in figure:
+            errors.append(
+                "Diagram with a wide drawing and no tall one: phones would show nothing. "
+                "→ AI Fix: add <svg class=\"diagram-tall\" viewBox=\"0 0 320 …\"> to the same <figure>."
+            )
+
     for idx, svg_body in enumerate(re.findall(r"<svg\b.*?</svg>", raw_html, flags=re.DOTALL | re.IGNORECASE), start=1):
         bad_color = re.search(
             r'(?:fill|stroke)\s*[:=]\s*["\']?\s*(#000(?:000)?|#111(?:111)?|#1f2421|black)\b',
