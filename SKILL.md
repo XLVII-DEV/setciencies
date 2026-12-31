@@ -37,12 +37,17 @@ description: >-
 
 ### Step 1 · Edit Mode vs New Document Mode (Guide vs Activities)
 - **Updating an existing guide or activities HTML** built with this skill — never re-read or rewrite the whole file:
+  - *Change one card, activity or question*: list the ids, read only the one you need, edit it and put it back:
+    `python3 scripts/build_guide.py --outline "<File.html>"`
+    `python3 scripts/build_guide.py --extract "<File.html>" --card <id> -o "<temp>/card.html"` (or `--question <id> -o "<temp>/q.json"`)
+    `python3 scripts/build_guide.py --guide "<File.html>" --patch-card <id> "<temp>/card.html"` (or `--patch-quiz <id> "<temp>/q.json"`)
+    A card keeps its id. A question keeps the student's saved answer while its id stays: give it a new `id` if it now asks something else.
   - *Add questions (Study Guide)*: write only the new ones (fresh unique `id`s) to a JSON file and run
     `python3 scripts/build_guide.py --guide "<Guide.html>" --append-quiz "<temp>/new_q.json"`.
   - *Replace one slot* (e.g. `theory`, `cheat-sheet`, or `activities`): write just that slot's body and run
     `python3 scripts/build_guide.py --guide "<File.html>" --patch-slot <slot> "<temp>/patch.html"`.
-  Both are repeatable, rebalance letters (guides), re-verify and overwrite only on `[PASS]` (`-o` to save elsewhere; add `--min-questions`/`--sources` as in Step 3).
-  For edits inside a slot, extract the editable slots instead of reading the full compiled HTML:
+  All `--guide` edits are repeatable, re-verify and overwrite only on `[PASS]` (`-o` to save elsewhere; add `--min-questions`/`--sources` as in Step 3).
+  `--append-quiz` and `--patch-slot` also rebalance letters. For other edits inside a slot (e.g. one exercise), extract the editable slots instead of reading the full compiled HTML:
   ```bash
   python3 scripts/build_guide.py --extract "<Existing_File.html>" -o "<temp>/content.slots.txt"
   ```

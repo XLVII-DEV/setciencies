@@ -25,7 +25,7 @@ import tempfile
 import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE = SKILL_DIR / "assets" / "template.html"
@@ -1059,7 +1059,118 @@ def extract_slots_from_html(html_path: Path, out_path: Path, quiet: bool = False
         print(f"Extracted slots to: {out_path} ({len(quiz)} questions)")
 
 
-def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[Path], out_slots: Path) -> str:
+class _SectionSpans(HTMLParser):
+    """Character span of every <section id=...>. A real parser, so comments and '>' or 'id=' inside
+    attribute values never confuse it. Cards are never nested (the build rejects it)."""
+
+    def __init__(self, body: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.body = body
+        self.line_starts = [0] + [m.end() for m in re.finditer("\n", body)]
+        self.spans: Dict[str, Tuple[int, int]] = {}
+        self._open: List[Tuple[Optional[str], int]] = []
+        self.feed(body)
+        self.close()
+
+    def _offset(self) -> int:
+        line, col = self.getpos()
+        return self.line_starts[line - 1] + col
+
+    def handle_starttag(self, tag: str, attrs: Any) -> None:
+        if tag == "section":
+            self._open.append((dict(attrs).get("id"), self._offset()))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "section" and self._open:
+            sec_id, start = self._open.pop()
+            if sec_id:
+                self.spans[sec_id] = (start, self.body.index(">", self._offset()) + 1)
+
+
+def _card_slot(slots: Dict[str, str]) -> str:
+    return "activities" if detect_slots_mode(slots) == "activities" else "teoria"
+
+
+def _find_card(slots: Dict[str, str], card_id: str) -> Tuple[str, int, int]:
+    key = _card_slot(slots)
+    spans = _SectionSpans(slots[key]).spans
+    if card_id not in spans:
+        raise SystemExit(f"No card with id '{card_id}'. → AI Fix: use one of: {', '.join(spans) or '(none)'}.")
+    return (key, *spans[card_id])
+
+
+def _find_question(quiz: List[Dict[str, Any]], qid: str) -> int:
+    for i, q in enumerate(quiz):
+        if q.get("id") == qid:
+            return i
+    raise SystemExit(f"No question with id '{qid}'. → AI Fix: run --outline to list the ids.")
+
+
+def _slots_of(html_path: Path) -> Dict[str, str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "content.slots.txt"
+        extract_slots_from_html(html_path, path, quiet=True)
+        return parse_slots(_read_text_or_exit(path))
+
+
+def outline(html_path: Path) -> str:
+    """One line per card and question, so an edit can target an id without reading the whole file."""
+    slots = _slots_of(html_path)
+    body = slots[_card_slot(slots)]
+    titles = dict(_section_entries(body))
+    lines = [f"card {i}  ({end - start} chars)  {titles.get(i, '')}" for i, (start, end) in
+             sorted(_SectionSpans(body).spans.items(), key=lambda item: item[1])]
+    if detect_slots_mode(slots) == "guide":
+        for q in _parse_json_slot(slots["quiz"], "quiz"):
+            text = str(q.get("q", ""))
+            lines.append(f"question {q.get('id')}  L{q.get('level')}  {text[:70]}{'…' if len(text) > 70 else ''}")
+    return "\n".join(lines)
+
+
+def extract_part(html_path: Path, card_id: Optional[str], question_id: Optional[str]) -> str:
+    slots = _slots_of(html_path)
+    if card_id is not None:
+        key, start, end = _find_card(slots, card_id)
+        return slots[key][start:end]
+    if detect_slots_mode(slots) == "activities":
+        raise SystemExit("--question cannot be used on an Activities HTML file.")
+    quiz = _parse_json_slot(slots["quiz"], "quiz")
+    return json.dumps(quiz[_find_question(quiz, question_id)], ensure_ascii=False, indent=2)
+
+
+def _replace_card(slots: Dict[str, str], card_id: str, file: Path) -> None:
+    key, start, end = _find_card(slots, card_id)
+    new = _read_text_or_exit(file).strip()
+    if re.search(r"<!--\s*@slot\b", new):
+        raise SystemExit(f"--patch-card: {file} contains an @slot marker. → AI Fix: give only the <section>.")
+    if _SectionSpans(new).spans != {card_id: (0, len(new))}:
+        raise SystemExit(f"--patch-card: {file} must hold exactly one <section id=\"{card_id}\">…</section>. "
+                         "→ AI Fix: keep the same id and nothing outside the section.")
+    slots[key] = slots[key][:start] + new + slots[key][end:]
+
+
+def _replace_question(quiz: List[Dict[str, Any]], qid: str, file: Path) -> None:
+    """Swap one question in place. Its correct option takes the old one's position, so the letter
+    spread holds without rebalancing (which could move options that students' saved answers point to)."""
+    index = _find_question(quiz, qid)
+    new = _parse_json_slot(_read_text_or_exit(file), f"--patch-quiz {file.name}")
+    if isinstance(new, list) and len(new) == 1:
+        new = new[0]
+    if not isinstance(new, dict):
+        raise SystemExit(f"--patch-quiz: {file} must hold one question object. → AI Fix: give a single {{…}}.")
+    new.setdefault("id", qid)
+    validate_quiz([new])
+    if any(q.get("id") == new["id"] for i, q in enumerate(quiz) if i != index):
+        raise SystemExit(f"--patch-quiz: id '{new['id']}' is already used by another question. → AI Fix: use a unique id.")
+    opts, cur = new["options"], new["correct"]
+    target = min(quiz[index]["correct"], len(opts) - 1)
+    opts[cur], opts[target] = opts[target], opts[cur]
+    new["correct"] = target
+    quiz[index] = new
+
+
+def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[Path], out_slots: Path,
+                      cards: Optional[List[List[str]]] = None, questions: Optional[List[List[str]]] = None) -> str:
     """Edit a compiled guide or activities HTML without rewriting all slots."""
     extract_slots_from_html(guide, out_slots, quiet=True)
     slots = parse_slots(_read_text_or_exit(out_slots))
@@ -1076,6 +1187,17 @@ def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[P
             raise SystemExit(f"--patch-slot: {file} contains an @slot marker. → AI Fix: give only the slot body.")
         slots[key] = new
         done.append(f"{name} replaced")
+    for card_id, file in cards or []:
+        _replace_card(slots, card_id, Path(file))
+        done.append(f"card {card_id} replaced")
+    if questions:
+        if mode == "activities":
+            raise SystemExit("--patch-quiz cannot be used on an Activities HTML file.")
+        quiz = _parse_json_slot(slots["quiz"], "quiz")
+        for qid, file in questions:
+            _replace_question(quiz, qid, Path(file))
+            done.append(f"question {qid} replaced")
+        slots["quiz"] = json.dumps(quiz, ensure_ascii=False, indent=2)
     if append_quiz:
         if mode == "activities":
             raise SystemExit("--append-quiz cannot be used on an Activities HTML file.")
@@ -1119,6 +1241,14 @@ def main() -> None:
                         help="With --guide: replace one whole slot with FILE's content (repeatable)")
     parser.add_argument("--append-quiz", type=Path, action="append", metavar="JSON_FILE",
                         help="With --guide: append the questions in JSON_FILE (array or single object) to the quiz (repeatable)")
+    parser.add_argument("--patch-card", nargs=2, action="append", metavar=("ID", "FILE"),
+                        help="With --guide: replace one theory card or activity <section> (repeatable)")
+    parser.add_argument("--patch-quiz", nargs=2, action="append", metavar=("ID", "FILE"),
+                        help="With --guide: replace one question with the JSON object in FILE (repeatable)")
+    parser.add_argument("--outline", type=Path, metavar="HTML_FILE", help="List card and question ids of a compiled file")
+    part = parser.add_mutually_exclusive_group()
+    part.add_argument("--card", metavar="ID", help="With --extract: only that card (stdout unless -o)")
+    part.add_argument("--question", metavar="ID", help="With --extract: only that question (stdout unless -o)")
     parser.add_argument("--min-questions", type=int, default=12, help="Minimum global question count (default: 12)")
     parser.add_argument("--min-per-level", type=int, default=None, help="Minimum per level 1/2/3 (default: max(1, min_questions // 3))")
     parser.add_argument("--sources", type=Path, nargs="+", metavar="PATH",
@@ -1128,24 +1258,44 @@ def main() -> None:
                         help="Keep authored correct-option positions (default: auto-balance A/B/C/D)")
     args = parser.parse_args()
 
+    if args.outline:
+        print(outline(args.outline))
+        return
+
+    if args.card is not None or args.question is not None:
+        if not args.extract:
+            parser.error("--card and --question need --extract <compiled file.html>.")
+        text = extract_part(args.extract, args.card, args.question)
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text + "\n", encoding="utf-8", newline="\n")
+            print(f"Extracted to: {args.out}")
+        else:
+            print(text)
+        return
+
     if args.extract:
         if not args.out:
             parser.error("--extract needs -o <file.slots.txt>.")
         extract_slots_from_html(args.extract, args.out)
         return
 
-    if (args.patch_slot or args.append_quiz) and not args.guide:
-        parser.error("--patch-slot and --append-quiz need --guide <compiled guide.html>.")
+    edits = (args.patch_slot, args.patch_card, args.patch_quiz, args.append_quiz)
+    if any(edits) and not args.guide:
+        parser.error("--patch-slot, --patch-card, --patch-quiz and --append-quiz need --guide <compiled guide.html>.")
     patch_dir = None
     if args.guide:
         if args.content:
             parser.error("Use either a slots file or --guide, not both.")
+        if not any(edits):
+            parser.error("--guide needs at least one --patch-slot, --patch-card, --patch-quiz or --append-quiz.")
+        # Targeted edits alone must not rearrange other questions' options
         if not (args.patch_slot or args.append_quiz):
-            parser.error("--guide needs at least one --patch-slot or --append-quiz.")
+            args.no_balance = True
         args.out = args.out or args.guide
         patch_dir = tempfile.TemporaryDirectory()
         args.content = Path(patch_dir.name) / "patched.slots.txt"
-        print(f"Patching {args.guide.name}: {patch_guide_slots(args.guide, args.patch_slot, args.append_quiz, args.content)}", flush=True)
+        print(f"Patching {args.guide.name}: {patch_guide_slots(args.guide, args.patch_slot, args.append_quiz, args.content, args.patch_card, args.patch_quiz)}", flush=True)
 
     if not args.content:
         parser.error("Provide either a content slots file, --extract <file.html> or --guide <file.html>.")

@@ -860,6 +860,106 @@ class PatchAndAppend(unittest.TestCase):  # M3
                          [(q["id"], q["options"], q["correct"]) for q in before])
 
 
+class CardAndQuestionEdit(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.guide = self.tmp / "g.html"
+        builder.build(EXAMPLE, self.guide, quiet=True)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _run(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(SKILL_DIR / "scripts" / "build_guide.py"), *args],
+                              capture_output=True, text=True, encoding="utf-8")
+
+    def _file(self, name: str, text: str) -> str:
+        path = self.tmp / name
+        path.write_text(text, encoding="utf-8")
+        return str(path)
+
+    def _quiz(self) -> list:
+        return json.loads(re.search(r'id="quiz-data"[^>]*>(.*?)</script>', self.guide.read_text(encoding="utf-8"), re.S).group(1))
+
+    def _part(self, flag: str, ident: str) -> str:
+        res = self._run("--extract", str(self.guide), flag, ident)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return res.stdout.strip()
+
+    def _patch(self, *args: str) -> subprocess.CompletedProcess:
+        return self._run("--guide", str(self.guide), *args)
+
+    def test_outline_lists_cards_and_questions(self) -> None:
+        res = self._run("--outline", str(self.guide))
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("card t-isolation", res.stdout)
+        self.assertIn("question n1_q1  L1", res.stdout)
+
+    def test_unchanged_round_trip_is_identical(self) -> None:
+        before = self.guide.read_bytes()
+        res = self._patch("--patch-card", "t-isolation", self._file("c.html", self._part("--card", "t-isolation")),
+                          "--patch-quiz", "n1_q1", self._file("q.json", self._part("--question", "n1_q1")))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertEqual(self.guide.read_bytes(), before)
+
+    def test_patch_card_changes_only_that_card(self) -> None:
+        other = [i for i in builder._SectionSpans(builder._slots_of(self.guide)["teoria"]).spans if i != "t-isolation"]
+        kept = [self._part("--card", i) for i in other]
+        new = self._part("--card", "t-isolation").replace("</h2>", " (revised)</h2>", 1)
+        res = self._patch("--patch-card", "t-isolation", self._file("c.html", new))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertEqual(self._part("--card", "t-isolation"), new)
+        self.assertEqual([self._part("--card", i) for i in other], kept)
+
+    def test_patch_quiz_keeps_position_and_other_questions(self) -> None:
+        before = self._quiz()
+        new = {**before[0], "q": "Which command persists every pending change?", "correct": 0,
+               "options": ["COMMIT", "ROLLBACK", "SAVEPOINT", "RELEASE"]}
+        del new["id"]
+        new.pop("quote", None)
+        res = self._patch("--patch-quiz", before[0]["id"], self._file("q.json", json.dumps(new)))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        after = self._quiz()
+        self.assertEqual(after[1:], before[1:])
+        self.assertEqual(after[0]["id"], before[0]["id"])
+        self.assertEqual(after[0]["correct"], before[0]["correct"])
+        self.assertEqual(after[0]["options"][after[0]["correct"]], "COMMIT")
+
+    def test_bad_edits_leave_guide_untouched(self) -> None:
+        before = self.guide.read_bytes()
+        card = self._part("--card", "t-isolation")
+        question = self._part("--question", "n1_q1")
+        for args in (
+            ("--patch-card", "t-nope", self._file("a.html", card)),
+            ("--patch-card", "t-isolation", self._file("b.html", card.replace('id="t-isolation"', 'id="t-other"'))),
+            ("--patch-card", "t-isolation", self._file("c.html", card + "<p>outside</p>")),
+            ("--patch-card", "t-isolation", self._file("d.html", card + card)),
+            ("--patch-quiz", "nope", self._file("e.json", question)),
+            ("--patch-quiz", "n1_q1", self._file("f.json", question.replace('"n1_q1"', json.dumps(self._quiz()[1]["id"])))),
+            ("--patch-quiz", "n1_q1", self._file("g.json", "[]")),
+        ):
+            with self.subTest(args=args[:2]):
+                self.assertNotEqual(self._patch(*args).returncode, 0)
+                self.assertEqual(self.guide.read_bytes(), before)
+
+    def test_section_spans_ignore_comments_and_attribute_text(self) -> None:
+        body = '<!-- <section id="no"> -->\n<section data-quote="a > b id=\'x\'" id="yes"><p>à</p></section>'
+        spans = builder._SectionSpans(body).spans
+        self.assertEqual(list(spans), ["yes"])
+        start, end = spans["yes"]
+        self.assertTrue(body[start:end].startswith("<section data-quote") and body[start:end].endswith("</section>"))
+
+    def test_activity_card_can_be_patched(self) -> None:
+        self.guide = self.tmp / "acts.html"
+        builder.build(SKILL_DIR / "examples" / "cs_acid_activities.slots.txt", self.guide, quiet=True)
+        first = next(iter(builder._SectionSpans(builder._slots_of(self.guide)["activities"]).spans))
+        new = self._part("--card", first).replace("</h2>", " (revised)</h2>", 1)
+        res = self._patch("--patch-card", first, self._file("a.html", new))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertEqual(self._part("--card", first), new)
+
+
 class QuizTheoryRef(unittest.TestCase):  # M2
     def _audit(self, ref: str) -> list:
         slots = builder.parse_slots(EXAMPLE.read_text(encoding="utf-8"))
