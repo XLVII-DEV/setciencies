@@ -265,11 +265,15 @@
     out.flashCardsAreClean = !!$('.flash-card pre') && !$('.flash-card .copy-btn') && $$('#oralPre').length === 1;
     press('1');
     const seen = [];
+    let figures = 0, zoomButtons = 0;  // the engine's zoom button stays on the page, never in a card cloned from it
+    const lookAtCard = () => { figures += $$('.flash-card figure.diagram').length; zoomButtons += $$('.flash-card .zoom-btn').length; };
     for (let i = 0; i < total - 2; i++) {
       seen.push(front());
       $('.flash-actions .btn').click();
+      lookAtCard();
       press('2');
     }
+    out.flashcardsHaveNoZoomButton = $$('figure.diagram .zoom-btn').length > 0 && figures > 0 && zoomButtons === 0;
     out.flashReviewedComesBack = !seen.includes(f2) && front() === f2 && flashSaved() === total - 1;
     $('.flash-actions .btn').click();
     press('2');
@@ -290,6 +294,15 @@
     HTMLAnchorElement.prototype.click = realClick;
     const tsv = await new Response(blob).text();
     out.ankiFormulaAlttext = tsv.includes('Half?\tIt is 1/2.\t');
+    out.ankiHasNoButtonText = !!UI.zoomIn && !tsv.includes(UI.zoomIn);
+
+    const labels = $$('#phoneTable tbody td, #phoneTable tfoot td').map(td => td.getAttribute('data-label'));
+    out.tableLabelsReadFormulas = labels.join() === 'Case,1/2,,Case,1/2,';
+    out.tableNoEmptyLabels = !$$('#phoneTable td').some(td => td.getAttribute('data-label') === '');
+    const deep = rules => [...rules].flatMap(r => [r, ...(r.cssRules ? deep(r.cssRules) : [])]);  // media rules nest
+    const stacking = deep([...document.styleSheets].flatMap(s => [...s.cssRules])).filter(r => r.media
+      && [...r.cssRules].some(c => c.selectorText?.startsWith('.stacks.labels')));
+    out.tablesStackOnlyOnPhones = stacking.length === 1 && stacking[0].media.mediaText.includes('600px');
 
     // C9 · the 10 s warning is announced even if the clock jumps past exactly 10 (throttled background tab)
     const realNow = Date.now;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KKDGrQlbZmssgaXSVfZRz/9MHnhSVhpFeWiKG8trM/0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-neLSsFf91bhx8ZoY+qPgMU9KQ0G1ZWvZoc+InDtDb7U='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Transaccions i garanties ACID</title>
   <style>
     :root {
@@ -635,15 +635,15 @@
         .summary-strip { grid-template-columns: 1fr; }
         .exam-report { padding: 22px 20px; }
         #xuleta table:not(.stacks) td { min-width: 150px; }
-        .stacks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-        .stacks, .stacks tbody { display: block; }
-        .stacks tr { display: block; padding: 20px 0; border-top: 1px solid var(--border); }
-        .stacks tr:first-child { padding-top: 4px; border-top: 0; }
-        .stacks td { display: block; padding: 0; border: 0; }
-        .stacks td:first-child { margin-bottom: 8px; font-size: 18px; font-weight: 700; }
-        .stacks td:first-child code { padding-left: 0; background: none; font-size: 1em; }
-        .stacks td:nth-child(n + 3) { margin-top: 8px; color: var(--ink-muted); }
-        .stacks td:nth-child(n + 3)::before { content: attr(data-label) ": "; color: var(--ink); font-weight: 600; }
+        .stacks:not(.labels) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .stacks:not(.labels), .stacks:not(.labels) tbody { display: block; }
+        .stacks:not(.labels) tr { display: block; padding: 20px 0; border-top: 1px solid var(--border); }
+        .stacks:not(.labels) tr:first-child { padding-top: 4px; border-top: 0; }
+        .stacks:not(.labels) td { display: block; padding: 0; border: 0; }
+        .stacks:not(.labels) td:first-child { margin-bottom: 8px; font-size: 18px; font-weight: 700; }
+        .stacks:not(.labels) td:first-child code { padding-left: 0; background: none; font-size: 1em; }
+        .stacks:not(.labels) td:nth-child(n + 3) { margin-top: 8px; color: var(--ink-muted); }
+        .stacks:not(.labels) td:nth-child(n + 3)::before { content: attr(data-label) ": "; color: var(--ink); font-weight: 600; }
       }
 
       /* Phones: nothing wider than the sheet, text starts at the top, the chips stay in reach. */
@@ -652,11 +652,25 @@
         .stage:not(.measuring) > .page.on:not(.page-home) { margin-block: 0 auto; }
         pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; }
         .pre-wrap pre { padding: 48px var(--hang) 18px; }
-        .chip-bank { position: sticky; top: -24px; z-index: 2; max-height: 30dvh; overflow-y: auto; padding-block: 8px; background: var(--bg); }
+        .chip-bank { position: sticky; top: -24px; z-index: 2; max-height: 30dvh; overflow-y: auto; padding: 8px 5px; margin-inline: -5px; background: var(--bg); }
+        .slot, .field { scroll-margin-top: calc(30dvh + 12px); }
         .chip { min-height: 44px; }
         .copy-btn { height: 40px; top: 6px; right: 6px; }
-        .stacks tbody th { display: block; padding: 0; border: 0; text-align: left; }
-        .stacks.labels td:nth-child(2)::before { content: attr(data-label) ": "; font-weight: 600; }
+      }
+      /* Theory tables compare columns, so they only stack where they cannot fit: phones, not tablets. */
+      @media screen and (max-width: 600px) {
+        .stacks.labels thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .stacks.labels, .stacks.labels tbody { display: block; }
+        .stacks.labels tr { display: block; padding: 20px 0; border-top: 1px solid var(--border); }
+        .stacks.labels tr:first-child { padding-top: 4px; border-top: 0; }
+        .stacks.labels td { display: block; padding: 0; border: 0; }
+        .stacks.labels td:first-child { margin-bottom: 8px; font-size: 18px; font-weight: 700; }
+        .stacks.labels td:first-child code { padding-left: 0; background: none; font-size: 1em; }
+        .stacks.labels td:nth-child(n + 3) { margin-top: 8px; color: var(--ink-muted); }
+        .stacks.labels td[data-label]:nth-child(n + 3)::before { content: attr(data-label) ": "; color: var(--ink); font-weight: 600; }
+        .stacks.labels tfoot { display: block; }
+        .stacks.labels tbody th, .stacks.labels tfoot th { display: block; padding: 0; border: 0; text-align: left; }
+        .stacks.labels td[data-label]:nth-child(2)::before { content: attr(data-label) ": "; font-weight: 600; }
       }
       /* No keyboard, no keyboard shortcuts. */
       @media (hover: none) and (pointer: coarse) { .kbd-help { display: none; } }
@@ -1149,6 +1163,7 @@ COMMIT;</code></pre>
   // Text of a node with each formula replaced by its alttext: textContent would turn a fraction 1/2 into "12"
   const plainText = node => {
     const copy = node.cloneNode(true);
+    $$('.copy-btn, .zoom-btn', copy).forEach(b => b.remove());
     $$('math[alttext]', copy).forEach(m => m.replaceWith(m.getAttribute('alttext')));
     return copy.textContent.trim();
   };
@@ -1483,7 +1498,7 @@ COMMIT;</code></pre>
   const flashKnown = new Set(Array.isArray(initial.flashKnown) ? initial.flashKnown : []);
   const contentOf = node => {
     const copy = node.cloneNode(true);
-    $$('.copy-btn', copy).forEach(b => b.remove());  // a clone has no listener
+    $$('.copy-btn, .zoom-btn', copy).forEach(b => b.remove());  // a clone has no listener
     $$('[id]', copy).forEach(n => n.removeAttribute('id'));
     return [...copy.childNodes];
   };
@@ -1871,9 +1886,9 @@ COMMIT;</code></pre>
   // Theory tables stack too, naming every value; merged cells would get the wrong names, so those keep scrolling.
   $$('#xuleta table, section.card table').forEach(t => {
     const theory = !t.closest('#xuleta');
-    if (theory && (t.querySelector('[colspan], [rowspan]') || $$('thead tr', t).length !== 1)) return;
-    const heads = $$('thead th', t).map(th => th.textContent.trim());
-    if (heads.length) { t.classList.add('stacks'); t.classList.toggle('labels', theory); $$('tbody tr', t).forEach(tr => [...tr.cells].forEach((c, i) => { c.dataset.label = heads[i] || ''; })); }
+    if (theory && (t.querySelector('[colspan], [rowspan], thead math:not([alttext])') || $$('thead tr', t).length !== 1)) return;
+    const heads = $$('thead th', t).map(plainText);  // textContent would label a fraction 1/2 as "12"
+    if (heads.length) { t.classList.add('stacks'); t.classList.toggle('labels', theory); $$('tbody tr, tfoot tr', t).forEach(tr => [...tr.cells].forEach((c, i) => { if (heads[i]) c.dataset.label = heads[i]; })); }
   });
 
   // Theory: one page per section. Anything loose stays with the card before it (or opens the first one): nothing is lost.
@@ -2156,7 +2171,7 @@ COMMIT;</code></pre>
     let leaf;
     const newLeaf = () => { leaf?.forEach(n => n.classList.add('off')); leaf = []; leaves.push(leaf); };
     // The space under the last block does not count: it is only there to separate it from the next one.
-    const put = n => { managed.add(n); leaf[leaf.length - 1]?.classList.remove('last'); n.classList.remove('off'); n.classList.add('last'); leaf.push(n); n.classList.toggle('first', leaf.length === 1 && leaves.length > 1); };
+    const put = n => { managed.add(n); [leaf[leaf.length - 1], leaf.filter(x => !x.matches('tr, li')).pop()].forEach(x => x?.classList.remove('last')); n.classList.remove('off'); n.classList.add('last'); leaf.push(n); n.classList.toggle('first', leaf.length === 1 && leaves.length > 1); };
     const take = n => { leaf.splice(leaf.indexOf(n), 1); n.classList.add('off'); n.classList.remove('first', 'last'); leaf[leaf.length - 1]?.classList.add('last'); };
     sec.units.flat().forEach(n => { managed.add(n); n.classList.add('off'); });
     const headOnly = (but = null) => { const rest = leaf.filter(n => n !== but); return rest.length > 0 && rest.every(n => n.matches('h1, h2, h3, h4, .eyebrow, .sheet-head, .toc-title, .toc-legend')); };

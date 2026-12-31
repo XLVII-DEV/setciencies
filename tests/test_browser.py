@@ -52,6 +52,14 @@ FIXTURE_EXERCISES = """
 """
 # Content outside the usual cards, and an exercise tied to no topic: the pages must still show all of it
 LOOSE_THEORY = "<p>LOOSE-BEFORE</p>\n"
+# Phone layout: a table with a formula and an empty header, and a wide diagram inside an oral check
+PHONE_THEORY = (
+    '<table id="phoneTable"><thead><tr><th>Case</th><th><math alttext="1/2"><mfrac><mn>1</mn><mn>2</mn></mfrac></math></th>'
+    '<th></th></tr></thead><tbody><tr><td>a</td><td>b</td><td>c</td></tr></tbody>'
+    '<tfoot><tr><td>sum</td><td>d</td><td>e</td></tr></tfoot></table>'
+    '<details class="oral-check"><summary>Wide?</summary><div class="oral-ans"><figure class="diagram">'
+    '<svg viewBox="0 0 800 100"><rect width="10" height="10" style="fill:var(--ink)"/></svg></figure></div></details>'
+)
 LOOSE_THEORY_END = '<div class="callout">LOOSE-BETWEEN</div>\n'
 LOOSE_PRACTICE = """
 <h3>LOOSE-PRACTICE</h3>
@@ -110,6 +118,8 @@ def _build_fixture(workdir: Path) -> Path:
     src = src.replace('<section class="card" id="t-isolation">', '<section class="card" id="t-isolation">'
                       '<details class="oral-check"><summary>Code?</summary><div class="oral-ans">'
                       '<pre id="oralPre"><code>x</code></pre></div></details>', 1)
+    at = src.index('</section>', src.index('<section class="card" id="t-isolation">'))  # after the card's own content
+    src = src[:at] + PHONE_THEORY + src[at:]
     # Fresh storageKey per run: file:// pages share localStorage, and Block 2 answers now persist
     key = f"browser_test_{uuid.uuid4().hex[:12]}"
     src = src.replace('"storageKey": "study_cs_acid_v1"', f'"storageKey": "{key}"', 1)
@@ -223,6 +233,10 @@ class BrowserRuntime(unittest.TestCase):
         self._check("flashDeckComplete", "flashNoGradeBeforeAnswer", "flashAnswerShownAndFocused", "flashKnownSaved",
                     "flashReviewedComesBack", "flashDone", "flashRestarts", "flashLeavesOnTab", "flashCardsAreClean")
 
+    def test_phone_tables_and_cloned_diagrams(self) -> None:
+        self._check("tableLabelsReadFormulas", "tableNoEmptyLabels", "tablesStackOnlyOnPhones",
+                    "flashcardsHaveNoZoomButton", "ankiHasNoButtonText")
+
     def test_anki_export_keeps_formulas_readable(self) -> None:  # F7
         self._check("ankiFormulaAlttext")
 
@@ -296,6 +310,7 @@ class ActivitiesBrowserRuntime(unittest.TestCase):
             "solutionsClosedWithoutHiddenAttr",
             "approachStartsClosed",
             "approachOpensOnClick",
+            "swipeLeavesScrollersAlone",
         )
 
     def test_activities_status_filter_and_reset(self) -> None:

@@ -39,6 +39,26 @@
     $('summary', hint1).click();
     out.approachOpensOnClick = hint1.open === true;
 
+    // a sideways drag on something that scrolls sideways (an enlarged diagram) never turns the page
+    const stage = $('.stage');
+    const swipe = node => {
+      const at = x => [{ clientX: x, clientY: 100 }];
+      const fire = (type, key, x) => { const e = new Event(type, { bubbles: true }); Object.defineProperty(e, key, { value: at(x) }); node.dispatchEvent(e); };
+      fire('touchstart', 'touches', 300);
+      fire('touchend', 'changedTouches', 100);
+    };
+    const page = () => $('.turn-count').textContent;
+    const wide = document.createElement('div');
+    wide.style.cssText = 'overflow-x:auto;width:100px';
+    wide.innerHTML = '<div style="width:600px;height:10px"></div>';
+    stage.append(wide);
+    const start = page();
+    swipe(wide.firstChild);
+    const afterWide = page();
+    wide.remove();
+    swipe(stage);
+    out.swipeLeavesScrollersAlone = afterWide === start && page() !== start;
+
     $('.status-done', act1).click();
     $('.status-review', act2).click();
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}').activities || {};

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ykJCGDMgD4QnP5e6xzYCxIltY4go7GgZeTAReptqofY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MYSDWX/Z+89u5xm0dljnEDX1/fNC+W7qBcS5dhlGROI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Activitats · Transaccions ACID i concurrència</title>
   <style>
     :root {
@@ -274,6 +274,7 @@
       .stage > .sheet-body { grid-template-columns: minmax(0, 1fr); }
       .stage:not(.measuring) > .sheet-body:not(:has(#inici:not(.off))) { margin-block: 0 auto; }
       h2, p, li, code { overflow-wrap: anywhere; }
+      td code, th code { overflow-wrap: break-word; }  /* "anywhere" would shrink the column and split words */
       pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; }
       .pre-wrap pre { padding-top: 48px; padding-right: 16px; }
       .eyebrow, .pill-label, .act-badge, .src-tag, .sol-tier, .copy-btn { font-size: 13px; }
@@ -918,7 +919,8 @@ RETURNING balance;</code></pre>
     go(at + dir);
   });
   let touch = null;
-  stage.addEventListener('touchstart', e => { touch = e.touches.length === 1 && !e.target.closest('pre, table, math') ? e.touches[0] : null; }, { passive: true });
+  const slides = n => { for (; n && n !== stage; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; return false; };
+  stage.addEventListener('touchstart', e => { touch = e.touches.length === 1 && !e.target.closest('pre, table, math') && !slides(e.target) ? e.touches[0] : null; }, { passive: true });
   stage.addEventListener('touchend', e => {
     if (!touch) return;
     const dx = e.changedTouches[0].clientX - touch.clientX;
