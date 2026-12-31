@@ -13,7 +13,7 @@
 
 <!-- @slot theory -->
 <section class="card" id="t-stages">
-  <div class="eyebrow">Bloc 1 · 01 <span class="src-tag">Font: Campbell cap. 9 §1–3</span></div>
+  <div class="eyebrow">01 <span class="src-tag">Font: Campbell cap. 9 §1–3</span></div>
   <h2 id="h-stages">Tres etapes i on té lloc cadascuna</h2>
   <p>La localització surt a tots els exàmens de biologia: les cèl·lules eucariotes separen la glicòlisi, al citosol, de l'oxidació mitocondrial perquè l'oxigen pugui impulsar el gradient de protons final.</p>
   <figure class="diagram">

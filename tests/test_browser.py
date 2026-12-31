@@ -60,6 +60,11 @@ PHONE_THEORY = (
     '<details class="oral-check"><summary>Wide?</summary><div class="oral-ans"><figure class="diagram">'
     '<svg viewBox="0 0 800 100"><rect width="10" height="10" style="fill:var(--ink)"/></svg></figure></div></details>'
 )
+CAPITALS = ''.join(f'<div class="key-takeaway" id="cap{i}"><strong>Idea:</strong> {text}</div>'
+                   for i, text in enumerate(("cómodo primero", "<code>start</code> crea", "pH bajo", "¿por qué?")))
+CAPITALS += ('<div class="callout trap" id="cap4"><strong>Idea:</strong> apretar las baquetas.</div>'
+             '<p id="cap5">Un <strong>Idea:</strong> dentro de la frase.</p>'
+             '<p id="cap6">Frase. <strong>Idea:</strong> tras un punto.</p>')
 LOOSE_THEORY_END = '<div class="callout">LOOSE-BETWEEN</div>\n'
 LOOSE_PRACTICE = """
 <h3>LOOSE-PRACTICE</h3>
@@ -119,7 +124,7 @@ def _build_fixture(workdir: Path) -> Path:
                       '<details class="oral-check"><summary>Code?</summary><div class="oral-ans">'
                       '<pre id="oralPre"><code>x</code></pre></div></details>', 1)
     at = src.index('</section>', src.index('<section class="card" id="t-isolation">'))  # after the card's own content
-    src = src[:at] + PHONE_THEORY + src[at:]
+    src = src[:at] + PHONE_THEORY + CAPITALS + src[at:]
     # Fresh storageKey per run: file:// pages share localStorage, and Block 2 answers now persist
     key = f"browser_test_{uuid.uuid4().hex[:12]}"
     src = src.replace('"storageKey": "study_cs_acid_v1"', f'"storageKey": "{key}"', 1)
@@ -240,11 +245,61 @@ class BrowserRuntime(unittest.TestCase):
     def test_tall_exercise_keeps_buttons_and_result_in_reach(self) -> None:
         self._check("checkShowsItsResult", "exerciseButtonsStickOnPhones")
 
+    def test_text_under_a_label_starts_with_a_capital(self) -> None:
+        self._check("capitalsUnderLabels")
+
+    def test_index_leaves_out_the_block_prefix(self) -> None:
+        self._check("indexHasNoBlockPrefix", "titlesHaveNoBlockPrefix")
+
+    def test_home_index_lists_the_test_and_the_summary(self) -> None:
+        self._check("indexEndsWithTestAndSummary")
+
     def test_anki_export_keeps_formulas_readable(self) -> None:  # F7
         self._check("ankiFormulaAlttext")
 
     def test_copy_without_clipboard_api(self) -> None:  # R4
         self._check("copyFallbackExecCommand", "copyFallbackSelectsCode")
+
+
+# Is the syllabus title on a sheet with at least one of its rows? Run after the engine has dealt the sheets.
+SYLLABUS_CHECK = """
+const rows = () => [...document.querySelectorAll('.bands > li')].some(n => n.getClientRects().length);
+let result = 'no title';
+for (let n = 0; n < 4 && result === 'no title'; n++) {
+  if (document.querySelector('.toc-title').getClientRects().length) result = rows() ? 'together' : 'stranded';
+  else document.querySelector('.turn-next').click();
+}
+document.body.insertAdjacentHTML('beforeend', `<pre id="__checks">${result}</pre>`);
+"""
+
+
+class SyllabusHeading(unittest.TestCase):
+    """The sheets depend on the real window size, so each size is a new browser run (Chrome only)."""
+
+    @unittest.skipUnless("chrome" in _engines(), "needs headless Chrome/Chromium/Edge")
+    def test_heading_stays_with_its_list_at_any_window_height(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "guide.html"
+            # ten topics: a syllabus long enough to need a second sheet
+            src = (SKILL_DIR / "examples" / "cs_acid_transactions.slots.txt").read_text(encoding="utf-8")
+            extra = "".join(f'<section class="card" id="t-x{i}"><h2>Extra topic {i}</h2><p>Text.</p></section>' for i in range(8))
+            slots = Path(tmp) / "long.slots.txt"
+            slots.write_text(src.replace("<!-- @slot practice -->", extra + "\n<!-- @slot practice -->", 1), encoding="utf-8")
+            builder.build(slots, page, quiet=True)
+            doc = page.read_text(encoding="utf-8")
+            doc = re.sub(r"(script-src 'sha256-[^']+')",
+                         lambda m: f"{m.group(1)} {verifier.csp_script_hash(SYLLABUS_CHECK)}", doc, count=1)
+            page.write_text(doc.replace("</body>", f"<script>{SYLLABUS_CHECK}</script></body>"), encoding="utf-8")
+            for height in SYLLABUS_HEIGHTS:
+                with self.subTest(height=height):
+                    cmd = [_chrome_binary(), "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+                           f"--user-data-dir={Path(tmp) / 'profile'}", f"--window-size=1440,{height}",
+                           "--virtual-time-budget=5000", "--dump-dom", page.as_uri()]
+                    dom = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=180).stdout
+                    self.assertEqual(re.findall(r'<pre id="__checks">(.*?)</pre>', dom)[-1:], ["together"])
+
+
+SYLLABUS_HEIGHTS = (600, 900, 1150, 1250)  # at 600 and from 1150 the list used to start on the next sheet
 
 
 def _build_activities_fixture(workdir: Path) -> Path:

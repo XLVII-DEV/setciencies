@@ -14,7 +14,7 @@
 
 <!-- @slot theory -->
 <section class="card" id="t-lifecycle">
-  <div class="eyebrow">Bloque 1 · 01 <span class="src-tag">Fuente: Clase 3 p.4</span></div>
+  <div class="eyebrow">01 <span class="src-tag">Fuente: Clase 3 p.4</span></div>
   <h2 id="h-lifecycle">Por qué existen las transacciones y cómo se ejecutan</h2>
   <p>Imagina que transfieres 100 € de la cuenta A a la cuenta B: sin una transacción, un corte de luz entre el cargo y el abono hace desaparecer dinero en producción.</p>
   <figure class="diagram">
@@ -61,7 +61,7 @@ COMMIT;</code></pre>
 </section>
 
 <section class="card" id="t-isolation">
-  <div class="eyebrow">Bloque 1 · 02 <span class="src-tag">Fuente: Clase 3 p.9 y Práctica 2</span></div>
+  <div class="eyebrow">02 <span class="src-tag">Fuente: Clase 3 p.9 y Práctica 2</span></div>
   <h2 id="h-isolation">Anomalías de concurrencia y niveles de aislamiento</h2>
   <p>Ejecutar cada transacción estrictamente una tras otra es seguro pero hunde el rendimiento. Los niveles de aislamiento SQL permiten ajustar el equilibrio exacto entre velocidad concurrente y anomalías de lectura.</p>
   <table>

@@ -14,7 +14,7 @@
 
 <!-- @slot theory -->
 <section class="card" id="t-lifecycle">
-  <div class="eyebrow">Bloc 1 · 01 <span class="src-tag">Font: Classe 3 p.4</span></div>
+  <div class="eyebrow">01 <span class="src-tag">Font: Classe 3 p.4</span></div>
   <h2 id="h-lifecycle">Per què existeixen les transaccions i com s'executen</h2>
   <p>Imagina que transfereixes 100 € del compte A al compte B: sense una transacció, un tall de llum entre el càrrec i l'abonament fa desaparèixer diners en producció.</p>
   <figure class="diagram">
@@ -61,7 +61,7 @@ COMMIT;</code></pre>
 </section>
 
 <section class="card" id="t-isolation">
-  <div class="eyebrow">Bloc 1 · 02 <span class="src-tag">Font: Classe 3 p.9 i Pràctica 2</span></div>
+  <div class="eyebrow">02 <span class="src-tag">Font: Classe 3 p.9 i Pràctica 2</span></div>
   <h2 id="h-isolation">Anomalies de concurrència i nivells d'aïllament</h2>
   <p>Executar cada transacció estrictament una darrere l'altra és segur però mata el rendiment. Els nivells d'aïllament SQL permeten ajustar el compromís exacte entre velocitat concurrent i anomalies de lectura.</p>
   <table>

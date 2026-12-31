@@ -8,7 +8,7 @@ description: >-
   study guide, exam prep, quiz, flashcards, cheat-sheet or a set of practice activities
   on a subject, in any language ("guia mestra", "guía de estudio", "activitats",
   "actividades"), even if they do not mention HTML. Also use it first, before searching
-  for the file, to change or extend an existing Study_Guide_*.html or Activities_*.html.
+  for the file, to change or extend an existing study guide or activities HTML, whatever its file name.
   Not for plain Q&A, summaries, raw notes, solving or grading homework, or app UI.
 ---
 
@@ -53,14 +53,14 @@ description: >-
   ```
   (On Windows use `py -3` instead of `python3` in every command.)
   Edit only the needed slots and run Step 3.
-- **Creating a new Activities Sheet (`Activities_<Topic>.html`)**: 3-slot mode (`meta`, `hero`, `activities`), compiled automatically by `build_guide.py` into `assets/activities_template.html`. Read [references/activities-architecture.md](./references/activities-architecture.md) (and optionally [cs_acid_activities.slots.txt](./examples/cs_acid_activities.slots.txt)) for the **Anti-Substitution Rule** (no trivial number/variable swaps), the **5 High-Effort Archetypes**, the collapsible **How to approach it** (`details.approach-hint`), and the click-revealed **Possible solutions** (`Posibles soluciones`) ranked best-to-worst.
-- **Creating a new Study Guide (`Study_Guide_<Topic>.html`)**: the 6-slot cheat-sheet below is enough; do **not** open references or examples by default. Open [references/html-study-architecture.md](./references/html-study-architecture.md) only for `ui` label overrides, reserved ids or exact audit thresholds, and **one** example ([STEM](./examples/cs_acid_transactions.slots.txt) / [sciences](./examples/biology_cell_respiration.slots.txt)) only if a component is still unclear.
+- **Creating a new Activities Sheet (`<Topic> - Activities.html`)**: 3-slot mode (`meta`, `hero`, `activities`), compiled automatically by `build_guide.py` into `assets/activities_template.html`. Read [references/activities-architecture.md](./references/activities-architecture.md) (and optionally [cs_acid_activities.slots.txt](./examples/cs_acid_activities.slots.txt)) for the **Anti-Substitution Rule** (no trivial number/variable swaps), the **5 High-Effort Archetypes**, the collapsible **How to approach it** (`details.approach-hint`), and the click-revealed **Possible solutions** (`Posibles soluciones`) ranked best-to-worst.
+- **Creating a new Study Guide (`<Topic>.html`)**: the 6-slot cheat-sheet below is enough; do **not** open references or examples by default. Open [references/html-study-architecture.md](./references/html-study-architecture.md) only for `ui` label overrides, reserved ids or exact audit thresholds, and **one** example ([STEM](./examples/cs_acid_transactions.slots.txt) / [sciences](./examples/biology_cell_respiration.slots.txt)) only if a component is still unclear.
 
   ```html
   <!-- @slot meta -->   {"lang":"ca","themePreset":"slate-tech","title":"…","topbarMeta":"…","storageKey":"study_x_v1","sidebarFoot":"…"}
   <!-- @slot hero -->   <div class="eyebrow">…</div><h1>…</h1><p>…</p>
                        <div class="summary-strip"><div class="pill-box"><span class="pill-label">…</span><strong>…</strong></div></div>
-  <!-- @slot theory --> <section class="card" id="t-x"><h2 id="h-x">Block 1 · 01 …</h2>
+  <!-- @slot theory --> <section class="card" id="t-x"><h2 id="h-x">01 …</h2>
     <span class="src-tag" data-quote="exact sentence">Source: …</span>  <ol class="step-trace"><li>…</li></ol>  <pre><code>…</code></pre>
     <figure class="diagram"><svg …><text style="fill:var(--ink)">…</text></svg><figcaption>…</figcaption></figure>
     <div class="compare-grid"><div class="compare-box bad"><strong>…</strong>…</div><div class="compare-box good"><strong>…</strong>…</div></div>
@@ -89,7 +89,7 @@ Teach like an extraordinary classroom professor, not a dry encyclopedia. Never d
    - When both a guide and an activities sheet exist in the same folder, add `"companion": "<other file>.html"` to each `meta` so their indexes link to each other.
    - Study guides have a single look (warm paper, one ink per topic) and are read page by page, without scrolling; activity sheets share it (one ink per activity). `themePreset` is still accepted (`warm-serif`, `ink-editorial`, `slate-tech`) but no longer changes the screen colours. Details in the architecture reference.
 2. **`hero`** (HTML): `.eyebrow`, `<h1>`, crisp scope paragraph, and `.summary-strip` with `.pill-box` items.
-3. **`theory`** (HTML — **Block 1**, alias `teoria`): `<section class="card" id="t-...">` with `<h2 id="h-...">` (`Block 1 · 01...`). Follow the **4-Move Card Structure**:
+3. **`theory`** (HTML — **Block 1**, alias `teoria`): `<section class="card" id="t-...">` with `<h2 id="h-...">` (`01 …`: just the number and the title, never "Block 1 ·" in a heading or eyebrow; "Block 1–4" are only the names of the slots here). The home index and the sidebar list the topics and then the test and the final summary: the engine adds those entries, do not write them yourself. Write the text after a bold label ("Common mistake:", "Key takeaway:") starting with a capital. Follow the **4-Move Card Structure**:
    - **Move 1 · Intuition first**: state what real problem this concept solves (1–2 sentences) before introducing formal definitions.
    - **Move 2 · Mechanism & Visual**: show how it works internally via dark-mode-safe `<svg>` (`style="fill:var(--ink)"`), `<ol class="step-trace">` whiteboard traces, or comparison tables.
    - **Move 3 · Worked Example**: walk through concrete input → intermediate state → final output (pulled from real course exercises when available).
@@ -107,13 +107,13 @@ Teach like an extraordinary classroom professor, not a dry encyclopedia. Never d
 Run `build_guide.py` (always writes atomically via a temp file, also with `--no-verify`; injects round-trip markers, and runs `verify_html_quiz.py --strict-guide` — do **not** run `verify_html_quiz.py` separately):
 
 ```bash
-python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/Study_Guide_<Topic>.html" --min-questions 18 --sources "<scratch>/sources"
-# Windows: py -3 scripts\build_guide.py "<content.slots.txt>" -o "<output>\Study_Guide_<Topic>.html" --min-questions 18 --sources "<scratch>\sources"
+python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/<Topic>.html" --min-questions 18 --sources "<scratch>/sources"
+# Windows: py -3 scripts\build_guide.py "<content.slots.txt>" -o "<output>\<Topic>.html" --min-questions 18 --sources "<scratch>\sources"
 ```
 
 - For a **Study Guide**, `--min-questions 18` matches the recommended full guide (drop it for short guides, default `12`). For an **Activities Sheet**, omit `--min-questions` (`build_guide.py` auto-detects `activities` mode and runs `--strict-activities`):
   ```bash
-  python3 scripts/build_guide.py "<activities.slots.txt>" -o "<output>/Activities_<Topic>.html" --sources "<scratch>/sources"
+  python3 scripts/build_guide.py "<activities.slots.txt>" -o "<output>/<Topic> - Activities.html" --sources "<scratch>/sources"
   ```
 
 - **Grounding**: give every question a `"quote"` (and each card's `src-tag` a `data-quote`) copied **literally** from the converted sources (≥ 20 chars; mark omissions with `…`), and add `--sources <scratch>/sources` to the build. It fails if a quote is not in the sources (case, accents, punctuation and OCR line breaks are ignored). This proves the content comes from the material, not that the question interprets it correctly: still re-read each `why` against its quote.
@@ -121,9 +121,9 @@ python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/Study_Guide_<T
 - If verification exits non-zero, follow each `→ AI Fix:` hint, edit `.slots.txt`, and re-run until `[PASS]` (`exit 0`).
 
 ### Step 4 · Deliver
-- **Location & name**: save to the folder the user or workspace rules specify; otherwise next to the source material as `Study_Guide_<Topic>.html` or `Activities_<Topic>.html` (no spaces). Keep `.slots.txt` in a scratch/temp folder unless the user asks to keep it; the compiled HTML already embeds it for `--extract`.
+- **Location & name**: save to the folder the user or workspace rules specify; otherwise next to the source material with a short, readable name: the guide is just the topic (`Fils en Java.html`) and its activities sheet adds the word "Activities" in the guide's language (`Fils en Java - Activitats.html`). No `Study_Guide_` prefix or underscores; never overwrite an unrelated file with the same name. Keep `.slots.txt` in a scratch/temp folder unless the user asks to keep it; the compiled HTML already embeds it for `--extract`.
 - **Spot-check before reporting**: open the file (macOS `open`, Linux `xdg-open`, Windows `start "" file.html`) when a browser is available and confirm dark mode and the interactive controls render. Say explicitly if you could not open it.
 - **Report in 2–3 lines**: output path, question or activity count, preset, and any verifier warnings left unresolved. Do not paste the HTML or the slots into the chat.
 - **Optional complementary follow-up**:
-  - If you just delivered a **Study Guide** (and the user did not already ask for or decline activities in Step 0), ask whether they want an independent **complementary Activities HTML** (`Activities_<Topic>.html`) grounded in the source theory and class exercises to expand practice — and **how many** activities to include.
-  - Conversely, if you just delivered an **Activities HTML** directly (and they did not decline a guide), ask whether they also want a `Study_Guide_<Topic>.html`.
+  - If you just delivered a **Study Guide** (and the user did not already ask for or decline activities in Step 0), ask whether they want an independent **complementary Activities HTML** (`<Topic> - Activities.html`) grounded in the source theory and class exercises to expand practice — and **how many** activities to include.
+  - Conversely, if you just delivered an **Activities HTML** directly (and they did not decline a guide), ask whether they also want the study guide (`<Topic>.html`).

@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -410,6 +411,10 @@ def parse_slots(raw: str) -> Dict[str, str]:
     return slots
 
 
+# "Bloc 1 · 05 Title": in an index the number "05" is enough, so the block prefix is left out there
+_BLOCK_PREFIX_RE = re.compile(r"^(?:block|bloc|bloque|bloco|blocco)\s*\d+\s*[·:.–—-]\s*", re.IGNORECASE)
+
+
 def _section_entries(html_body: str) -> List[Tuple[str, str]]:
     entries: List[Tuple[str, str]] = []
     for sec_m in re.finditer(r'<section\b[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)</section>', html_body, flags=re.DOTALL | re.IGNORECASE):
@@ -417,15 +422,16 @@ def _section_entries(html_body: str) -> List[Tuple[str, str]]:
         h2_m = re.search(r"<h2\b[^>]*>(.*?)</h2>", sec_body, flags=re.DOTALL | re.IGNORECASE)
         if h2_m:
             raw_title = re.sub(r"<[^>]+>", "", h2_m.group(1))
-            entries.append((sec_id, html.unescape(raw_title).strip()))
+            entries.append((sec_id, _BLOCK_PREFIX_RE.sub("", html.unescape(raw_title).strip())))
     if not entries:
         for h2_id, h2_label in re.findall(r'<h2[^>]*\bid=["\']([^"\']+)["\'][^>]*>(.*?)</h2>', html_body, flags=re.DOTALL):
             raw_title = re.sub(r"<[^>]+>", "", h2_label)
-            entries.append((h2_id, html.unescape(raw_title).strip()))
+            entries.append((h2_id, _BLOCK_PREFIX_RE.sub("", html.unescape(raw_title).strip())))
     return entries
 
 
-_COMPANION_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.html")
+# Readable names ("Fils en Java - Activitats.html"), but never a path, a URL scheme or anything that ends the attribute
+_COMPANION_RE = re.compile(r"\w[\w .,()'’·-]*\.html")
 
 
 def companion_item(meta: Dict[str, Any], label: str) -> List[str]:
@@ -436,8 +442,8 @@ def companion_item(meta: Dict[str, Any], label: str) -> List[str]:
         return []
     if not isinstance(name, str) or not _COMPANION_RE.fullmatch(name):
         raise SystemExit(f"Error in @slot meta: companion '{name}' is not a plain file name. → AI Fix: use the name of an "
-                         ".html file in the same folder, e.g. \"Activities_SQL.html\" (letters, digits, _ . -).")
-    return [f'        <li><a class="nav-link" href="{name}" target="_blank" rel="noopener">{html.escape(label)} ↗</a></li>']
+                         ".html file in the same folder, e.g. \"SQL - Activities.html\" (letters, digits, spaces and _ - . , ( ) ' ·).")
+    return [f'        <li><a class="nav-link" href="{urllib.parse.quote(name)}" target="_blank" rel="noopener">{html.escape(label)} ↗</a></li>']
 
 
 def build_nav(teoria: str, ui: Dict[str, str], meta: Dict[str, Any]) -> str:
@@ -1443,8 +1449,9 @@ def _build_and_save(args: argparse.Namespace) -> None:
         os.chmod(tmp_path, mode)
         companion = re.search(r'<a class="nav-link" href="([^"#]+)" target="_blank"', tmp_path.read_text(encoding="utf-8"))
         tmp_path.replace(args.out)
-        if companion and not (args.out.parent / companion.group(1)).exists():
-            print(f"[WARN] meta.companion: {companion.group(1)} is not in {args.out.parent} yet, so its link will not open.",
+        sister = urllib.parse.unquote(companion.group(1)) if companion else None
+        if sister and not (args.out.parent / sister).exists():
+            print(f"[WARN] meta.companion: {sister} is not in {args.out.parent} yet, so its link will not open.",
                   file=sys.stderr)
         kind = "activities" if doc_mode == "activities" else "guide"
         print(f"{f'Saved {kind} (not verified)' if args.no_verify else f'Verified and saved {kind}'}: {args.out}")

@@ -1,6 +1,6 @@
 # Complementary Activities Architecture Reference (`setciencies`)
 
-Standalone **Activities HTML** sheets (`Activities_<Topic>.html`) live in [`assets/activities_template.html`](../assets/activities_template.html) and compile with [`scripts/build_guide.py`](../scripts/build_guide.py). They are completely independent from the Study Guide HTML and exist to **extend practice and build a solid base when class exercises are scarce**.
+Standalone **Activities HTML** sheets (`<Topic> - Activities.html`) live in [`assets/activities_template.html`](../assets/activities_template.html) and compile with [`scripts/build_guide.py`](../scripts/build_guide.py). They are completely independent from the Study Guide HTML and exist to **extend practice and build a solid base when class exercises are scarce**.
 
 ---
 
@@ -97,7 +97,7 @@ Mix archetypes across the requested count instead of repeating one pattern:
 ## 3. Compilation & Verification (`--strict-activities`)
 
 ```bash
-python3 scripts/build_guide.py "<activities.slots.txt>" -o "<output>/Activities_<Topic>.html" --sources "<scratch>/sources"
+python3 scripts/build_guide.py "<activities.slots.txt>" -o "<output>/<Topic> - Activities.html" --sources "<scratch>/sources"
 ```
 
 - `build_guide.py` auto-detects Activities mode from `<!-- @slot activities -->`, validates HTML balance, reserved/duplicate IDs, unique `data-id`, required `.approach-hint` + `.sol-toggle` + `.solutions-panel` (with `hidden`: the build fails otherwise, and the engine starts every panel closed anyway) + `.sol-item` (matched as class names on real tags, not as words in prose), grounds every `<span class="src-tag" data-quote="...">` against `--sources`, pins the engine `<script>` SHA-256 in CSP, and runs `verify_html_quiz.py --strict-activities` atomically.

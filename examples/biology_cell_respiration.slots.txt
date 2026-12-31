@@ -13,7 +13,7 @@
 
 <!-- @slot theory -->
 <section class="card" id="t-stages">
-  <div class="eyebrow">Block 1 · 01 <span class="src-tag">Source: Campbell Ch. 9 §1–3</span></div>
+  <div class="eyebrow">01 <span class="src-tag">Source: Campbell Ch. 9 §1–3</span></div>
   <h2 id="h-stages">Three Stages &amp; Where Each Runs</h2>
   <p>Location matters on every biology exam: eukaryotic cells split glycolysis in the cytosol from mitochondrial oxidation so oxygen can drive the final proton gradient.</p>
   <figure class="diagram">

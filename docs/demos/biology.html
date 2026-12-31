@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QX3TWlaLnba9IgiHww7VkCQGGsHzSra8vNGzqqRORwI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rhDW2k3FTo6eDPuGxzKEimG9ObHgIDP4j9TPFJF6zBI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Study Guide · Cellular Respiration &amp; ATP Yield</title>
   <style>
     :root {
@@ -781,7 +781,7 @@
       <div class="block" id="teoria">
 <!-- @slot-begin:teoria -->
 <section class="card" id="t-stages">
-  <div class="eyebrow">Block 1 · 01 <span class="src-tag">Source: Campbell Ch. 9 §1–3</span></div>
+  <div class="eyebrow">01 <span class="src-tag">Source: Campbell Ch. 9 §1–3</span></div>
   <h2 id="h-stages">Three Stages &amp; Where Each Runs</h2>
   <p>Location matters on every biology exam: eukaryotic cells split glycolysis in the cytosol from mitochondrial oxidation so oxygen can drive the final proton gradient.</p>
   <figure class="diagram">
@@ -1128,6 +1128,23 @@
     return copy.textContent.trim();
   };
 
+  // "Bloc 1 · 05 Title" reads as "05 Title": headings and eyebrows drop the block prefix.
+  $$('h1, h2, h3, .eyebrow').forEach(h => {
+    const text = h.firstChild;
+    if (text?.nodeType === 3) text.data = text.data.replace(/^\s*(?:block|bloc|bloque|bloco|blocco)\s*\d+\s*[·:.–—-]\s*/i, '');
+  });
+
+  // Text that follows a bold label ("Error típico: …", or a label on its own line) starts with a capital.
+  // Only a plain lowercase word: code and terms such as "pH" or "iOS" stay as written.
+  const capital = s => s.replace(/^(\s*[¿¡«“"(]*)(\p{Ll})(?=\p{Ll}*(?![\p{L}\p{N}]))/u, (m, lead, first) => lead + first.toLocaleUpperCase(META.lang));
+  $$('p > strong, li > strong, div > strong').forEach(label => {
+    const text = label.nextSibling, before = label.previousSibling;
+    if (text?.nodeType !== 3) return;
+    // A label opens its block or follows a full stop; anything else is a bold word inside a sentence.
+    if (before && (before.nodeType !== 3 || !/(^|[.!?…])\s*$/.test(before.data))) return;
+    if (label.textContent.trim().endsWith(':') || label.parentElement.matches('.key-takeaway, .compare-box')) text.data = capital(text.data);
+  });
+
   // Button that opens a Block 1 theory card (by id); the pager then offers the way back. null when the card does not exist.
   let openTheory = () => {};  // set by the pages, at the end
   function theoryLink(refId) {
@@ -1370,7 +1387,7 @@
       fb.className = 'feedback ' + (all ? 'good' : 'bad');
       fb.textContent = all
         ? (ex.dataset.ok || UI.allCorrect)
-        : `${ok} / ${fields.length} ${UI.correctCount}` + (ex.dataset.hint ? ` · ${UI.hint}: ${ex.dataset.hint}` : '');
+        : `${ok} / ${fields.length} ${UI.correctCount}` + (ex.dataset.hint ? ` · ${UI.hint}: ${capital(ex.dataset.hint)}` : '');
       remember(all);
     };
     // The result sits under the buttons: bring it into view, scrolling the sheet only (never an embedding page)
@@ -1904,8 +1921,11 @@
     return el('li', {}, el('a', { className: 'band', href: '#' + t.id, 'data-topic': t.hue },
       [el('span', { className: 'band-title', text: t.title }), el('span', { className: 'band-side' }, [row, t.count, icon(ARROW, 'band-arrow')])]));
   });
+  // The home index ends with what comes after the topics: the test and the final summary.
+  const after = [['autoavaluacio', UI.selfTest], ['xuleta', UI.sheetTab]].map(([id, title]) => el('li', {}, el('a', { className: 'band', href: '#' + id },
+    [el('span', { className: 'band-title', text: title }), el('span', { className: 'band-side' }, icon(ARROW, 'band-arrow'))])));
   addPage('inici', UI.start, [$('#inici'), el('p', { className: 'cta-row' }, cta),
-    el('h2', { className: 'toc-title', text: UI.topics }), el('p', { className: 'toc-legend', text: UI.topicsLegend }), el('ol', { className: 'bands' }, bands)], 'home');
+    el('h2', { className: 'toc-title', text: UI.topics }), el('p', { className: 'toc-legend', text: UI.topicsLegend }), el('ol', { className: 'bands' }, [...bands, ...after])], 'home');
 
   // What the author writes between exercises (an intro, a heading, a worked case) travels with the exercise that follows it.
   const lead = new Map();
@@ -2128,6 +2148,7 @@
       : sec('', pane, cardUnits(pane.node.firstElementChild))));
   });
 
+  const HEADINGS = 'h1, h2, h3, h4, .eyebrow, .sheet-head, .toc-title, .toc-legend';
   const PARTS = { TABLE: 'tbody > tr', OL: ':scope > li', UL: ':scope > li', SECTION: ':scope > *' };
   // More than 1px over: with browser zoom (Safari at 125%), rounding alone reads 1px too tall, even for an empty page.
   const tooTall = () => stage.scrollHeight - stage.clientHeight > 1;
@@ -2141,14 +2162,20 @@
     const put = n => { managed.add(n); [leaf[leaf.length - 1], leaf.filter(x => !x.matches('tr, li')).pop()].forEach(x => x?.classList.remove('last')); n.classList.remove('off'); n.classList.add('last'); leaf.push(n); n.classList.toggle('first', leaf.length === 1 && leaves.length > 1); };
     const take = n => { leaf.splice(leaf.indexOf(n), 1); n.classList.add('off'); n.classList.remove('first', 'last'); leaf[leaf.length - 1]?.classList.add('last'); };
     sec.units.flat().forEach(n => { managed.add(n); n.classList.add('off'); });
-    const headOnly = (but = null) => { const rest = leaf.filter(n => n !== but); return rest.length > 0 && rest.every(n => n.matches('h1, h2, h3, h4, .eyebrow, .sheet-head, .toc-title, .toc-legend')); };
+    const headOnly = (but = null) => { const rest = leaf.filter(n => n !== but); return rest.length > 0 && rest.every(n => n.matches(HEADINGS)); };
     const single = n => {
       put(n);
       if (!tooTall()) return;
       const parts = PARTS[n.tagName] ? $$(PARTS[n.tagName], n) : [];
       if (leaf.length > 1 && !(headOnly(n) && parts.length > 1)) {
         take(n);
+        // a heading never stays behind alone: it moves on with what it introduces
+        let from = leaf.length;
+        while (from && leaf[from - 1].matches(HEADINGS)) from--;
+        const heads = from ? leaf.slice(from) : [];
+        heads.forEach(take);
         newLeaf();
+        heads.forEach(put);
         put(n);
         if (!tooTall()) return;
       }
@@ -2183,6 +2210,7 @@
       if (before && unit.length > 2 && used < stage.clientHeight * 0.55) {
         let n = unit.length - 1;
         for (; n > 1; n--) {
+          if (unit[n - 1].matches(HEADINGS)) continue;  // never cut right after a heading
           const head = unit.slice(0, n);
           head.forEach(put);
           if (!tooTall()) break;

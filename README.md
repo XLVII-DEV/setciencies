@@ -157,20 +157,20 @@ Ask for practice activities and you get a standalone sheet with the same look, a
 - *"Use setciencies to turn my Operating Systems PDFs and lab exercises into an interactive study guide (`en`, undergraduate level)."*
 - *"Use setciencies to build an exam prep guide and Anki deck from my Cellular Respiration notes."*
 - *"Use setciencies to write practice activities with hidden solutions on database transactions."*
-- *"Extract the slots from `Study_Guide_SQL.html` and add 6 harder Level III edge-case questions."*
+- *"Extract the slots from `SQL.html` and add 6 harder Level III edge-case questions."*
 
 ### CLI Usage
 
 ```bash
 # Compile either included study guide (Computer Science or Biology)
-python3 scripts/build_guide.py examples/cs_acid_transactions.slots.txt -o Study_Guide_ACID.html --min-questions 12
-python3 scripts/build_guide.py examples/biology_cell_respiration.slots.txt -o Study_Guide_Bio.html --min-questions 12
+python3 scripts/build_guide.py examples/cs_acid_transactions.slots.txt -o ACID.html --min-questions 12
+python3 scripts/build_guide.py examples/biology_cell_respiration.slots.txt -o Biology.html --min-questions 12
 
 # Compile the included activity sheet
-python3 scripts/build_guide.py examples/cs_acid_activities.slots.txt -o Activities_ACID.html
+python3 scripts/build_guide.py examples/cs_acid_activities.slots.txt -o "ACID - Activities.html"
 
 # Extract slots back from a compiled guide for quick edits
-python3 scripts/build_guide.py --extract Study_Guide_ACID.html -o acid.slots.txt
+python3 scripts/build_guide.py --extract ACID.html -o acid.slots.txt
 
 # Run the standalone test suite (Python 3.11+, zero third-party packages)
 python3 -m unittest discover -s tests -v

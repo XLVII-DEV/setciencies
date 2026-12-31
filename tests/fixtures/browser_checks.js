@@ -325,6 +325,14 @@
     const rules = rs => [...rs].flatMap(r => [r, ...(r.cssRules ? rules(r.cssRules) : [])]);
     out.exerciseButtonsStickOnPhones = rules([...document.styleSheets].flatMap(s => [...s.cssRules])).some(r =>
       r.media?.mediaText.includes('min-height: 500px') && [...r.cssRules].some(c => c.selectorText === '.exercise .ex-actions' && c.style.position === 'sticky'));
+    const under = i => $(`#cap${i}`).textContent.replace('Idea:', '').trim();
+    out.capitalsUnderLabels = [0, 1, 2, 3, 4].map(under).join('|') === 'Cómodo primero|start crea|pH bajo|¿Por qué?|Apretar las baquetas.'
+      && under(5) === 'Un  dentro de la frase.' && under(6) === 'Frase.  Tras un punto.';
+
+    out.titlesHaveNoBlockPrefix = !$$('h1, h2, h3, .eyebrow').some(n => /^\s*blo(ck|c|que|co|cco)\s*\d/i.test(n.textContent));
+    out.indexEndsWithTestAndSummary = $$('.bands > li a').slice(-2).map(a => a.getAttribute('href')).join() === '#autoavaluacio,#xuleta';
+    out.indexHasNoBlockPrefix = $$('.band-title, .nav-link.sub').length > 0
+      && !$$('.band-title, .nav-link.sub').some(n => /^\s*blo(ck|c|que|co|cco)\s*\d/i.test(n.textContent));
   } catch (e) {
     out.error = `${e} @ ${e && e.stack}`;
   }

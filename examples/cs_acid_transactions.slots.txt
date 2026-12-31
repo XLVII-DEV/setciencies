@@ -14,7 +14,7 @@
 
 <!-- @slot theory -->
 <section class="card" id="t-lifecycle">
-  <div class="eyebrow">Block 1 · 01 <span class="src-tag">Source: Lecture 3 p.4</span></div>
+  <div class="eyebrow">01 <span class="src-tag">Source: Lecture 3 p.4</span></div>
   <h2 id="h-lifecycle">Why Transactions Exist &amp; How They Execute</h2>
   <p>Imagine transferring $100 from Account A to Account B: without a transaction wrapper, a power cut between the debit and the credit destroys money in production.</p>
   <figure class="diagram">
@@ -61,7 +61,7 @@ COMMIT;</code></pre>
 </section>
 
 <section class="card" id="t-isolation">
-  <div class="eyebrow">Block 1 · 02 <span class="src-tag">Source: Lecture 3 p.9 &amp; Lab 2</span></div>
+  <div class="eyebrow">02 <span class="src-tag">Source: Lecture 3 p.9 &amp; Lab 2</span></div>
   <h2 id="h-isolation">Concurrency Anomalies &amp; Isolation Levels</h2>
   <p>Running every transaction strictly one after another guarantees safety but kills throughput. SQL isolation levels let you tune the exact trade-off between concurrency speed and read anomalies.</p>
   <table>

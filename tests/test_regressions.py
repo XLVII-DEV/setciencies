@@ -599,6 +599,14 @@ class Guardrails(unittest.TestCase):  # P4 / M9
         self.assertIn("&quot;", esc)
 
 
+class IndexLabels(unittest.TestCase):
+    def test_block_prefix_is_left_out(self) -> None:
+        cards = "".join(f'<section id="c{i}"><h2>{t}</h2></section>' for i, t in enumerate(
+            ("Bloc 1 · 05 Parell", "Bloque 1 · 01 Kit", "Block 1 · 02 Locks", "Block 1 · Locks", "Blocs de memòria")))
+        self.assertEqual([label for _, label in builder._section_entries(cards)],
+                         ["05 Parell", "01 Kit", "02 Locks", "Locks", "Blocs de memòria"])
+
+
 class CompanionLink(unittest.TestCase):
     def _build(self, example: str, companion: object, folder: Path) -> subprocess.CompletedProcess:
         src = (SKILL_DIR / "examples" / example).read_text(encoding="utf-8")
@@ -618,8 +626,19 @@ class CompanionLink(unittest.TestCase):
                 (Path(d) / "Other_1.html").write_text("x", encoding="utf-8")
                 self.assertNotIn("is not in", self._build(example, "Other_1.html", Path(d)).stderr)
 
+    def test_readable_names_with_spaces_and_accents(self) -> None:
+        name = "Fils en Java - Activitats pràctiques.html"
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / name).write_text("x", encoding="utf-8")
+            res = self._build("cs_acid_transactions.slots.txt", name, Path(d))
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertNotIn("is not in", res.stderr)
+            self.assertIn('href="Fils%20en%20Java%20-%20Activitats%20pr%C3%A0ctiques.html"',
+                          (Path(d) / "x.html").read_text(encoding="utf-8"))
+
     def test_only_plain_file_names_are_accepted(self) -> None:
-        for bad in ("../x.html", "https://evil.example/x.html", "javascript:x.html", 'a" onclick="x.html', "x.pdf", "", 3):
+        for bad in ("../x.html", "https://evil.example/x.html", "javascript:x.html", 'a" onclick="x.html', "x.pdf", "", 3,
+                    " x.html", ".x.html", "a/b.html", "a\\b.html", "a#b.html", "a?b.html", "a%20b.html", "a\nb.html"):
             with self.subTest(bad=bad), tempfile.TemporaryDirectory() as d:
                 res = self._build("cs_acid_transactions.slots.txt", bad, Path(d))
                 self.assertNotEqual(res.returncode, 0)

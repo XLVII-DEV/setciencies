@@ -13,7 +13,7 @@
 
 <!-- @slot theory -->
 <section class="card" id="t-stages">
-  <div class="eyebrow">Bloque 1 · 01 <span class="src-tag">Fuente: Campbell cap. 9 §1–3</span></div>
+  <div class="eyebrow">01 <span class="src-tag">Fuente: Campbell cap. 9 §1–3</span></div>
   <h2 id="h-stages">Tres etapas y dónde ocurre cada una</h2>
   <p>La localización sale en todos los exámenes de biología: las células eucariotas separan la glucólisis, en el citosol, de la oxidación mitocondrial para que el oxígeno pueda impulsar el gradiente de protones final.</p>
   <figure class="diagram">
