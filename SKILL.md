@@ -9,7 +9,7 @@ description: >-
   on a subject, in any language ("guia mestra", "guía de estudio", "activitats",
   "actividades"), even if they do not mention HTML. Also use it first, before searching
   for the file, to change or extend an existing study guide or activities HTML, whatever its file name.
-  Not for plain Q&A, summaries, raw notes, solving or grading homework, or app UI.
+  Also use it when the user pastes a "SETCIENCIES PROGRESS" report. Not for plain Q&A, summaries, raw notes, solving or grading homework, or app UI.
 ---
 
 # Setciències · Study Guides
@@ -120,9 +120,22 @@ python3 scripts/build_guide.py "<content.slots.txt>" -o "<output>/<Topic>.html" 
 - The build also fails on unbalanced HTML in a slot, ids reserved by the template or repeated across slots, `<!-- @slot` marker comments inside content (the word `@slot` in prose or `<code>` is fine), a `<section>` nested in a card and unsafe `storageKey`; it warns on near-duplicate questions.
 - If verification exits non-zero, follow each `→ AI Fix:` hint, edit `.slots.txt`, and re-run until `[PASS]` (`exit 0`).
 
+### Source fidelity
+A guide that teaches something wrong is worse than none: the student will trust it in the exam.
+- Anything **not** in the student's material (a gap you filled from general knowledge or the web) is tagged as complementary in its `src-tag` and the question's `src`, in the guide's language (`Source: complementary`), with no `quote`.
+- If the material contradicts what you believe is correct, do not silently "fix" it: keep their version and add a `.callout` noting the discrepancy, because their teacher's version is what gets graded.
+
+### Review mode · the user pastes a progress report
+The guide's **Progress for AI** button (quiz page) copies a `=== SETCIENCIES PROGRESS v1 ===` report: score per level, each missed question with the chosen and the correct option, unanswered ids and solved exercises.
+1. Find the misconception behind each miss (the chosen option tells what was confused with what) and group the misses that share a cause. Many unanswered level 3 ids mean the student stopped before the hard part.
+2. Tell the student the diagnosis in one short paragraph.
+3. Build a short review guide with its own `storageKey` (`..._review1`) and file name (`<Topic> - Review.html`, in the guide's language): one card per misconception, explained from a **different angle** (new analogy, diagram or example) with a contrast box for exactly that confusion, and **new** questions (`--min-questions` = as many as you wrote, at least 6). Reuse the original guide's sources; `--extract` gives its slots.
+4. With no misses, say so and offer harder level 3 questions or the next unit instead of a review.
+
 ### Step 4 · Deliver
 - **Location & name**: save to the folder the user or workspace rules specify; otherwise next to the source material with a short, readable name: the guide is just the topic (`Fils en Java.html`) and its activities sheet adds the word "Activities" in the guide's language (`Fils en Java - Activitats.html`). No `Study_Guide_` prefix or underscores; never overwrite an unrelated file with the same name. Keep `.slots.txt` in a scratch/temp folder unless the user asks to keep it; the compiled HTML already embeds it for `--extract`.
 - **Spot-check before reporting**: open the file (macOS `open`, Linux `xdg-open`, Windows `start "" file.html`) when a browser is available and confirm dark mode and the interactive controls render. Say explicitly if you could not open it.
+- **Close the loop**: for a study guide, tell the student that after the quiz they can press **Progress for AI** and paste the result in the chat to get a review of their mistakes.
 - **Report in 2–3 lines**: output path, question or activity count, preset, and any verifier warnings left unresolved. Do not paste the HTML or the slots into the chat.
 - **Optional complementary follow-up**:
   - If you just delivered a **Study Guide** (and the user did not already ask for or decline activities in Step 0), ask whether they want an independent **complementary Activities HTML** (`<Topic> - Activities.html`) grounded in the source theory and class exercises to expand practice — and **how many** activities to include.

@@ -43,6 +43,20 @@
     await open('looseTail');
     out.linkOpensItsSheet = shown($('#looseTail'));
     await open('t-lifecycle/ex');
+    // progress report: copied as plain text, with the chosen and the right option of every miss
+    let copied = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { copied = t; } } });
+    const quiz = JSON.parse($('#quiz-data').textContent);
+    $('#btnExportProgress').click();
+    await next();
+    const missedCount = Number(copied.match(/^missed \((\d+)\):$/m)?.[1]);
+    out.progressReportComplete = copied.startsWith('=== SETCIENCIES PROGRESS v1 ===') && copied.trimEnd().endsWith('=== END PROGRESS ===')
+      && [1, 2, 3].every(l => new RegExp(`^level ${l}: \\d+/\\d+ correct, \\d+/\\d+ answered$`, 'm').test(copied))
+      && missedCount === (copied.match(/^ {4}chose: .+ \| correct: .+$/gm) || []).length
+      && /^unanswered: .+$/m.test(copied) && /^practice exercises solved: \d+\/\d+$/m.test(copied)
+      && $('#exportProgressLabel').textContent === UI.progressCopied;
+    delete navigator.clipboard;
+
     // P1 · the engine runs under script-src 'sha256-…'; an unhashed inline script does not
     out.engineRan = $$('.copy-btn').length > 0 && $$('.ex-actions').length > 0;
     out.unhashedScriptBlocked = document.documentElement.dataset.rogue !== '1';

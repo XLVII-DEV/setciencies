@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rhDW2k3FTo6eDPuGxzKEimG9ObHgIDP4j9TPFJF6zBI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fdO/r7eG+Qp2ySeDwNbbDG/ie2w3IBF6ROMOsGqfl7s='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guía de estudio · Transacciones y garantías ACID</title>
   <style>
     :root {
@@ -916,6 +916,7 @@ COMMIT;</code></pre>
             <button class="btn" type="button" id="btnFlash" aria-pressed="false">Tarjetas</button>
             <button class="btn" type="button" id="btnExportAnki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Anki (.tsv)</span></button>
             <button class="btn" type="button" id="btnOnlyWrong" aria-pressed="false">Repasar solo errores</button>
+            <button class="btn" type="button" id="btnExportProgress" title="Copia un resumen de tus fallos y pégalo en el chat para recibir un repaso dirigido"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M9 13l2 2 4-4"/></svg><span id="exportProgressLabel">Progreso para la IA</span></button>
             <button class="btn" type="button" id="btnResetQuiz">Reiniciar nivel</button>
           </div>
         </div>
@@ -945,7 +946,7 @@ COMMIT;</code></pre>
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "es", "themePreset": "warm-serif", "title": "Guía de estudio · Transacciones y garantías ACID", "topbarMeta": "Informática · Bases de datos · Unidad 3", "companion": "activities.es.html", "storageKey": "study_cs_acid_es_v1", "sidebarFoot": "Ejemplo canónico · Método Maestro Profesor", "ui": {"index": "Índice", "closeIndex": "Cerrar índice", "skipToContent": "Ir al contenido", "filterPlaceholder": "Filtrar secciones (/)...", "noMatches": "Sin coincidencias.", "dark": "Modo oscuro", "light": "Modo claro", "zoomIn": "Ampliar esquema", "zoomOut": "Ajustar a la pantalla", "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoría", "backToActivity": "Volver a la actividad", "resetPractice": "Reiniciar actividades", "resetAll": "Reiniciar todo el progreso", "resetAsk": "¿Reiniciar? No se puede deshacer.", "confirmReset": "Confirmar reinicio", "cancel": "Cancelar", "resetDone": "Progreso reiniciado.", "nothingToReset": "No hay nada que reiniciar.", "start": "Inicio", "theory": "Explicación del profesor", "practice": "Práctica autocompletable", "quiz": "Autoevaluación I · II · III", "sheet": "Resumen final", "practiceEyebrow": "Bloque 2 · Práctica", "practiceTitle": "Actividades autocompletables", "quizEyebrow": "Bloque 3 · Autoevaluación progresiva", "quizTitle": "Test en 3 niveles", "sheetEyebrow": "Bloque 4 · Impresión A4", "sheetTitle": "Resumen final", "level1": "Nivel I · Fundamentos", "level2": "Nivel II · Aplicación", "level3": "Nivel III · Maestría", "onlyWrong": "Repasar solo errores", "reset": "Reiniciar nivel", "examMode": "Modo examen", "submitExam": "Corregir examen", "timeLeft": "Tiempo", "mockExam": "Simulacro completo", "breakdown": "Resultados por nivel y tema", "exportAnki": "Anki (.tsv)", "score": "Nivel", "grade": "Nota", "globalScore": "Global", "toReview": "Por repasar", "noWrong": "Ningún error pendiente en este nivel.", "empty": "No hay preguntas en este nivel.", "allCorrect": "Todo correcto.", "correctCount": "correctas", "hint": "Pista", "flashcards": "Tarjetas", "showAnswer": "Ver respuesta", "flashReview": "Repasar", "flashKnown": "La sé", "flashDone": "Te sabes todas las tarjetas.", "flashRestart": "Empezar de nuevo", "shortcuts": "Atajos de teclado", "keyPick": "Responder la pregunta resaltada", "keyFlash": "Tarjetas: repasar / la sé, con la respuesta a la vista", "keyFilter": "Filtrar secciones", "keyHelp": "Mostrar u ocultar esta ayuda", "theoryTab": "Teoría", "exercisesTab": "Ejercicios", "selfTest": "Autoevaluación", "sheetTab": "Resumen final", "review": "Más práctica", "topics": "Temario", "topicsLegend": "Cada marca es un ejercicio o una pregunta. Se rellena cuando aciertas.", "begin": "Empieza", "continueWith": "Continúa", "takeTest": "Haz la autoevaluación", "printSheet": "Imprime el resumen final", "of": "de", "doneRight": "bien hechos", "topicDone": "Tema completo", "question": "Pregunta", "page": "Página", "prevPage": "Página anterior", "nextPage": "Página siguiente", "prevCard": "Tarjeta anterior", "nextCard": "Tarjeta siguiente", "cardsLeft": "tarjetas pendientes", "closeCards": "Cierra las tarjetas", "keyPage": "Página anterior / siguiente", "keyTab": "Cambiar de nivel, con un nivel seleccionado", "companion": "Actividades complementarias"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "es", "themePreset": "warm-serif", "title": "Guía de estudio · Transacciones y garantías ACID", "topbarMeta": "Informática · Bases de datos · Unidad 3", "companion": "activities.es.html", "storageKey": "study_cs_acid_es_v1", "sidebarFoot": "Ejemplo canónico · Método Maestro Profesor", "ui": {"index": "Índice", "closeIndex": "Cerrar índice", "skipToContent": "Ir al contenido", "filterPlaceholder": "Filtrar secciones (/)...", "noMatches": "Sin coincidencias.", "dark": "Modo oscuro", "light": "Modo claro", "zoomIn": "Ampliar esquema", "zoomOut": "Ajustar a la pantalla", "copy": "Copiar", "copied": "Copiado ✓", "resetEx": "Reiniciar", "goTheory": "Ver teoría", "backToActivity": "Volver a la actividad", "resetPractice": "Reiniciar actividades", "resetAll": "Reiniciar todo el progreso", "resetAsk": "¿Reiniciar? No se puede deshacer.", "confirmReset": "Confirmar reinicio", "cancel": "Cancelar", "resetDone": "Progreso reiniciado.", "nothingToReset": "No hay nada que reiniciar.", "start": "Inicio", "theory": "Explicación del profesor", "practice": "Práctica autocompletable", "quiz": "Autoevaluación I · II · III", "sheet": "Resumen final", "practiceEyebrow": "Bloque 2 · Práctica", "practiceTitle": "Actividades autocompletables", "quizEyebrow": "Bloque 3 · Autoevaluación progresiva", "quizTitle": "Test en 3 niveles", "sheetEyebrow": "Bloque 4 · Impresión A4", "sheetTitle": "Resumen final", "level1": "Nivel I · Fundamentos", "level2": "Nivel II · Aplicación", "level3": "Nivel III · Maestría", "onlyWrong": "Repasar solo errores", "reset": "Reiniciar nivel", "exportProgress": "Progreso para la IA", "exportProgressHint": "Copia un resumen de tus fallos y pégalo en el chat para recibir un repaso dirigido", "progressCopied": "Copiado: pégalo en el chat ✓", "progressSaved": "Guardado .txt: pégalo en el chat ✓", "examMode": "Modo examen", "submitExam": "Corregir examen", "timeLeft": "Tiempo", "mockExam": "Simulacro completo", "breakdown": "Resultados por nivel y tema", "exportAnki": "Anki (.tsv)", "score": "Nivel", "grade": "Nota", "globalScore": "Global", "toReview": "Por repasar", "noWrong": "Ningún error pendiente en este nivel.", "empty": "No hay preguntas en este nivel.", "allCorrect": "Todo correcto.", "correctCount": "correctas", "hint": "Pista", "flashcards": "Tarjetas", "showAnswer": "Ver respuesta", "flashReview": "Repasar", "flashKnown": "La sé", "flashDone": "Te sabes todas las tarjetas.", "flashRestart": "Empezar de nuevo", "shortcuts": "Atajos de teclado", "keyPick": "Responder la pregunta resaltada", "keyFlash": "Tarjetas: repasar / la sé, con la respuesta a la vista", "keyFilter": "Filtrar secciones", "keyHelp": "Mostrar u ocultar esta ayuda", "theoryTab": "Teoría", "exercisesTab": "Ejercicios", "selfTest": "Autoevaluación", "sheetTab": "Resumen final", "review": "Más práctica", "topics": "Temario", "topicsLegend": "Cada marca es un ejercicio o una pregunta. Se rellena cuando aciertas.", "begin": "Empieza", "continueWith": "Continúa", "takeTest": "Haz la autoevaluación", "printSheet": "Imprime el resumen final", "of": "de", "doneRight": "bien hechos", "topicDone": "Tema completo", "question": "Pregunta", "page": "Página", "prevPage": "Página anterior", "nextPage": "Página siguiente", "prevCard": "Tarjeta anterior", "nextCard": "Tarjeta siguiente", "cardsLeft": "tarjetas pendientes", "closeCards": "Cierra las tarjetas", "keyPage": "Página anterior / siguiente", "keyTab": "Cambiar de nivel, con un nivel seleccionado", "companion": "Actividades complementarias"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "n1_q1",
@@ -1843,6 +1844,52 @@ COMMIT;</code></pre>
   wireReset('Practice', practiceDirty, resetPractice);
   wireReset('All', () => practiceDirty() || quizDirty(), () => { resetPractice(); resetQuizAll(); });
 
+  // Progress report: plain text the student pastes back into the chat, so the next guide targets their mistakes
+  // (SKILL.md, review mode). The exam hides this button with the other quiz tools, so it gives no answers away.
+  const progressReport = () => {
+    const flat = s => String(s).replace(/\s+/g, ' ').trim();
+    const lines = ['=== SETCIENCIES PROGRESS v1 ===', `guide: ${flat(META.title || '')}`, `storageKey: ${KEY}`,
+      `lang: ${META.lang || ''}`, `date: ${new Date().toISOString().slice(0, 10)}`];
+    [1, 2, 3].forEach(level => {
+      const qs = QUIZ.filter(q => q.level === level);
+      lines.push(`level ${level}: ${qs.filter(q => answered[q.id]?.ok === true).length}/${qs.length} correct, `
+        + `${qs.filter(q => q.id in answered).length}/${qs.length} answered`);
+    });
+    const missed = QUIZ.filter(q => answered[q.id]?.ok === false);
+    lines.push('', `missed (${missed.length}):`);
+    missed.forEach(q => {
+      const picked = q.options[answered[q.id].pickedIdx];
+      lines.push(`- [${q.id} · L${q.level}${q.ref ? ' · ' + q.ref : ''}${q.src ? ' · ' + flat(q.src) : ''}] ${flat(q.q)}`,
+        `    chose: ${picked === undefined ? '(no answer)' : flat(picked)} | correct: ${flat(q.options[q.correct])}`);
+    });
+    const unanswered = QUIZ.filter(q => !(q.id in answered)).map(q => q.id);
+    lines.push('', `unanswered: ${unanswered.join(', ') || 'none'}`,
+      `practice exercises solved: ${exercises.filter(x => practiceState[x.dataset.saveKey]?.done).length}/${exercises.length}`,
+      '=== END PROGRESS ===');
+    return lines.join('\n') + '\n';
+  };
+  let progressTimer = 0;
+  $('#btnExportProgress').addEventListener('click', async () => {
+    const text = progressReport();
+    let said = UI.progressCopied;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {  // no clipboard (some file:// pages): hand over a file instead
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const a = el('a', { href: url, download: `${KEY}_progress.txt` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      said = UI.progressSaved;
+    }
+    const label = $('#exportProgressLabel');
+    label.textContent = said;
+    announce(said);
+    clearTimeout(progressTimer);
+    progressTimer = setTimeout(() => { label.textContent = UI.exportProgress; }, 3000);
+  });
+
   $('#btnExportAnki').addEventListener('click', () => {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();
     const lines = ['#separator:tab', '#html:true', '#tags column:3'];
@@ -2005,7 +2052,7 @@ COMMIT;</code></pre>
   else { rest.classList.add('gone'); main.append(rest); }
 
   // Quiz: level, then how to practise, then the questions; one-off tools go last.
-  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportAnki'), $('#btnResetQuiz')]);
+  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportProgress'), $('#btnExportAnki'), $('#btnResetQuiz')]);
   const examBar = el('div', { className: 'exam-bar' }, [$('#examTimer'), $('#btnSubmitExam')]);
   const quizPips = el('div', { className: 'quiz-pips', role: 'group', 'aria-label': UI.selfTest });
   $('.quiz-actions').append(btnFlash, btnExamMode, btnOnlyWrong);

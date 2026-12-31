@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rhDW2k3FTo6eDPuGxzKEimG9ObHgIDP4j9TPFJF6zBI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fdO/r7eG+Qp2ySeDwNbbDG/ie2w3IBF6ROMOsGqfl7s='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Study Guide · Cellular Respiration &amp; ATP Yield</title>
   <style>
     :root {
@@ -870,6 +870,7 @@
             <button class="btn" type="button" id="btnFlash" aria-pressed="false">Flashcards</button>
             <button class="btn" type="button" id="btnExportAnki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Anki (.tsv)</span></button>
             <button class="btn" type="button" id="btnOnlyWrong" aria-pressed="false">Review mistakes only</button>
+            <button class="btn" type="button" id="btnExportProgress" title="Copy a summary of your mistakes and paste it in the chat to get a targeted review"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M9 13l2 2 4-4"/></svg><span id="exportProgressLabel">Progress for AI</span></button>
             <button class="btn" type="button" id="btnResetQuiz">Reset level</button>
           </div>
         </div>
@@ -899,7 +900,7 @@
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "en", "themePreset": "ink-editorial", "title": "Study Guide · Cellular Respiration & ATP Yield", "topbarMeta": "Biology · Cellular Energetics", "storageKey": "study_bio_respiration_v1", "sidebarFoot": "University Intro · Ink Editorial Preset", "ui": {"index": "Contents", "closeIndex": "Close contents", "skipToContent": "Skip to content", "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.", "dark": "Dark mode", "light": "Light mode", "zoomIn": "Enlarge diagram", "zoomOut": "Fit to screen", "copy": "Copy", "copied": "Copied ✓", "resetEx": "Reset", "goTheory": "Review theory", "backToActivity": "Back to activity", "resetPractice": "Reset activities", "resetAll": "Reset all progress", "resetAsk": "Reset? This cannot be undone.", "confirmReset": "Confirm reset", "cancel": "Cancel", "resetDone": "Progress reset.", "nothingToReset": "Nothing to reset.", "start": "Start", "theory": "Teacher's explanation", "practice": "Fill-in practice", "quiz": "Self-assessment I · II · III", "sheet": "Final summary", "practiceEyebrow": "Block 2 · Practice", "practiceTitle": "Fill-in activities", "quizEyebrow": "Block 3 · Progressive self-assessment", "quizTitle": "3-level quiz", "sheetEyebrow": "Block 4 · A4 print", "sheetTitle": "Final summary", "level1": "Level I · Foundations", "level2": "Level II · Application", "level3": "Level III · Mastery", "onlyWrong": "Review mistakes only", "reset": "Reset level", "examMode": "Exam mode", "submitExam": "Submit exam", "timeLeft": "Time left", "mockExam": "Full mock exam", "breakdown": "Results by level and topic", "exportAnki": "Anki (.tsv)", "score": "Level", "grade": "Score", "globalScore": "Total", "toReview": "To review", "noWrong": "No pending mistakes in this level.", "empty": "No questions in this level.", "allCorrect": "All correct.", "correctCount": "correct", "hint": "Hint", "flashcards": "Flashcards", "showAnswer": "Show answer", "flashReview": "Review again", "flashKnown": "I know it", "flashDone": "You know every card.", "flashRestart": "Start again", "shortcuts": "Keyboard shortcuts", "keyPick": "Answer the highlighted question", "keyFlash": "Flashcards: review again / I know it, once the answer is shown", "keyFilter": "Filter sections", "keyHelp": "Show or hide this help", "theoryTab": "Theory", "exercisesTab": "Exercises", "selfTest": "Self-assessment", "sheetTab": "Final summary", "review": "More practice", "topics": "Topics", "topicsLegend": "Each mark is an exercise or a question. It fills in when you get it right.", "begin": "Start", "continueWith": "Continue", "takeTest": "Take the self-assessment", "printSheet": "Print the final summary", "of": "of", "doneRight": "done right", "topicDone": "Topic complete", "question": "Question", "page": "Page", "prevPage": "Previous page", "nextPage": "Next page", "prevCard": "Previous card", "nextCard": "Next card", "cardsLeft": "cards left", "closeCards": "Close the flashcards", "keyPage": "Previous / next page", "keyTab": "Change level, with a level selected", "companion": "Complementary activities"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "en", "themePreset": "ink-editorial", "title": "Study Guide · Cellular Respiration & ATP Yield", "topbarMeta": "Biology · Cellular Energetics", "storageKey": "study_bio_respiration_v1", "sidebarFoot": "University Intro · Ink Editorial Preset", "ui": {"index": "Contents", "closeIndex": "Close contents", "skipToContent": "Skip to content", "filterPlaceholder": "Filter sections (/)...", "noMatches": "No matches.", "dark": "Dark mode", "light": "Light mode", "zoomIn": "Enlarge diagram", "zoomOut": "Fit to screen", "copy": "Copy", "copied": "Copied ✓", "resetEx": "Reset", "goTheory": "Review theory", "backToActivity": "Back to activity", "resetPractice": "Reset activities", "resetAll": "Reset all progress", "resetAsk": "Reset? This cannot be undone.", "confirmReset": "Confirm reset", "cancel": "Cancel", "resetDone": "Progress reset.", "nothingToReset": "Nothing to reset.", "start": "Start", "theory": "Teacher's explanation", "practice": "Fill-in practice", "quiz": "Self-assessment I · II · III", "sheet": "Final summary", "practiceEyebrow": "Block 2 · Practice", "practiceTitle": "Fill-in activities", "quizEyebrow": "Block 3 · Progressive self-assessment", "quizTitle": "3-level quiz", "sheetEyebrow": "Block 4 · A4 print", "sheetTitle": "Final summary", "level1": "Level I · Foundations", "level2": "Level II · Application", "level3": "Level III · Mastery", "onlyWrong": "Review mistakes only", "reset": "Reset level", "exportProgress": "Progress for AI", "exportProgressHint": "Copy a summary of your mistakes and paste it in the chat to get a targeted review", "progressCopied": "Copied: paste it in the chat ✓", "progressSaved": "Saved as .txt: paste it in the chat ✓", "examMode": "Exam mode", "submitExam": "Submit exam", "timeLeft": "Time left", "mockExam": "Full mock exam", "breakdown": "Results by level and topic", "exportAnki": "Anki (.tsv)", "score": "Level", "grade": "Score", "globalScore": "Total", "toReview": "To review", "noWrong": "No pending mistakes in this level.", "empty": "No questions in this level.", "allCorrect": "All correct.", "correctCount": "correct", "hint": "Hint", "flashcards": "Flashcards", "showAnswer": "Show answer", "flashReview": "Review again", "flashKnown": "I know it", "flashDone": "You know every card.", "flashRestart": "Start again", "shortcuts": "Keyboard shortcuts", "keyPick": "Answer the highlighted question", "keyFlash": "Flashcards: review again / I know it, once the answer is shown", "keyFilter": "Filter sections", "keyHelp": "Show or hide this help", "theoryTab": "Theory", "exercisesTab": "Exercises", "selfTest": "Self-assessment", "sheetTab": "Final summary", "review": "More practice", "topics": "Topics", "topicsLegend": "Each mark is an exercise or a question. It fills in when you get it right.", "begin": "Start", "continueWith": "Continue", "takeTest": "Take the self-assessment", "printSheet": "Print the final summary", "of": "of", "doneRight": "done right", "topicDone": "Topic complete", "question": "Question", "page": "Page", "prevPage": "Previous page", "nextPage": "Next page", "prevCard": "Previous card", "nextCard": "Next card", "cardsLeft": "cards left", "closeCards": "Close the flashcards", "keyPage": "Previous / next page", "keyTab": "Change level, with a level selected", "companion": "Complementary activities"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "bio1_q1",
@@ -1797,6 +1798,52 @@
   wireReset('Practice', practiceDirty, resetPractice);
   wireReset('All', () => practiceDirty() || quizDirty(), () => { resetPractice(); resetQuizAll(); });
 
+  // Progress report: plain text the student pastes back into the chat, so the next guide targets their mistakes
+  // (SKILL.md, review mode). The exam hides this button with the other quiz tools, so it gives no answers away.
+  const progressReport = () => {
+    const flat = s => String(s).replace(/\s+/g, ' ').trim();
+    const lines = ['=== SETCIENCIES PROGRESS v1 ===', `guide: ${flat(META.title || '')}`, `storageKey: ${KEY}`,
+      `lang: ${META.lang || ''}`, `date: ${new Date().toISOString().slice(0, 10)}`];
+    [1, 2, 3].forEach(level => {
+      const qs = QUIZ.filter(q => q.level === level);
+      lines.push(`level ${level}: ${qs.filter(q => answered[q.id]?.ok === true).length}/${qs.length} correct, `
+        + `${qs.filter(q => q.id in answered).length}/${qs.length} answered`);
+    });
+    const missed = QUIZ.filter(q => answered[q.id]?.ok === false);
+    lines.push('', `missed (${missed.length}):`);
+    missed.forEach(q => {
+      const picked = q.options[answered[q.id].pickedIdx];
+      lines.push(`- [${q.id} · L${q.level}${q.ref ? ' · ' + q.ref : ''}${q.src ? ' · ' + flat(q.src) : ''}] ${flat(q.q)}`,
+        `    chose: ${picked === undefined ? '(no answer)' : flat(picked)} | correct: ${flat(q.options[q.correct])}`);
+    });
+    const unanswered = QUIZ.filter(q => !(q.id in answered)).map(q => q.id);
+    lines.push('', `unanswered: ${unanswered.join(', ') || 'none'}`,
+      `practice exercises solved: ${exercises.filter(x => practiceState[x.dataset.saveKey]?.done).length}/${exercises.length}`,
+      '=== END PROGRESS ===');
+    return lines.join('\n') + '\n';
+  };
+  let progressTimer = 0;
+  $('#btnExportProgress').addEventListener('click', async () => {
+    const text = progressReport();
+    let said = UI.progressCopied;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {  // no clipboard (some file:// pages): hand over a file instead
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const a = el('a', { href: url, download: `${KEY}_progress.txt` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      said = UI.progressSaved;
+    }
+    const label = $('#exportProgressLabel');
+    label.textContent = said;
+    announce(said);
+    clearTimeout(progressTimer);
+    progressTimer = setTimeout(() => { label.textContent = UI.exportProgress; }, 3000);
+  });
+
   $('#btnExportAnki').addEventListener('click', () => {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();
     const lines = ['#separator:tab', '#html:true', '#tags column:3'];
@@ -1959,7 +2006,7 @@
   else { rest.classList.add('gone'); main.append(rest); }
 
   // Quiz: level, then how to practise, then the questions; one-off tools go last.
-  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportAnki'), $('#btnResetQuiz')]);
+  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportProgress'), $('#btnExportAnki'), $('#btnResetQuiz')]);
   const examBar = el('div', { className: 'exam-bar' }, [$('#examTimer'), $('#btnSubmitExam')]);
   const quizPips = el('div', { className: 'quiz-pips', role: 'group', 'aria-label': UI.selfTest });
   $('.quiz-actions').append(btnFlash, btnExamMode, btnOnlyWrong);

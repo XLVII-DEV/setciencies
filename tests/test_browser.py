@@ -254,6 +254,9 @@ class BrowserRuntime(unittest.TestCase):
     def test_home_index_lists_the_test_and_the_summary(self) -> None:
         self._check("indexEndsWithTestAndSummary")
 
+    def test_progress_report_is_copied(self) -> None:
+        self._check("progressReportComplete")
+
     def test_anki_export_keeps_formulas_readable(self) -> None:  # F7
         self._check("ankiFormulaAlttext")
 

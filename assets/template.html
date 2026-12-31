@@ -797,6 +797,7 @@
             <button class="btn" type="button" id="btnFlash" aria-pressed="false">{{ui.flashcards}}</button>
             <button class="btn" type="button" id="btnExportAnki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>{{ui.exportAnki}}</span></button>
             <button class="btn" type="button" id="btnOnlyWrong" aria-pressed="false">{{ui.onlyWrong}}</button>
+            <button class="btn" type="button" id="btnExportProgress" title="{{ui.exportProgressHint}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M9 13l2 2 4-4"/></svg><span id="exportProgressLabel">{{ui.exportProgress}}</span></button>
             <button class="btn" type="button" id="btnResetQuiz">{{ui.reset}}</button>
           </div>
         </div>
@@ -1535,6 +1536,52 @@
   wireReset('Practice', practiceDirty, resetPractice);
   wireReset('All', () => practiceDirty() || quizDirty(), () => { resetPractice(); resetQuizAll(); });
 
+  // Progress report: plain text the student pastes back into the chat, so the next guide targets their mistakes
+  // (SKILL.md, review mode). The exam hides this button with the other quiz tools, so it gives no answers away.
+  const progressReport = () => {
+    const flat = s => String(s).replace(/\s+/g, ' ').trim();
+    const lines = ['=== SETCIENCIES PROGRESS v1 ===', `guide: ${flat(META.title || '')}`, `storageKey: ${KEY}`,
+      `lang: ${META.lang || ''}`, `date: ${new Date().toISOString().slice(0, 10)}`];
+    [1, 2, 3].forEach(level => {
+      const qs = QUIZ.filter(q => q.level === level);
+      lines.push(`level ${level}: ${qs.filter(q => answered[q.id]?.ok === true).length}/${qs.length} correct, `
+        + `${qs.filter(q => q.id in answered).length}/${qs.length} answered`);
+    });
+    const missed = QUIZ.filter(q => answered[q.id]?.ok === false);
+    lines.push('', `missed (${missed.length}):`);
+    missed.forEach(q => {
+      const picked = q.options[answered[q.id].pickedIdx];
+      lines.push(`- [${q.id} · L${q.level}${q.ref ? ' · ' + q.ref : ''}${q.src ? ' · ' + flat(q.src) : ''}] ${flat(q.q)}`,
+        `    chose: ${picked === undefined ? '(no answer)' : flat(picked)} | correct: ${flat(q.options[q.correct])}`);
+    });
+    const unanswered = QUIZ.filter(q => !(q.id in answered)).map(q => q.id);
+    lines.push('', `unanswered: ${unanswered.join(', ') || 'none'}`,
+      `practice exercises solved: ${exercises.filter(x => practiceState[x.dataset.saveKey]?.done).length}/${exercises.length}`,
+      '=== END PROGRESS ===');
+    return lines.join('\n') + '\n';
+  };
+  let progressTimer = 0;
+  $('#btnExportProgress').addEventListener('click', async () => {
+    const text = progressReport();
+    let said = UI.progressCopied;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {  // no clipboard (some file:// pages): hand over a file instead
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const a = el('a', { href: url, download: `${KEY}_progress.txt` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      said = UI.progressSaved;
+    }
+    const label = $('#exportProgressLabel');
+    label.textContent = said;
+    announce(said);
+    clearTimeout(progressTimer);
+    progressTimer = setTimeout(() => { label.textContent = UI.exportProgress; }, 3000);
+  });
+
   $('#btnExportAnki').addEventListener('click', () => {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();
     const lines = ['#separator:tab', '#html:true', '#tags column:3'];
@@ -1697,7 +1744,7 @@
   else { rest.classList.add('gone'); main.append(rest); }
 
   // Quiz: level, then how to practise, then the questions; one-off tools go last.
-  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportAnki'), $('#btnResetQuiz')]);
+  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportProgress'), $('#btnExportAnki'), $('#btnResetQuiz')]);
   const examBar = el('div', { className: 'exam-bar' }, [$('#examTimer'), $('#btnSubmitExam')]);
   const quizPips = el('div', { className: 'quiz-pips', role: 'group', 'aria-label': UI.selfTest });
   $('.quiz-actions').append(btnFlash, btnExamMode, btnOnlyWrong);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rhDW2k3FTo6eDPuGxzKEimG9ObHgIDP4j9TPFJF6zBI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fdO/r7eG+Qp2ySeDwNbbDG/ie2w3IBF6ROMOsGqfl7s='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Respiració cel·lular i rendiment d&#x27;ATP</title>
   <style>
     :root {
@@ -870,6 +870,7 @@
             <button class="btn" type="button" id="btnFlash" aria-pressed="false">Targetes</button>
             <button class="btn" type="button" id="btnExportAnki"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Anki (.tsv)</span></button>
             <button class="btn" type="button" id="btnOnlyWrong" aria-pressed="false">Repassar només errors</button>
+            <button class="btn" type="button" id="btnExportProgress" title="Copia un resum dels teus errors i enganxa&#x27;l al xat per rebre un repàs dirigit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M9 13l2 2 4-4"/></svg><span id="exportProgressLabel">Progrés per a la IA</span></button>
             <button class="btn" type="button" id="btnResetQuiz">Reiniciar nivell</button>
           </div>
         </div>
@@ -899,7 +900,7 @@
   </div>
 </div>
 
-<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "ink-editorial", "title": "Guia d'estudi · Respiració cel·lular i rendiment d'ATP", "topbarMeta": "Biologia · Energètica cel·lular", "storageKey": "study_bio_respiration_ca_v1", "sidebarFoot": "Introducció universitària · Preset Ink Editorial", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "zoomIn": "Ampliar l’esquema", "zoomOut": "Ajustar a la pantalla", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Resum final", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Resum final", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista", "flashcards": "Targetes", "showAnswer": "Veure la resposta", "flashReview": "Repassar", "flashKnown": "La sé", "flashDone": "Et saps totes les targetes.", "flashRestart": "Tornar a començar", "shortcuts": "Dreceres de teclat", "keyPick": "Respondre la pregunta ressaltada", "keyFlash": "Targetes: repassar / la sé, amb la resposta a la vista", "keyFilter": "Filtrar seccions", "keyHelp": "Mostrar o amagar aquesta ajuda", "theoryTab": "Teoria", "exercisesTab": "Exercicis", "selfTest": "Autoavaluació", "sheetTab": "Resum final", "review": "Més pràctica", "topics": "Temari", "topicsLegend": "Cada marca és un exercici o una pregunta. S’omple quan l’encertes.", "begin": "Comença", "continueWith": "Continua", "takeTest": "Fes l’autoavaluació", "printSheet": "Imprimeix el resum final", "of": "de", "doneRight": "fets bé", "topicDone": "Tema complet", "question": "Pregunta", "page": "Pàgina", "prevPage": "Pàgina anterior", "nextPage": "Pàgina següent", "prevCard": "Targeta anterior", "nextCard": "Targeta següent", "cardsLeft": "targetes pendents", "closeCards": "Tanca les targetes", "keyPage": "Pàgina anterior / següent", "keyTab": "Canviar de nivell, amb un nivell seleccionat", "companion": "Activitats complementàries"}}</script>
+<script type="application/json" id="guide-meta">{"lang": "ca", "themePreset": "ink-editorial", "title": "Guia d'estudi · Respiració cel·lular i rendiment d'ATP", "topbarMeta": "Biologia · Energètica cel·lular", "storageKey": "study_bio_respiration_ca_v1", "sidebarFoot": "Introducció universitària · Preset Ink Editorial", "ui": {"index": "Índex", "closeIndex": "Tancar índex", "skipToContent": "Ves al contingut", "filterPlaceholder": "Filtrar seccions (/)...", "noMatches": "Cap coincidència.", "dark": "Mode fosc", "light": "Mode clar", "zoomIn": "Ampliar l’esquema", "zoomOut": "Ajustar a la pantalla", "copy": "Copiar", "copied": "Copiat ✓", "resetEx": "Reiniciar", "goTheory": "Veure teoria", "backToActivity": "Tornar a l'activitat", "resetPractice": "Reiniciar activitats", "resetAll": "Reiniciar tot el progrés", "resetAsk": "Reiniciar? No es pot desfer.", "confirmReset": "Confirmar el reinici", "cancel": "Cancel·lar", "resetDone": "Progrés reiniciat.", "nothingToReset": "No hi ha res a reiniciar.", "start": "Inici", "theory": "Explicació del professor", "practice": "Pràctica autocompletable", "quiz": "Autoavaluació I · II · III", "sheet": "Resum final", "practiceEyebrow": "Bloc 2 · Pràctica", "practiceTitle": "Activitats autocompletables", "quizEyebrow": "Bloc 3 · Autoavaluació progressiva", "quizTitle": "Test en 3 nivells", "sheetEyebrow": "Bloc 4 · Impressió A4", "sheetTitle": "Resum final", "level1": "Nivell I · Fonaments", "level2": "Nivell II · Aplicació", "level3": "Nivell III · Mestria", "onlyWrong": "Repassar només errors", "reset": "Reiniciar nivell", "exportProgress": "Progrés per a la IA", "exportProgressHint": "Copia un resum dels teus errors i enganxa'l al xat per rebre un repàs dirigit", "progressCopied": "Copiat: enganxa'l al xat ✓", "progressSaved": "Desat .txt: enganxa'l al xat ✓", "examMode": "Mode examen", "submitExam": "Corregir examen", "timeLeft": "Temps", "mockExam": "Simulacre complet", "breakdown": "Resultats per nivell i tema", "exportAnki": "Anki (.tsv)", "score": "Nivell", "grade": "Nota", "globalScore": "Global", "toReview": "Per repassar", "noWrong": "Cap error pendent en aquest nivell.", "empty": "No hi ha preguntes en aquest nivell.", "allCorrect": "Tot correcte.", "correctCount": "correctes", "hint": "Pista", "flashcards": "Targetes", "showAnswer": "Veure la resposta", "flashReview": "Repassar", "flashKnown": "La sé", "flashDone": "Et saps totes les targetes.", "flashRestart": "Tornar a començar", "shortcuts": "Dreceres de teclat", "keyPick": "Respondre la pregunta ressaltada", "keyFlash": "Targetes: repassar / la sé, amb la resposta a la vista", "keyFilter": "Filtrar seccions", "keyHelp": "Mostrar o amagar aquesta ajuda", "theoryTab": "Teoria", "exercisesTab": "Exercicis", "selfTest": "Autoavaluació", "sheetTab": "Resum final", "review": "Més pràctica", "topics": "Temari", "topicsLegend": "Cada marca és un exercici o una pregunta. S’omple quan l’encertes.", "begin": "Comença", "continueWith": "Continua", "takeTest": "Fes l’autoavaluació", "printSheet": "Imprimeix el resum final", "of": "de", "doneRight": "fets bé", "topicDone": "Tema complet", "question": "Pregunta", "page": "Pàgina", "prevPage": "Pàgina anterior", "nextPage": "Pàgina següent", "prevCard": "Targeta anterior", "nextCard": "Targeta següent", "cardsLeft": "targetes pendents", "closeCards": "Tanca les targetes", "keyPage": "Pàgina anterior / següent", "keyTab": "Canviar de nivell, amb un nivell seleccionat", "companion": "Activitats complementàries"}}</script>
 <script type="application/json" id="quiz-data">[
   {
     "id": "bio1_q1",
@@ -1797,6 +1798,52 @@
   wireReset('Practice', practiceDirty, resetPractice);
   wireReset('All', () => practiceDirty() || quizDirty(), () => { resetPractice(); resetQuizAll(); });
 
+  // Progress report: plain text the student pastes back into the chat, so the next guide targets their mistakes
+  // (SKILL.md, review mode). The exam hides this button with the other quiz tools, so it gives no answers away.
+  const progressReport = () => {
+    const flat = s => String(s).replace(/\s+/g, ' ').trim();
+    const lines = ['=== SETCIENCIES PROGRESS v1 ===', `guide: ${flat(META.title || '')}`, `storageKey: ${KEY}`,
+      `lang: ${META.lang || ''}`, `date: ${new Date().toISOString().slice(0, 10)}`];
+    [1, 2, 3].forEach(level => {
+      const qs = QUIZ.filter(q => q.level === level);
+      lines.push(`level ${level}: ${qs.filter(q => answered[q.id]?.ok === true).length}/${qs.length} correct, `
+        + `${qs.filter(q => q.id in answered).length}/${qs.length} answered`);
+    });
+    const missed = QUIZ.filter(q => answered[q.id]?.ok === false);
+    lines.push('', `missed (${missed.length}):`);
+    missed.forEach(q => {
+      const picked = q.options[answered[q.id].pickedIdx];
+      lines.push(`- [${q.id} · L${q.level}${q.ref ? ' · ' + q.ref : ''}${q.src ? ' · ' + flat(q.src) : ''}] ${flat(q.q)}`,
+        `    chose: ${picked === undefined ? '(no answer)' : flat(picked)} | correct: ${flat(q.options[q.correct])}`);
+    });
+    const unanswered = QUIZ.filter(q => !(q.id in answered)).map(q => q.id);
+    lines.push('', `unanswered: ${unanswered.join(', ') || 'none'}`,
+      `practice exercises solved: ${exercises.filter(x => practiceState[x.dataset.saveKey]?.done).length}/${exercises.length}`,
+      '=== END PROGRESS ===');
+    return lines.join('\n') + '\n';
+  };
+  let progressTimer = 0;
+  $('#btnExportProgress').addEventListener('click', async () => {
+    const text = progressReport();
+    let said = UI.progressCopied;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {  // no clipboard (some file:// pages): hand over a file instead
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const a = el('a', { href: url, download: `${KEY}_progress.txt` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      said = UI.progressSaved;
+    }
+    const label = $('#exportProgressLabel');
+    label.textContent = said;
+    announce(said);
+    clearTimeout(progressTimer);
+    progressTimer = setTimeout(() => { label.textContent = UI.exportProgress; }, 3000);
+  });
+
   $('#btnExportAnki').addEventListener('click', () => {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\t\r\n]+/g, ' ').trim();
     const lines = ['#separator:tab', '#html:true', '#tags column:3'];
@@ -1959,7 +2006,7 @@
   else { rest.classList.add('gone'); main.append(rest); }
 
   // Quiz: level, then how to practise, then the questions; one-off tools go last.
-  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportAnki'), $('#btnResetQuiz')]);
+  const quizTools = el('div', { className: 'quiz-tools' }, [$('#btnExportProgress'), $('#btnExportAnki'), $('#btnResetQuiz')]);
   const examBar = el('div', { className: 'exam-bar' }, [$('#examTimer'), $('#btnSubmitExam')]);
   const quizPips = el('div', { className: 'quiz-pips', role: 'group', 'aria-label': UI.selfTest });
   $('.quiz-actions').append(btnFlash, btnExamMode, btnOnlyWrong);
