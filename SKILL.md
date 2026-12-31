@@ -73,6 +73,12 @@ description: >-
   <!-- @slot quiz -->   [{"id":"n1_q1","level":1,"src":"…","q":"…","options":["…","…","…","…"],"correct":0,"why":"…","ref":"t-x","quote":"exact sentence from the source"}]
   <!-- @slot cheat-sheet --> <table>…</table>  (pure HTML, 1–2 A4 pages)
   ```
+  **Phones** (the material is often read on a 375 px screen):
+  - **Diagrams are vertical**: `viewBox` width ≤ 360, steps stacked top to bottom, `font-size` ≥ 13 in viewBox units, short labels. A wider one shrinks until unreadable and needs a tap to enlarge; use one only when the layout truly requires it.
+  - **Code**: keep lines ≤ 50 characters where the language allows; longer ones wrap on phones and lose their alignment.
+  - **Tables**: one `<thead>` row, no `colspan`/`rowspan`, short cells, ≤ 4 columns. Each row becomes a block titled by its first cell, so put the item's name there.
+  - **Practice**: ≤ 5 short chips per exercise; the chip bank stays pinned while scrolling.
+
   **Formulas**: native MathML with a plain-text `alttext` (screen readers and the Anki export use it): `<math display="block" alttext="S = 1/((1−p)+p/n)"><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mrow>…</mrow></mfrac></math>` (drop `display` for inline). No LaTeX, KaTeX or MathJax: they would show as raw text. The quiz, `<h2>` and `data-*` are plain text: write formulas there with Unicode (`x² ≤ √n`).
   Rules: SVG colours only via `var(--ink|--accent|--border-strong)`; escape code as `&lt;`; no external URLs, `<script>`, `on*=`, `<iframe>`; never reuse template ids (`teoria`, `practica`, `xuleta`, `sidebar`, `quiz-data`…); never nest `<section>` inside a card (use `<div>`).
 
