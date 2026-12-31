@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XJ7BMB2zWlXP9TYQU5TTBmzVHWC7F6KGw+XI6mhU/fk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4+fiQcHJb01P4vet9D/MDG2vqyDOyyRTXXbUiWaQ0wI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Guia d&#x27;estudi · Respiració cel·lular i rendiment d&#x27;ATP</title>
   <style>
     :root {
@@ -1353,6 +1353,22 @@
   const initial = load();
   const wrong = new Set(initial.wrongIds || []);
   const answered = Object.assign({}, initial.answered || {});
+  // Saves keep the picked option's text, so a corrected answer key (or reordered options) re-grades
+  // exactly. A save without it is trusted as is: an index alone cannot tell those two cases apart.
+  const remember = (q, pickedIdx, ok) => ({ pickedIdx, ok, picked: q.options[pickedIdx] });
+  QUIZ.forEach(q => {
+    const a = answered[q.id];
+    if (!a) return;
+    if (a.picked === undefined) {
+      if (a.ok === (a.pickedIdx === q.correct)) a.picked = q.options[a.pickedIdx];
+      return;
+    }
+    const at = q.options.indexOf(a.picked);
+    if (at < 0) return;
+    a.pickedIdx = at;
+    a.ok = at === q.correct;
+    if (a.ok) wrong.delete(q.id); else wrong.add(q.id);
+  });
   const orderCache = new Map();
   let level = 1;  // 1–3, or 0 = full mock exam with every level
   const inLevel = q => level === 0 || q.level === level;
@@ -1458,7 +1474,7 @@
     subset.forEach(q => {
       const pickedIdx = q.id in examPicks ? examPicks[q.id] : -1;
       const ok = pickedIdx === q.correct;
-      answered[q.id] = { pickedIdx, ok };
+      answered[q.id] = remember(q, pickedIdx, ok);
       if (ok) wrong.delete(q.id); else wrong.add(q.id);
     });
     save({ answered, wrongIds: Array.from(wrong) });
@@ -1553,7 +1569,7 @@
             if (opts[i].isCorrect) { bb.classList.add('ok'); if (!bb.textContent.startsWith('✓ ')) bb.textContent = `✓ ${bb.textContent}`; }
           });
           if (!o.isCorrect) { b.classList.add('err'); b.textContent = `✗ ${baseLabel}`; }
-          answered[q.id] = { pickedIdx: o.origIdx, ok: o.isCorrect };
+          answered[q.id] = remember(q, o.origIdx, o.isCorrect);
           if (o.isCorrect) wrong.delete(q.id); else wrong.add(q.id);
           save({ answered, wrongIds: Array.from(wrong) });
           why.hidden = false;

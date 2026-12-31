@@ -912,19 +912,97 @@ class CardAndQuestionEdit(unittest.TestCase):
         self.assertEqual(self._part("--card", "t-isolation"), new)
         self.assertEqual([self._part("--card", i) for i in other], kept)
 
-    def test_patch_quiz_keeps_position_and_other_questions(self) -> None:
+    def _patch_question(self, new: dict, *extra: str) -> subprocess.CompletedProcess:
+        return self._patch("--patch-quiz", "n1_q1", self._file("q.json", json.dumps(new)), *extra)
+
+    def test_new_id_takes_old_position_and_leaves_others(self) -> None:
         before = self._quiz()
-        new = {**before[0], "q": "Which command persists every pending change?", "correct": 0,
+        new = {**before[0], "id": "n1_new", "q": "Which command persists every pending change?", "correct": 0,
                "options": ["COMMIT", "ROLLBACK", "SAVEPOINT", "RELEASE"]}
-        del new["id"]
         new.pop("quote", None)
-        res = self._patch("--patch-quiz", before[0]["id"], self._file("q.json", json.dumps(new)))
+        res = self._patch_question(new)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         after = self._quiz()
         self.assertEqual(after[1:], before[1:])
-        self.assertEqual(after[0]["id"], before[0]["id"])
         self.assertEqual(after[0]["correct"], before[0]["correct"])
         self.assertEqual(after[0]["options"][after[0]["correct"]], "COMMIT")
+
+    def test_same_id_never_moves_options(self) -> None:
+        old = self._quiz()[0]
+        reworded = list(old["options"])
+        wrong = (old["correct"] + 1) % len(reworded)
+        reworded[wrong] += " x"
+        res = self._patch_question({**old, "options": reworded})
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertEqual(self._quiz()[0]["options"], reworded)
+
+        rekeyed = {**self._quiz()[0], "correct": wrong}  # fixing a wrong answer key
+        res = self._patch_question(rekeyed)
+        if res.returncode == 0:
+            self.assertEqual((self._quiz()[0]["options"], self._quiz()[0]["correct"]), (reworded, wrong))
+        else:
+            self.assertIn("new id", res.stdout)
+
+        before = self.guide.read_bytes()
+        res = self._patch_question({**self._quiz()[0], "options": reworded[::-1]})
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("changed position", res.stderr)
+        self.assertEqual(self.guide.read_bytes(), before)
+
+    def test_later_edits_never_move_existing_options(self) -> None:
+        builder.build(EXAMPLE, self.guide, quiet=True, balance=False)
+        before = self._quiz()
+        sheet = builder._slots_of(self.guide)["xuleta"]
+        extra = {"id": "extra_1", "level": 2, "q": "Which command persists every pending change?", "correct": 0,
+                 "options": ["COMMIT", "ROLLBACK", "SAVEPOINT", "RELEASE"], "why": "COMMIT makes changes durable."}
+        res = self._patch("--patch-slot", "cheat-sheet", self._file("s.html", sheet),
+                          "--append-quiz", self._file("x.json", json.dumps(extra)))
+        if res.returncode == 0:
+            self.assertEqual(self._quiz()[:len(before)], before)
+        else:  # an unbalanced guide may still be rejected by the verifier, but never rewritten
+            self.assertEqual(self._quiz(), before)
+        res = self._patch("--patch-slot", "cheat-sheet", self._file("s.html", sheet))
+        self.assertEqual(self._quiz()[:len(before)], before)
+
+    def test_edit_flags_are_never_silently_ignored(self) -> None:
+        card = self._file("c.html", self._part("--card", "t-isolation"))
+        guide, edit = str(self.guide), ("--patch-card", "t-isolation", card)
+        out = str(self.tmp / "never.txt")
+        for args in (
+            ("--outline", guide, "--guide", guide, *edit),
+            ("--extract", guide, "-o", out, *edit),
+            ("--extract", guide, "--card", "t-isolation", "--guide", guide, *edit),
+            ("--outline", guide, "-o", out),
+            ("--guide", guide, *edit, *edit),
+        ):
+            with self.subTest(args=args):
+                self.assertNotEqual(self._run(*args).returncode, 0)
+        self.assertFalse(Path(out).exists())
+
+    def test_malformed_edits_fail_without_traceback(self) -> None:
+        before = self.guide.read_bytes()
+        old = self._quiz()[0]
+        cases = [("--patch-quiz", "n1_q1", self._file(f"{i}.json", json.dumps({**old, **bad}))) for i, bad in enumerate((
+            {"ref": ["x"]}, {"quote": 5}, {"options": [["a"], ["b"], ["c"], ["d"]]}, {"options": [1, 2, 3, 4]}))]
+        cases.append(("--patch-card", "t-isolation", self._file("self.html", '<section class="card" id="t-isolation"/>')))
+        cases.append(("--patch-slot", "quiz", self._file("s.json", "[1]"), "--patch-quiz", "n1_q1",
+                      self._file("ok.json", json.dumps(old))))
+        for args in cases:
+            with self.subTest(args=args[:2]):
+                res = self._patch(*args)
+                self.assertNotEqual(res.returncode, 0)
+                self.assertNotIn("Traceback", res.stderr)
+                self.assertEqual(self.guide.read_bytes(), before)
+
+    def test_short_guide_accepts_targeted_edit(self) -> None:
+        slots = builder.parse_slots(EXAMPLE.read_text(encoding="utf-8"))
+        quiz = json.loads(slots["quiz"])
+        slots["quiz"] = json.dumps([q for level in (1, 2, 3) for q in [x for x in quiz if x["level"] == level][:2]])
+        names = {"teoria": "theory", "practica": "practice", "xuleta": "cheat-sheet"}
+        content = self._file("short.txt", "\n".join(f"<!-- @slot {names.get(k, k)} -->\n{v}" for k, v in slots.items()))
+        builder.build(Path(content), self.guide, quiet=True)
+        res = self._patch("--patch-card", "t-isolation", self._file("c.html", self._part("--card", "t-isolation")))
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
     def test_bad_edits_leave_guide_untouched(self) -> None:
         before = self.guide.read_bytes()

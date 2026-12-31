@@ -123,7 +123,10 @@ def _build_fixture(workdir: Path) -> Path:
     # while pickedIdx points to a wrong option, as if the author reordered the options afterwards
     quiz = json.loads(re.search(r'id="quiz-data"[^>]*>(.*?)</script>', doc, re.S).group(1))
     q = next(q for q in quiz if q.get("level") == 1)
-    saved = {"answered": {q["id"]: {"pickedIdx": (q["correct"] + 1) % len(q["options"]), "ok": True}},
+    # A second question saved with its option text, graded against an older (wrong) key: it must be re-graded
+    q2 = [x for x in quiz if x.get("level") == 1][1]
+    saved = {"answered": {q["id"]: {"pickedIdx": (q["correct"] + 1) % len(q["options"]), "ok": True},
+                          q2["id"]: {"pickedIdx": q2["correct"], "ok": False, "picked": q2["options"][q2["correct"]]}},
              # F4 · exA saved under its data-id; the example's exercise #0 in the old by-position format
              "practice": {"id:ex-a": {"slots": ["alpha"], "inputs": [""], "done": False},
                           "0": {"slots": ["x", "", ""], "inputs": ["", "typed"], "done": False}}}
@@ -186,7 +189,7 @@ class BrowserRuntime(unittest.TestCase):
         self._check("tabsArrowKeys", "mockShowsAllLevels", "mockReportShown")
 
     def test_saved_correct_answer_shows_no_cross(self) -> None:  # C1
-        self._check("savedCorrectShowsNoCross")
+        self._check("savedCorrectShowsNoCross", "correctedKeyRegradesSaved")
 
     def test_typing_is_saved_without_blur(self) -> None:  # C10
         self._check("typingSavedWithoutBlur")

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import copy
 import difflib
 import hashlib
 import html
@@ -480,7 +481,13 @@ def validate_quiz(quiz: Any) -> None:
         if not isinstance(opts, list) or len(opts) < 2:
             errs.append(f"Question {i} ({qid}): 'options' must contain at least 2 options.")
             continue
-        norm_opts = [str(o).strip().lower() for o in opts]
+        if any(not isinstance(o, str) for o in opts):
+            errs.append(f"Question {i} ({qid}): every option must be a string.")
+            continue
+        for field in ("src", "ref", "quote"):
+            if q.get(field) is not None and not isinstance(q[field], str):
+                errs.append(f"Question {i} ({qid}): '{field}' must be a string.")
+        norm_opts = [o.strip().lower() for o in opts]
         if any(not o for o in norm_opts) or len(set(norm_opts)) != len(norm_opts):
             errs.append(f"Question {i} ({qid}): contains empty or duplicate options.")
         if type(q["correct"]) is not int or not 0 <= q["correct"] < len(opts):
@@ -1076,6 +1083,9 @@ class _SectionSpans(HTMLParser):
         line, col = self.getpos()
         return self.line_starts[line - 1] + col
 
+    def handle_startendtag(self, tag: str, attrs: Any) -> None:
+        self.handle_starttag(tag, attrs)  # browsers ignore the "/": <section/> stays open
+
     def handle_starttag(self, tag: str, attrs: Any) -> None:
         if tag == "section":
             self._open.append((dict(attrs).get("id"), self._offset()))
@@ -1097,6 +1107,12 @@ def _find_card(slots: Dict[str, str], card_id: str) -> Tuple[str, int, int]:
     if card_id not in spans:
         raise SystemExit(f"No card with id '{card_id}'. → AI Fix: use one of: {', '.join(spans) or '(none)'}.")
     return (key, *spans[card_id])
+
+
+def _quiz_of(slots: Dict[str, str]) -> List[Dict[str, Any]]:
+    quiz = _parse_json_slot(slots["quiz"], "quiz")
+    validate_quiz(quiz)
+    return quiz
 
 
 def _find_question(quiz: List[Dict[str, Any]], qid: str) -> int:
@@ -1134,7 +1150,7 @@ def extract_part(html_path: Path, card_id: Optional[str], question_id: Optional[
         return slots[key][start:end]
     if detect_slots_mode(slots) == "activities":
         raise SystemExit("--question cannot be used on an Activities HTML file.")
-    quiz = _parse_json_slot(slots["quiz"], "quiz")
+    quiz = _quiz_of(slots)
     return json.dumps(quiz[_find_question(quiz, question_id)], ensure_ascii=False, indent=2)
 
 
@@ -1150,9 +1166,11 @@ def _replace_card(slots: Dict[str, str], card_id: str, file: Path) -> None:
 
 
 def _replace_question(quiz: List[Dict[str, Any]], qid: str, file: Path) -> None:
-    """Swap one question in place. Its correct option takes the old one's position, so the letter
-    spread holds without rebalancing (which could move options that students' saved answers point to)."""
+    """Swap one question in place. Saved answers store (question id, option index):
+    same id = same question, so its options never move; a new id is a new question, whose correct
+    option takes the old one's position to keep the letter spread."""
     index = _find_question(quiz, qid)
+    old = quiz[index]
     new = _parse_json_slot(_read_text_or_exit(file), f"--patch-quiz {file.name}")
     if isinstance(new, list) and len(new) == 1:
         new = new[0]
@@ -1163,20 +1181,53 @@ def _replace_question(quiz: List[Dict[str, Any]], qid: str, file: Path) -> None:
     if any(q.get("id") == new["id"] for i, q in enumerate(quiz) if i != index):
         raise SystemExit(f"--patch-quiz: id '{new['id']}' is already used by another question. → AI Fix: use a unique id.")
     opts, cur = new["options"], new["correct"]
-    target = min(quiz[index]["correct"], len(opts) - 1)
-    opts[cur], opts[target] = opts[target], opts[cur]
-    new["correct"] = target
+    if new["id"] == qid:
+        was = {text: i for i, text in enumerate(old["options"])}
+        if any(was.get(text, i) != i for i, text in enumerate(opts)):
+            raise SystemExit(f"--patch-quiz: options of '{qid}' changed position, so saved answers would point at other "
+                             "options. → AI Fix: keep their order (edit 'correct' instead), or give the question a new id.")
+    else:
+        target = min(old["correct"], len(opts) - 1)
+        opts[cur], opts[target] = opts[target], opts[cur]
+        new["correct"] = target
     quiz[index] = new
 
 
+def _balance_new_questions(quiz: List[Dict[str, Any]], before: List[Dict[str, Any]], patched: set) -> None:
+    """Rebalance only questions this edit wrote. A question that was already there (same id, same option
+    texts) keeps its option order, because students' saved answers store the option index."""
+    old = {q["id"]: q for q in before}
+    balanced = copy.deepcopy(quiz)
+    balance_correct_positions(balanced)
+    for i, q in enumerate(quiz):
+        prev = old.get(q["id"])
+        if q["id"] in patched:
+            continue
+        if prev is None or sorted(prev["options"]) != sorted(q["options"]):
+            quiz[i] = balanced[i]
+        elif prev["options"] != q["options"]:  # a rewritten quiz slot listed them in another order
+            correct = q["options"][q["correct"]]
+            q["options"] = list(prev["options"])
+            q["correct"] = q["options"].index(correct)
+
+
 def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[Path], out_slots: Path,
-                      cards: Optional[List[List[str]]] = None, questions: Optional[List[List[str]]] = None) -> str:
+                      cards: Optional[List[List[str]]] = None, questions: Optional[List[List[str]]] = None,
+                      balance: bool = True) -> str:
     """Edit a compiled guide or activities HTML without rewriting all slots."""
     extract_slots_from_html(guide, out_slots, quiet=True)
     slots = parse_slots(_read_text_or_exit(out_slots))
     mode = detect_slots_mode(slots)
+    before = [] if mode == "activities" else _quiz_of(slots)
+    # B4: two edits of one target would silently drop the first
+    for flag, targets in (("--patch-card", cards), ("--patch-quiz", questions)):
+        ids = [ident for ident, _ in targets or []]
+        twice = sorted({i for i in ids if ids.count(i) > 1})
+        if twice:
+            raise SystemExit(f"{flag}: id given more than once: {', '.join(twice)}. → AI Fix: one file per id.")
     allowed = ACTIVITIES_REQUIRED_SLOTS if mode == "activities" else REQUIRED_SLOTS
     done: List[str] = []
+    placed: set = set()
     for name, file in patches or []:
         key = SLOT_ALIASES.get(name.lower(), name.lower())
         if key not in allowed:
@@ -1193,17 +1244,17 @@ def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[P
     if questions:
         if mode == "activities":
             raise SystemExit("--patch-quiz cannot be used on an Activities HTML file.")
-        quiz = _parse_json_slot(slots["quiz"], "quiz")
+        quiz = _quiz_of(slots)
         for qid, file in questions:
+            index = _find_question(quiz, qid)
             _replace_question(quiz, qid, Path(file))
+            placed.add(quiz[index]["id"])
             done.append(f"question {qid} replaced")
         slots["quiz"] = json.dumps(quiz, ensure_ascii=False, indent=2)
     if append_quiz:
         if mode == "activities":
             raise SystemExit("--append-quiz cannot be used on an Activities HTML file.")
-        quiz = _parse_json_slot(slots["quiz"], "quiz")
-        if not isinstance(quiz, list):
-            raise SystemExit("Error in @slot quiz: must be a JSON array.")
+        quiz = _quiz_of(slots)
         ids = {q.get("id") for q in quiz if isinstance(q, dict)}
         added = 0
         for file in append_quiz:
@@ -1222,6 +1273,10 @@ def patch_guide_slots(guide: Path, patches: List[List[str]], append_quiz: List[P
         out_slots.write_text("\n\n".join(f"<!-- @slot {k} -->\n{slots[k]}" for k in order) + "\n",
                              encoding="utf-8", newline="\n")
         return "; ".join(done) or "no changes"
+    quiz = _quiz_of(slots)
+    if balance:
+        _balance_new_questions(quiz, before, placed)  # --patch-quiz already placed its questions
+        slots["quiz"] = json.dumps(quiz, ensure_ascii=False, indent=2)
     names = {"teoria": "theory", "practica": "practice", "xuleta": "cheat-sheet"}
     order = ["meta", "hero", "teoria", "practica", "quiz", "xuleta"]
     out_slots.write_text("\n\n".join(f"<!-- @slot {names.get(k, k)} -->\n{slots[k]}" for k in order) + "\n",
@@ -1249,7 +1304,8 @@ def main() -> None:
     part = parser.add_mutually_exclusive_group()
     part.add_argument("--card", metavar="ID", help="With --extract: only that card (stdout unless -o)")
     part.add_argument("--question", metavar="ID", help="With --extract: only that question (stdout unless -o)")
-    parser.add_argument("--min-questions", type=int, default=12, help="Minimum global question count (default: 12)")
+    parser.add_argument("--min-questions", type=int, default=None,
+                        help="Minimum global question count (default: 12; with --guide, never more than the guide has)")
     parser.add_argument("--min-per-level", type=int, default=None, help="Minimum per level 1/2/3 (default: max(1, min_questions // 3))")
     parser.add_argument("--sources", type=Path, nargs="+", metavar="PATH",
                         help="Converted source .md/.txt files or folders; every 'quote' must appear in them literally")
@@ -1258,13 +1314,24 @@ def main() -> None:
                         help="Keep authored correct-option positions (default: auto-balance A/B/C/D)")
     args = parser.parse_args()
 
+    # B3: one mode per run, so an edit is never dropped silently
+    modes = [n for n, v in (("a slots file", args.content), ("--extract", args.extract),
+                            ("--outline", args.outline), ("--guide", args.guide)) if v]
+    if len(modes) > 1:
+        parser.error(f"Use only one of {' and '.join(modes)}.")
+    edits = (args.patch_slot, args.patch_card, args.patch_quiz, args.append_quiz)
+    if any(edits) and not args.guide:
+        parser.error("--patch-slot, --patch-card, --patch-quiz and --append-quiz need --guide <compiled guide.html>.")
+    if (args.card is not None or args.question is not None) and not args.extract:
+        parser.error("--card and --question need --extract <compiled file.html>.")
+    if args.outline and args.out:
+        parser.error("--outline prints to stdout; drop -o.")
+
     if args.outline:
         print(outline(args.outline))
         return
 
     if args.card is not None or args.question is not None:
-        if not args.extract:
-            parser.error("--card and --question need --extract <compiled file.html>.")
         text = extract_part(args.extract, args.card, args.question)
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -1280,23 +1347,22 @@ def main() -> None:
         extract_slots_from_html(args.extract, args.out)
         return
 
-    edits = (args.patch_slot, args.patch_card, args.patch_quiz, args.append_quiz)
-    if any(edits) and not args.guide:
-        parser.error("--patch-slot, --patch-card, --patch-quiz and --append-quiz need --guide <compiled guide.html>.")
     patch_dir = None
     if args.guide:
-        if args.content:
-            parser.error("Use either a slots file or --guide, not both.")
         if not any(edits):
             parser.error("--guide needs at least one --patch-slot, --patch-card, --patch-quiz or --append-quiz.")
-        # Targeted edits alone must not rearrange other questions' options
-        if not (args.patch_slot or args.append_quiz):
-            args.no_balance = True
+        if args.min_questions is None:
+            args.min_questions, level_floor = _current_minimums(args.guide)
+            if args.min_per_level is None:
+                args.min_per_level = level_floor
+        balance, args.no_balance = not args.no_balance, True  # balanced in the patch step, never by build()
         args.out = args.out or args.guide
         patch_dir = tempfile.TemporaryDirectory()
         args.content = Path(patch_dir.name) / "patched.slots.txt"
-        print(f"Patching {args.guide.name}: {patch_guide_slots(args.guide, args.patch_slot, args.append_quiz, args.content, args.patch_card, args.patch_quiz)}", flush=True)
+        print(f"Patching {args.guide.name}: {patch_guide_slots(args.guide, args.patch_slot, args.append_quiz, args.content, args.patch_card, args.patch_quiz, balance)}", flush=True)
 
+    if args.min_questions is None:
+        args.min_questions = 12
     if not args.content:
         parser.error("Provide either a content slots file, --extract <file.html> or --guide <file.html>.")
     if not args.out:
@@ -1307,6 +1373,17 @@ def main() -> None:
     finally:
         if patch_dir:
             patch_dir.cleanup()
+
+
+def _current_minimums(guide: Path) -> Tuple[int, Optional[int]]:
+    """An edit must not be rejected for the size the guide already had (short guides)."""
+    slots = _slots_of(guide)
+    if detect_slots_mode(slots) == "activities":
+        return 12, None
+    quiz = _quiz_of(slots)
+    total = min(12, len(quiz))
+    smallest = min(sum(q["level"] == level for q in quiz) for level in (1, 2, 3))
+    return total, max(1, min(total // 3, smallest))
 
 
 def _build_and_save(args: argparse.Namespace) -> None:
@@ -1346,6 +1423,8 @@ def _build_and_save(args: argparse.Namespace) -> None:
             if res.returncode != 0:
                 tmp_path.unlink(missing_ok=True)
                 print(f"[NOT SAVED] Verification failed; {args.out} was not written. Fix the slots and re-run.")
+                if args.patch_quiz:
+                    print("→ AI Fix: if the error is about letter balance, give the question a new id so it is re-placed.")
                 sys.exit(res.returncode)
         # mkstemp creates 0600 files: keep the old guide's mode, or use the normal umask-based one
         if args.out.exists():

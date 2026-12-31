@@ -52,6 +52,8 @@
     const seeded = $('#quizHost .quiz-card');
     out.savedCorrectShowsNoCross = !!seeded && $$('.quiz-opt.err', seeded).length === 0
       && $$('.quiz-opt.ok', seeded).length === 1;
+    // both seeded questions count as right: the second only if its stale ok=false was re-graded
+    out.correctedKeyRegradesSaved = / 2 \/ 2 /.test($('#quizScore').textContent);
 
     // F4 · Block 2 keys: data-id when set, else a hash; old by-position saves migrate once
     const exs = $$('.exercise');
