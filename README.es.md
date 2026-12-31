@@ -1,11 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logo-dark.svg" />
-  <img src="./docs/assets/logo-light.svg" alt="setciències" width="344" />
-</picture>
-
 [English](./README.md) · [Català](./README.ca.md) · **Español**
+
+<img src="./docs/assets/social-preview.png" alt="setciències" width="100%" />
 
 **Dale tus apuntes a tu agente de IA. Recibe un solo archivo HTML con el que estudiar de verdad:**<br/>explicaciones claras, ejercicios, un test de tres niveles, un examen cronometrado y un resumen para imprimir. Funciona sin conexión, en el ordenador o en el móvil.
 

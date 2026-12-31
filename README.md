@@ -1,11 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logo-dark.svg" />
-  <img src="./docs/assets/logo-light.svg" alt="setciències" width="344" />
-</picture>
-
 **English** · [Català](./README.ca.md) · [Español](./README.es.md)
+
+<img src="./docs/assets/social-preview.png" alt="setciències: study one page at a time. Your notes, turned into a calm study guide that works offline." width="100%" />
 
 **Give your AI agent your notes. Get back one HTML file you can actually study with:**<br/>clear explanations, exercises, a three-level quiz, a timed exam and a printable summary. It works offline, on a laptop or a phone.
 
