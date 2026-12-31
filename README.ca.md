@@ -1,8 +1,11 @@
 <div align="center">
 
-[English](./README.md) · **Català** · [Español](./README.es.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logo-dark.svg" />
+  <img src="./docs/assets/logo-light.svg" alt="setciències" width="344" />
+</picture>
 
-<img src="./docs/assets/social-preview.png" alt="setciències" width="100%" />
+[English](./README.md) · **Català** · [Español](./README.es.md)
 
 **Dona els apunts al teu agent d'IA. Rep un sol fitxer HTML amb què estudiar de debò:**<br/>explicacions clares, exercicis, un test de tres nivells, un examen cronometrat i un resum per imprimir. Funciona sense connexió, a l'ordinador o al mòbil.
 
