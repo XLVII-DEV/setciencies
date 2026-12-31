@@ -657,6 +657,12 @@
         .chip { min-height: 44px; }
         .copy-btn { height: 40px; top: 6px; right: 6px; }
       }
+      /* An exercise taller than the phone scrolls: its buttons stay in view. Not on short (landscape) screens,
+         where this bar and the chip bank would leave no room to read. */
+      @media (max-width: 860px) and (min-height: 500px) {
+        .exercise .ex-actions { position: sticky; bottom: -12px; z-index: 2; padding-block: 8px; background: var(--bg); }
+        .exercise .slot, .exercise .field { scroll-margin-bottom: 120px; }
+      }
       /* Theory tables compare columns, so they only stack where they cannot fit: phones, not tablets. */
       @media screen and (max-width: 600px) {
         .stacks.labels thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1105,9 +1111,16 @@
         : `${ok} / ${fields.length} ${UI.correctCount}` + (ex.dataset.hint ? ` · ${UI.hint}: ${ex.dataset.hint}` : '');
       remember(all);
     };
-    btn.addEventListener('click', validate);
+    // The result sits under the buttons: bring it into view, scrolling the sheet only (never an embedding page)
+    const check = () => {
+      validate();
+      const stage = $('.stage');
+      const hidden = fb.getBoundingClientRect().bottom - stage.getBoundingClientRect().bottom;
+      if (hidden > 0) stage.scrollTop += hidden;
+    };
+    btn.addEventListener('click', check);
     inputs.forEach(inp => {
-      if (inp.tagName === 'INPUT') inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); validate(); } });
+      if (inp.tagName === 'INPUT') inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
       const keep = () => { inp.classList.remove('ok', 'err'); remember(false); };
       // C10: typing is saved on every keystroke. Text fields skip `change`: it fires late, on blur, and would mark an
       // exercise solved with Enter as unsolved again.

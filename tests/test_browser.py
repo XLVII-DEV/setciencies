@@ -237,6 +237,9 @@ class BrowserRuntime(unittest.TestCase):
         self._check("tableLabelsReadFormulas", "tableNoEmptyLabels", "tablesStackOnlyOnPhones",
                     "flashcardsHaveNoZoomButton", "ankiHasNoButtonText")
 
+    def test_tall_exercise_keeps_buttons_and_result_in_reach(self) -> None:
+        self._check("checkShowsItsResult", "exerciseButtonsStickOnPhones")
+
     def test_anki_export_keeps_formulas_readable(self) -> None:  # F7
         self._check("ankiFormulaAlttext")
 

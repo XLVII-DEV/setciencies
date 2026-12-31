@@ -313,6 +313,18 @@
     Date.now = realNow;
     out.examWarningNotMissed = $('#srLive').textContent.startsWith(UI.timeLeft);
     $('#btnExamMode').click();  // stop the exam
+    // a sheet too short for its exercise: the result of "check" is scrolled into view
+    await open('t-lifecycle/ex');
+    const sheet = $('.stage'), feedback = $('#exA .feedback');
+    sheet.style.cssText = 'height:160px;align-self:start;overflow:auto';
+    $('#exA .check').click();
+    out.checkShowsItsResult = feedback.textContent !== ''
+      && feedback.getBoundingClientRect().bottom <= sheet.getBoundingClientRect().bottom + 1;
+    sheet.style.cssText = '';
+    $('#exA .reset-ex').click();
+    const rules = rs => [...rs].flatMap(r => [r, ...(r.cssRules ? rules(r.cssRules) : [])]);
+    out.exerciseButtonsStickOnPhones = rules([...document.styleSheets].flatMap(s => [...s.cssRules])).some(r =>
+      r.media?.mediaText.includes('min-height: 500px') && [...r.cssRules].some(c => c.selectorText === '.exercise .ex-actions' && c.style.position === 'sticky'));
   } catch (e) {
     out.error = `${e} @ ${e && e.stack}`;
   }
